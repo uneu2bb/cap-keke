@@ -3,6 +3,7 @@ import { Cairo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { CartProvider } from "@/context/CartContext";
+import { SettingsProvider } from "@/context/SettingsContext";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -11,10 +12,9 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "كاب كيك | Cap Keke - قوالب كيك فاخرة حسب الطلب",
-  description:
-    "متجر إلكتروني فاخر متخصص ببيع قوالب الكيك والتورتات حسب الطلب. تصاميم مميزة لأعياد الميلاد، الأعراس، التخرج والمناسبات الخاصة.",
-  keywords: "كيك, تورتة, قوالب كيك, كيك حسب الطلب, حلويات فاخرة, Cap Keke",
+  title: "Rukn Al Chocolate Cake - قوالب كيك فاخرة حسب الطلب",
+  description: "متجر إلكتروني فاخر متخصص ببيع قوالب الكيك والتورتات حسب الطلب.",
+  keywords: "كيك, تورتة, قوالب كيك, كيك حسب الطلب, حلويات فاخرة, Rukn Al Chocolate",
 };
 
 export default function RootLayout({
@@ -25,19 +25,21 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={cairo.variable}>
       <body className={`${cairo.className} bg-[#FDF8F3] text-[#3D2C2E] antialiased`}>
-        <CartProvider>
-          {children}
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              style: {
-                background: "#3D2C2E",
-                color: "#FDF8F3",
-                fontFamily: "var(--font-cairo)",
-              },
-            }}
-          />
-        </CartProvider>
+        <SettingsProvider>
+          <CartProvider>
+            {children}
+            <Toaster
+              position="top-center"
+              toastOptions={{
+                style: {
+                  background: "#3D2C2E",
+                  color: "#FDF8F3",
+                  fontFamily: "var(--font-cairo)",
+                },
+              }}
+            />
+          </CartProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

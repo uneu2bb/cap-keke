@@ -1,11 +1,15 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { storeSettings } from "@/lib/mock-data";
+import { useSettings } from "@/context/SettingsContext";
 
 export default function WhatsAppFloat() {
-  const message = encodeURIComponent("مرحباً، أود الاستفسار عن قوالب الكيك");
-  const url = `https://wa.me/${storeSettings.whatsapp_number}?text=${message}`;
+  const { settings } = useSettings();
+  const raw = (settings.whatsapp_number || "").replace(/[^\d]/g, "");
+  if (!raw || raw === "963900000000") return null;
+
+  const message = encodeURIComponent("مرحباً، أود الاستفسار عن قوالب الكيك من Rukn Al Chocolate");
+  const url = `https://wa.me/${raw}?text=${message}`;
 
   return (
     <a
