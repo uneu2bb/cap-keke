@@ -4,10 +4,10 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import Link from "next/link";
 import { categories, products, reviews, storeSettings } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/utils";
-import { Star, ArrowLeft, Sparkles, Cake } from "lucide-react";
+import { Star, ArrowLeft, Sparkles } from "lucide-react";
 
 export default function HomePage() {
-  const bestsellers = products.filter((p) => p.is_bestseller).slice(0, 4);
+  const bestsellers = products.filter((p) => p.is_bestseller && p.is_available).slice(0, 4);
 
   return (
     <>
@@ -37,10 +37,6 @@ export default function HomePage() {
                 <Link href="/products" className="btn-primary">
                   تسوق الآن
                   <ArrowLeft className="w-5 h-5" />
-                </Link>
-                <Link href="/customize" className="btn-secondary border-white text-white hover:bg-white hover:text-dark">
-                  <Cake className="w-5 h-5" />
-                  صمم قالبك بنفسك
                 </Link>
               </div>
             </div>
@@ -103,16 +99,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="container mx-auto px-4 py-16 md:py-20">
-          <div className="relative rounded-4xl overflow-hidden bg-gradient-to-l from-gold/20 via-pink-soft to-cream-dark p-8 md:p-12 lg:p-16">
-            <div className="relative z-10 max-w-xl">
-              <h2 className="text-3xl md:text-4xl font-bold text-dark mb-4">صمم قالبك بنفسك</h2>
-              <p className="text-muted text-lg mb-8">اختر الشكل وعدد الطوابق والألوان والزينة والنكهة، وشاهد معاينة فورية لتصميمك مع حساب السعر تلقائياً.</p>
-              <Link href="/customize" className="btn-primary"><Cake className="w-5 h-5" /> ابدأ التصميم الآن</Link>
-            </div>
-          </div>
-        </section>
-
         <section className="container mx-auto px-4 py-16">
           <div className="text-center mb-12">
             <h2 className="section-title mx-auto">آراء عملائنا</h2>
@@ -136,10 +122,16 @@ export default function HomePage() {
         <section className="bg-dark text-cream py-16">
           <div className="container mx-auto px-4 text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">هل لديك استفسار؟</h2>
-            <p className="text-cream/70 mb-8 max-w-lg mx-auto">تواصل معنا عبر واتساب أو الهاتف لنساعدك في اختيار القالب المثالي لمناسبتك.</p>
+            <p className="text-cream/70 mb-8 max-w-lg mx-auto">
+              تواصل معنا عبر واتساب أو الهاتف لنساعدك في اختيار القالب المثالي لمناسبتك.
+            </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <a href={`https://wa.me/${storeSettings.whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="btn-primary bg-green-600 hover:bg-green-500 from-green-600 to-green-500">واتساب</a>
-              <a href={`tel:${storeSettings.phone_numbers[0]}`} className="btn-secondary border-cream text-cream hover:bg-cream hover:text-dark">اتصل بنا</a>
+              <a href={`https://wa.me/${storeSettings.whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="btn-primary bg-green-600 hover:bg-green-500 from-green-600 to-green-500">
+                واتساب
+              </a>
+              <a href={`tel:${storeSettings.phone_numbers[0]}`} className="btn-secondary border-cream text-cream hover:bg-cream hover:text-dark">
+                اتصل بنا
+              </a>
             </div>
           </div>
         </section>
