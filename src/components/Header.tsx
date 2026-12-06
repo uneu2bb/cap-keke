@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useRef } from "react";
-import { Menu, X, ShoppingBag, Heart, Search } from "lucide-react";
+import { Menu, X, ShoppingBag, Search } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import AdminPanel from "./AdminPanel";
 
@@ -35,7 +35,6 @@ export default function Header() {
   const navLinks = [
     { href: "/", label: "الرئيسية" },
     { href: "/products", label: "القوالب" },
-    { href: "/customize", label: "صمم قالبك" },
   ];
 
   return (
