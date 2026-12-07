@@ -47,7 +47,7 @@ export default function HomePage() {
   }, []);
 
   const sortedCats = useMemo(
-    () => [...categories].filter((c) => c.is_active).sort((a, b) => a.sort_order - b.sort_order),
+    () => [...categories].filter((c) => c.is_active).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
     [categories]
   );
 
@@ -56,14 +56,18 @@ export default function HomePage() {
       .filter((p) => p.is_available)
       .filter((p) => activeCat === "all" || p.category_id === activeCat)
       .filter((p) => !search || p.name.includes(search) || (p.description || "").includes(search))
-      .sort((a, b) => a.sort_order - b.sort_order);
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   }, [products, activeCat, search]);
 
   const storeName = settings.store_name || "ركن الشوكولاتة";
 
   return (
     <div className="min-h-screen bg-[#FBF7F2]">
-      <Header search={search} onSearch={setSearch} onOpenBranches={() => setBranchesOpen(true)} />
+      <Header
+        search={search}
+        onSearch={setSearch}
+        onOpenBranches={() => setBranchesOpen(true)}
+      />
 
       {settings.top_text && (
         <div className="bg-[#D4AF37]/15 text-center text-sm py-2.5 px-4 text-[#3D2C2E] font-medium">
