@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export type Currency = "SYP" | "TRY" | "USD";
 
-export function formatPrice(price: number, currency: Currency = "SYP") {
+export function formatPrice(price: number, currency: Currency = "TRY") {
   const symbols: Record<Currency, string> = {
     SYP: "ل.س",
     TRY: "₺",
