@@ -1,22 +1,19 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { ShoppingBag, Search, MapPin } from "lucide-react";
-import { useCart } from "@/context/CartContext";
+import { Search, MapPin } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 import AdminPanel from "./AdminPanel";
 
 interface HeaderProps {
   onOpenBranches?: () => void;
-  onOpenCart?: () => void;
   search?: string;
   onSearch?: (v: string) => void;
 }
 
-export default function Header({ onOpenBranches, onOpenCart, search = "", onSearch }: HeaderProps) {
+export default function Header({ onOpenBranches, search = "", onSearch }: HeaderProps) {
   const [adminOpen, setAdminOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { totalItems } = useCart();
   const { settings } = useSettings();
   const clickCount = useRef(0);
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,8 +51,7 @@ export default function Header({ onOpenBranches, onOpenCart, search = "", onSear
                 <p className="text-[10px] text-[#D4AF37]/80 hidden sm:block">{settings.about_text || "أجود الحلويات والقهوة"}</p>
               </div>
             </button>
-
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <button onClick={() => setSearchOpen(!searchOpen)} className="p-2.5 rounded-full text-white/80 hover:bg-white/10 transition-colors">
                 <Search className="w-5 h-5" />
               </button>
@@ -64,32 +60,15 @@ export default function Header({ onOpenBranches, onOpenCart, search = "", onSear
                   <MapPin className="w-5 h-5" />
                 </button>
               )}
-              <button onClick={onOpenCart} className="p-2.5 rounded-full text-white/80 hover:bg-white/10 transition-colors relative">
-                <ShoppingBag className="w-5 h-5" />
-                {totalItems > 0 && (
-                  <span className="absolute -top-0.5 -left-0.5 w-5 h-5 bg-[#D4AF37] text-[#2C1810] text-xs font-bold rounded-full flex items-center justify-center">
-                    {totalItems}
-                  </span>
-                )}
-              </button>
             </div>
           </div>
-
           {searchOpen && (
             <div className="pb-3">
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => onSearch?.(e.target.value)}
-                placeholder="ابحث في القائمة..."
-                className="w-full rounded-2xl bg-white/10 border border-white/20 text-white placeholder:text-white/50 px-4 py-2.5 outline-none focus:border-[#D4AF37]"
-                autoFocus
-              />
+              <input type="text" value={search} onChange={(e) => onSearch?.(e.target.value)} placeholder="ابحث في القائمة..." className="w-full rounded-2xl bg-white/10 border border-white/20 text-white placeholder:text-white/50 px-4 py-2.5 outline-none focus:border-[#D4AF37]" autoFocus />
             </div>
           )}
         </div>
       </header>
-
       <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
     </>
   );
