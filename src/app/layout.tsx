@@ -12,9 +12,9 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Rukn Al Chocolate Cake - قوالب كيك فاخرة حسب الطلب",
-  description: "متجر إلكتروني فاخر متخصص ببيع قوالب الكيك والتورتات حسب الطلب.",
-  keywords: "كيك, تورتة, قوالب كيك, كيك حسب الطلب, حلويات فاخرة, Rukn Al Chocolate",
+  title: "ركن الشوكولاتة | قائمة الحلويات والقهوة",
+  description: "قائمة مميزة من الحلويات والقهوة الفاخرة",
+  keywords: "ركن الشوكولاتة, حلويات, قهوة, كيك, شوكولاتة",
 };
 
 export default function RootLayout({
