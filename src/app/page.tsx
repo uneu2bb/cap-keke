@@ -1,143 +1,376 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import Link from "next/link";
-import { categories, products, reviews, storeSettings } from "@/lib/mock-data";
+import { categories as initCats, products as initProducts } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/utils";
-import { Star, ArrowLeft, Sparkles } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { useSettings } from "@/context/SettingsContext";
+import { Product, Category } from "@/types";
+import { Plus, Minus, X, MapPin, Phone, ShoppingBag, Check } from "lucide-react";
+import toast from "react-hot-toast";
+
+interface Branch {
+  id: string;
+  name: string;
+  mapUrl: string;
+  phone: string;
+}
 
 export default function HomePage() {
-  const bestsellers = products.filter((p) => p.is_bestseller && p.is_available).slice(0, 4);
+  const { settings } = useSettings();
+  const { items, addItem, removeItem, updateQuantity, subtotal, totalItems, clearCart } = useCart();
+  const [products, setProducts] = useState<Product[]>(initProducts);
+  const [categories, setCategories] = useState<Category[]>(initCats);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [activeCat, setActiveCat] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [cartOpen, setCartOpen] = useState(false);
+  const [branchesOpen, setBranchesOpen] = useState(false);
+  const [storeOpen, setStoreOpen] = useState(true);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    try {
+      const sp = localStorage.getItem("rc_products");
+      const sc = localStorage.getItem("rc_categories");
+      const sb = localStorage.getItem("rc_branches");
+      const so = localStorage.getItem("rc_store_open");
+      if (sp) setProducts(JSON.parse(sp));
+      if (sc) setCategories(JSON.parse(sc));
+      if (sb) setBranches(JSON.parse(sb));
+      if (so !== null) setStoreOpen(so === "true");
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => {
+      try {
+        const sp = localStorage.getItem("rc_products");
+        const sc = localStorage.getItem("rc_categories");
+        const sb = localStorage.getItem("rc_branches");
+        const so = localStorage.getItem("rc_store_open");
+        if (sp) setProducts(JSON.parse(sp));
+        if (sc) setCategories(JSON.parse(sc));
+        if (sb) setBranches(JSON.parse(sb));
+        if (so !== null) setStoreOpen(so === "true");
+      } catch {}
+    };
+    window.addEventListener("rc_settings_updated", refresh);
+    return () => window.removeEventListener("rc_settings_updated", refresh);
+  }, []);
+
+  const sortedCats = useMemo(
+    () => [...categories].filter((c) => c.is_active).sort((a, b) => a.sort_order - b.sort_order),
+    [categories]
+  );
+
+  const filtered = useMemo(() => {
+    return products
+      .filter((p) => p.is_available)
+      .filter((p) => activeCat === "all" || p.category_id === activeCat)
+      .filter((p) => !search || p.name.includes(search) || p.description?.includes(search))
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }, [products, activeCat, search]);
+
+  const wa = (settings.whatsapp_number || "").replace(/[^\d]/g, "");
+
+  const handleAdd = (p: Product) => {
+    addItem({
+      product: p,
+      quantity: 1,
+      selectedFlavor: p.flavors[0] || "",
+      selectedFilling: p.fillings[0] || "",
+      selectedColor: p.colors[0] || "",
+      selectedAddons: [],
+    });
+    toast.success(`تمت إضافة ${p.name}`);
+  };
+
+  const sendOrder = () => {
+    if (!customerName.trim() || !customerPhone.trim()) {
+      toast.error("أدخل الاسم ورقم الهاتف");
+      return;
+    }
+    if (items.length === 0) {
+      toast.error("السلة فارغة");
+      return;
+    }
+    if (!wa) {
+      toast.error("رقم الواتساب غير مضبوط — اضبطه من لوحة التحكم");
+      return;
+    }
+    if (!storeOpen) {
+      toast.error("المحل مغلق حالياً");
+      return;
+    }
+
+    let msg = `🍫 *طلب من ${settings.store_name || "ركن الشوكولاتة"}*\n\n`;
+    msg += `👤 ${customerName}\n📱 ${customerPhone}\n\n`;
+    msg += `*الطلب:*\n`;
+    items.forEach((it, i) => {
+      const price = it.product.price_try || it.product.price;
+      msg += `${i + 1}. ${it.product.name} × ${it.quantity} = ${formatPrice(price * it.quantity, "TRY")}\n`;
+    });
+    msg += `\n*المجموع: ${formatPrice(subtotal, "TRY")}*`;
+    if (notes) msg += `\n\n📝 ${notes}`;
+
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
+    clearCart();
+    setCartOpen(false);
+    setCustomerName("");
+    setCustomerPhone("");
+    setNotes("");
+    toast.success("تم إرسال الطلب");
+  };
 
   return (
-    <>
-      <Header />
-      <main>
-        <section className="relative h-[70vh] min-h-[480px] md:h-[80vh] overflow-hidden">
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${storeSettings.hero_image})` }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-dark/40 to-dark/20" />
-          <div className="relative container mx-auto px-4 h-full flex flex-col justify-end pb-16 md:pb-24">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/20 text-gold text-sm font-medium mb-4 backdrop-blur-sm">
-                <Sparkles className="w-4 h-4" />
-                قوالب كيك فاخرة حسب الطلب
-              </span>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
-                صمم حلويّات أحلامك
-                <br />
-                <span className="text-gold">بأناقة لا تُضاهى</span>
-              </h1>
-              <p className="text-lg text-white/80 mb-8 max-w-lg">
-                قوالب كيك وتورتات مصممة خصيصاً لك بأرقى المكونات وأجمل التصاميم لكل مناسبة.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link href="/products" className="btn-primary">
-                  تسوق الآن
-                  <ArrowLeft className="w-5 h-5" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+    <div className="min-h-screen bg-[#FBF7F2]">
+      <Header
+        search={search}
+        onSearch={setSearch}
+        onOpenCart={() => setCartOpen(true)}
+        onOpenBranches={() => setBranchesOpen(true)}
+      />
 
-        <section className="container mx-auto px-4 py-16 md:py-20">
-          <div className="text-center mb-12">
-            <h2 className="section-title mx-auto">تصنيفات القوالب</h2>
-            <p className="text-muted mt-4">اختر التصنيف المناسب لمناسبتك</p>
+      {settings.top_text && (
+        <div className="bg-[#D4AF37]/15 text-center text-sm py-2 px-4 text-[#3D2C2E]">
+          {settings.top_text}
+        </div>
+      )}
+
+      <section className="relative h-44 md:h-56 overflow-hidden">
+        <img
+          src={settings.hero_image || "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80"}
+          alt=""
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2C1810]/90 via-[#2C1810]/40 to-transparent" />
+        <div className="absolute bottom-0 right-0 left-0 p-4 md:p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl md:text-2xl font-bold text-white">
+                {settings.store_name || "ركن الشوكولاتة"}
+              </h2>
+              <p className="text-white/70 text-sm mt-0.5">
+                {settings.about_text || "قائمة مميزة من الحلويات والقهوة الفاخرة"}
+              </p>
+            </div>
+            <span
+              className={`text-xs font-bold px-3 py-1.5 rounded-full ${
+                storeOpen ? "bg-green-500/90 text-white" : "bg-red-500/90 text-white"
+              }`}
+            >
+              {storeOpen ? "مفتوح 🟢" : "مغلق 🔴"}
+            </span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-            {categories.map((cat) => (
-              <Link key={cat.id} href={`/products?category=${cat.slug}`} className="card-luxury group overflow-hidden">
-                <div className="aspect-[4/3] relative overflow-hidden">
-                  <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-dark/70 to-transparent" />
-                  <h3 className="absolute bottom-3 right-3 left-3 text-white font-semibold text-sm md:text-base text-center">{cat.name}</h3>
-                </div>
-              </Link>
+        </div>
+      </section>
+
+      {!storeOpen && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm text-center py-2.5 px-4">
+          عذراً، المطبخ مغلق حالياً ولا يستقبل طلبات جديدة. يمكنك تصفح المنيو فقط
+        </div>
+      )}
+
+      <div className="sticky top-14 md:top-16 z-40 bg-[#FBF7F2]/95 backdrop-blur-sm border-b border-[#E8D5A3]/40">
+        <div className="container mx-auto px-2 py-2.5 overflow-x-auto">
+          <div className="flex gap-2 min-w-max">
+            <button
+              onClick={() => setActiveCat("all")}
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                activeCat === "all"
+                  ? "bg-[#2C1810] text-white shadow-md"
+                  : "bg-white text-[#3D2C2E] border border-[#E8D5A3]/60"
+              }`}
+            >
+              الكل
+            </button>
+            {sortedCats.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCat(cat.id)}
+                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                  activeCat === cat.id
+                    ? "bg-[#2C1810] text-white shadow-md"
+                    : "bg-white text-[#3D2C2E] border border-[#E8D5A3]/60"
+                }`}
+              >
+                {cat.name}
+              </button>
             ))}
           </div>
-        </section>
+        </div>
+      </div>
 
-        <section className="bg-pink-soft/40 py-16 md:py-20">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-10">
-              <div>
-                <h2 className="section-title">الأكثر مبيعاً</h2>
-                <p className="text-muted mt-3">القوالب الأكثر طلباً من عملائنا</p>
-              </div>
-              <Link href="/products" className="btn-ghost hidden sm:inline-flex">عرض الكل <ArrowLeft className="w-4 h-4" /></Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {bestsellers.map((product) => (
-                <Link key={product.id} href={`/products/${product.slug}`} className="card-luxury overflow-hidden group">
-                  <div className="aspect-square relative overflow-hidden">
-                    <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    {product.discount_price && (
-                      <span className="absolute top-3 right-3 bg-rose text-white text-xs font-bold px-3 py-1 rounded-full">خصم</span>
+      <main className="container mx-auto px-3 py-4 pb-28">
+        {filtered.length === 0 ? (
+          <p className="text-center text-muted py-16">لا توجد منتجات في هذا القسم</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filtered.map((p) => {
+              const price = p.price_try || p.price;
+              return (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-2xl overflow-hidden shadow-sm border border-[#E8D5A3]/30 flex gap-3 p-3 hover:shadow-md transition-shadow"
+                >
+                  <img
+                    src={p.images[0]}
+                    alt={p.name}
+                    className="w-24 h-24 md:w-28 md:h-28 rounded-xl object-cover shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    <h3 className="font-bold text-[#2C1810] text-sm md:text-base line-clamp-1">{p.name}</h3>
+                    {p.description && (
+                      <p className="text-xs text-[#7A6568] mt-0.5 line-clamp-2 flex-1">{p.description}</p>
                     )}
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-semibold text-dark mb-1 line-clamp-1 group-hover:text-gold transition-colors">{product.name}</h3>
-                    <p className="text-sm text-muted mb-3 line-clamp-1">{product.servings} أشخاص · {product.size}</p>
-                    <div className="flex items-center gap-2">
-                      {product.discount_price ? (
-                        <>
-                          <span className="font-bold text-gold">{formatPrice(product.discount_price)}</span>
-                          <span className="text-sm text-muted line-through">{formatPrice(product.price)}</span>
-                        </>
-                      ) : (
-                        <span className="font-bold text-gold">{formatPrice(product.price)}</span>
-                      )}
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="font-bold text-[#B8942D] text-sm">
+                        {formatPrice(price, "TRY")}
+                      </span>
+                      <button
+                        onClick={() => handleAdd(p)}
+                        disabled={!storeOpen}
+                        className="w-9 h-9 rounded-full bg-[#2C1810] text-white flex items-center justify-center hover:bg-[#D4AF37] hover:text-[#2C1810] transition-colors disabled:opacity-40"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="container mx-auto px-4 py-16">
-          <div className="text-center mb-12">
-            <h2 className="section-title mx-auto">آراء عملائنا</h2>
-            <p className="text-muted mt-4">ماذا يقول عملاؤنا عن تجربتهم معنا</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {reviews.map((review) => (
-              <div key={review.id} className="card-luxury p-6">
-                <div className="flex gap-1 mb-3">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className={`w-4 h-4 ${i < review.rating ? "fill-gold text-gold" : "text-gold-light"}`} />
-                  ))}
                 </div>
-                <p className="text-dark/80 mb-4 leading-relaxed">&ldquo;{review.comment}&rdquo;</p>
-                <p className="font-semibold text-dark">{review.customer_name}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </section>
+        )}
+      </main>
 
-        <section className="bg-dark text-cream py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">هل لديك استفسار؟</h2>
-            <p className="text-cream/70 mb-8 max-w-lg mx-auto">
-              تواصل معنا عبر واتساب أو الهاتف لنساعدك في اختيار القالب المثالي لمناسبتك.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <a href={`https://wa.me/${storeSettings.whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="btn-primary bg-green-600 hover:bg-green-500 from-green-600 to-green-500">
-                واتساب
-              </a>
-              <a href={`tel:${storeSettings.phone_numbers[0]}`} className="btn-secondary border-cream text-cream hover:bg-cream hover:text-dark">
-                اتصل بنا
-              </a>
+      {totalItems > 0 && (
+        <button
+          onClick={() => setCartOpen(true)}
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 bg-[#2C1810] text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-3 hover:scale-105 transition-transform"
+        >
+          <ShoppingBag className="w-5 h-5" />
+          <span className="font-medium">{totalItems} عنصر</span>
+          <span className="bg-[#D4AF37] text-[#2C1810] text-sm font-bold px-2.5 py-0.5 rounded-full">
+            {formatPrice(subtotal, "TRY")}
+          </span>
+        </button>
+      )}
+
+      {cartOpen && (
+        <div className="fixed inset-0 z-[90] flex justify-end">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setCartOpen(false)} />
+          <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
+            <div className="bg-[#2C1810] text-white px-5 py-4 flex items-center justify-between">
+              <h2 className="font-bold text-lg">سلة المشتريات</h2>
+              <button onClick={() => setCartOpen(false)} className="p-1.5 hover:bg-white/10 rounded-full">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {items.length === 0 ? (
+                <p className="text-center text-muted py-12">السلة فارغة</p>
+              ) : (
+                items.map((it, idx) => {
+                  const price = it.product.price_try || it.product.price;
+                  return (
+                    <div key={idx} className="flex gap-3 p-3 rounded-2xl border border-[#E8D5A3]/40">
+                      <img src={it.product.images[0]} alt="" className="w-16 h-16 rounded-xl object-cover" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm truncate">{it.product.name}</p>
+                        <p className="text-[#B8942D] text-sm font-bold mt-0.5">
+                          {formatPrice(price * it.quantity, "TRY")}
+                        </p>
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <button onClick={() => updateQuantity(idx, it.quantity - 1)} className="w-7 h-7 rounded-full border flex items-center justify-center">
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="text-sm font-bold w-5 text-center">{it.quantity}</span>
+                          <button onClick={() => updateQuantity(idx, it.quantity + 1)} className="w-7 h-7 rounded-full border flex items-center justify-center">
+                            <Plus className="w-3 h-3" />
+                          </button>
+                          <button onClick={() => removeItem(idx)} className="mr-auto text-red-400 text-xs">حذف</button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {items.length > 0 && (
+              <div className="border-t p-4 space-y-3 bg-[#FBF7F2]">
+                {!storeOpen && (
+                  <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded-xl text-center">
+                    المطبخ مغلق — يمكنك التصفح فقط
+                  </p>
+                )}
+                <div>
+                  <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="اسمك *" className="input-luxury text-sm mb-2" />
+                  <input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="رقم الهاتف *" className="input-luxury text-sm mb-2" dir="ltr" />
+                  <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات (اختياري)" className="input-luxury text-sm min-h-[60px]" />
+                </div>
+                <div className="flex justify-between font-bold text-lg">
+                  <span>المجموع</span>
+                  <span className="text-[#B8942D]">{formatPrice(subtotal, "TRY")}</span>
+                </div>
+                <button onClick={sendOrder} disabled={!storeOpen} className="w-full btn-primary disabled:opacity-50">
+                  <Check className="w-5 h-5" />
+                  تأكيد وإرسال عبر واتساب
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {branchesOpen && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/50" onClick={() => setBranchesOpen(false)}>
+          <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-[#2C1810] text-white px-5 py-4 flex items-center justify-between">
+              <h2 className="font-bold">فروعنا</h2>
+              <button onClick={() => setBranchesOpen(false)} className="p-1.5 hover:bg-white/10 rounded-full">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-3 max-h-[60vh] overflow-y-auto">
+              {branches.length === 0 ? (
+                <p className="text-center text-muted py-8 text-sm">لا توجد فروع مضافة بعد</p>
+              ) : (
+                branches.map((b) => (
+                  <div key={b.id} className="p-4 rounded-2xl border border-[#E8D5A3]/50 space-y-1">
+                    <p className="font-bold text-[#2C1810]">{b.name}</p>
+                    {b.phone && (
+                      <a href={`tel:${b.phone}`} className="flex items-center gap-1.5 text-sm text-[#7A6568]">
+                        <Phone className="w-3.5 h-3.5" /> {b.phone}
+                      </a>
+                    )}
+                    {b.mapUrl && (
+                      <a href={b.mapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-[#B8942D] font-medium">
+                        <MapPin className="w-3.5 h-3.5" /> فتح على الخريطة
+                      </a>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </div>
-        </section>
-      </main>
-      <Footer />
+        </div>
+      )}
+
+      <footer className="bg-[#2C1810] text-white/60 text-center text-xs py-6 px-4 mt-8">
+        {(settings.bottom_text || settings.about_text) && (
+          <p className="mb-2 text-white/80 whitespace-pre-wrap">{settings.bottom_text || settings.about_text}</p>
+        )}
+        <p>© {new Date().getFullYear()} {settings.store_name || "ركن الشوكولاتة"}</p>
+      </footer>
+
       <WhatsAppFloat />
-    </>
+    </div>
   );
 }
