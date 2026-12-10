@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كاب كيك</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#faf7f5;font-family:Cairo,sans-serif;color:#3d2b26}</style>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#faf7f5;font-family:sans-serif;color:#3d2b26}</style>
 </head><body><div id="s">جاري التحميل...</div>
 <script>
-const B64="PLACEHOLDER_B64";
 (async()=>{
   try{
-    const bin=Uint8Array.from(atob(B64),c=>c.charCodeAt(0));
+    const B64=await fetch('/menu.b64.txt').then(r=>r.text());
+    const bin=Uint8Array.from(atob(B64.trim()),c=>c.charCodeAt(0));
     let html;
     if(typeof DecompressionStream!=='undefined'){
-      const ds=new DecompressionStream('gzip');
-      const stream=new Blob([bin]).stream().pipeThrough(ds);
+      const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
       html=await new Response(stream).text();
     } else {
       await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
