@@ -1,1 +1,13 @@
-PLACEHOLDER
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كاب كيك</title>
+<style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#faf7f5;color:#3d2b26}div{text-align:center}</style>
+</head><body><div id="s">جاري التحميل...</div>
+<script>
+(async()=>{
+try{
+  const parts=await Promise.all([0,1,2].map(i=>fetch('/menu-parts/p'+i+'.txt').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})));
+  const bin=Uint8Array.from(atob(parts.join('')),c=>c.charCodeAt(0));
+  const html=new TextDecoder('utf-8').decode(bin);
+  document.open();document.write(html);document.close();
+}catch(e){document.getElementById('s').textContent='خطأ تحميل: '+e.message}
+})();
+</script></body></html>
