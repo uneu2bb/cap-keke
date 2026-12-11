@@ -3,19 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --cream: #FDF8F3;
-  --cream-dark: #F5EDE4;
-  --gold: #D4AF37;
-  --gold-light: #E8D5A3;
-  --gold-dark: #B8942D;
-  --pink: #F8E1E7;
-  --pink-soft: #FCEEF2;
-  --rose: #E8B4BC;
-  --text-dark: #3D2C2E;
-  --text-muted: #7A6568;
+  --cream: #F4FBFB;
+  --cream-dark: #E1F6F6;
+  --gold: #009B9E;
+  --gold-light: #C2ECEB;
+  --gold-dark: #007A7D;
+  --pink: #E1F6F6;
+  --pink-soft: #E1F6F6;
+  --rose: #00A896;
+  --text-dark: #004D50;
+  --text-muted: #537577;
   --white: #FFFFFF;
-  --shadow-soft: 0 4px 20px rgba(61, 44, 46, 0.08);
-  --shadow-gold: 0 4px 24px rgba(212, 175, 55, 0.25);
+  --shadow-soft: 0 4px 20px rgba(0, 155, 158, 0.08);
+  --shadow-gold: 0 4px 24px rgba(0, 155, 158, 0.22);
 }
 
 * {
@@ -52,15 +52,15 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#D4AF37] to-[#B8942D] px-8 py-3.5 text-white font-semibold shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#009B9E] to-[#007A7D] px-8 py-3.5 text-white font-semibold shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#D4AF37] bg-transparent px-8 py-3.5 text-[#D4AF37] font-semibold transition-all duration-300 hover:bg-[#D4AF37] hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#009B9E] bg-transparent px-8 py-3.5 text-[#009B9E] font-semibold transition-all duration-300 hover:bg-[#009B9E] hover:text-white;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[#3D2C2E] font-medium transition-all duration-300 hover:bg-[#F5EDE4];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[#004D50] font-medium transition-all duration-300 hover:bg-[#E1F6F6];
   }
 
   .card-luxury {
@@ -68,16 +68,16 @@ body {
   }
 
   .input-luxury {
-    @apply w-full rounded-2xl border border-[#E8D5A3] bg-white px-5 py-3.5 text-[#3D2C2E] placeholder:text-[#7A6568] outline-none transition-all duration-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20;
+    @apply w-full rounded-2xl border border-[#C2ECEB] bg-white px-5 py-3.5 text-[#004D50] placeholder:text-[#537577] outline-none transition-all duration-300 focus:border-[#009B9E] focus:ring-2 focus:ring-[#009B9E]/20;
   }
 
   .section-title {
-    @apply text-3xl md:text-4xl font-bold text-[#3D2C2E] relative inline-block;
+    @apply text-3xl md:text-4xl font-bold text-[#004D50] relative inline-block;
   }
 
   .section-title::after {
     content: "";
-    @apply absolute -bottom-2 right-0 h-1 w-16 rounded-full bg-gradient-to-l from-[#D4AF37] to-[#E8D5A3];
+    @apply absolute -bottom-2 right-0 h-1 w-16 rounded-full bg-gradient-to-l from-[#009B9E] to-[#C2ECEB];
   }
 }
 
@@ -95,5 +95,5 @@ body {
 }
 
 .cake-preview {
-  background: radial-gradient(circle at center, #FCEEF2 0%, #FDF8F3 70%);
+  background: radial-gradient(circle at center, #E1F6F6 0%, #F4FBFB 70%);
 }
