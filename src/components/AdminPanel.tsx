@@ -200,7 +200,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 bg-black/70" onClick={(e) => { if (e.target === e.currentTarget) logout(); }}>
       <div className="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-hidden shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-gradient-to-l from-[#2C1810] to-[#3D2C2E] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-gradient-to-l from-[#004D50] to-[#115D60] text-white px-5 py-4 flex items-center justify-between shrink-0">
           <div>
             <h2 className="text-lg font-bold">لوحة تحكم {storeName}</h2>
             <p className="text-xs text-white/60">إدارة المنتجات والأقسام والفروع</p>
@@ -210,16 +210,16 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
 
         {!auth ? (
           <div className="p-8 flex flex-col items-center justify-center min-h-[280px]">
-            <div className="w-16 h-16 rounded-full bg-[#D4AF37]/20 flex items-center justify-center mb-6"><Key className="w-8 h-8 text-[#D4AF37]" /></div>
-            <h3 className="text-xl font-bold text-[#2C1810] mb-2">أدخل كلمة المرور</h3>
+            <div className="w-16 h-16 rounded-full bg-[#009B9E]/20 flex items-center justify-center mb-6"><Key className="w-8 h-8 text-[#009B9E]" /></div>
+            <h3 className="text-xl font-bold text-[#004D50] mb-2">أدخل كلمة المرور</h3>
             <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} className="input-luxury text-center text-lg tracking-widest max-w-[220px] mb-4" placeholder="••••" autoFocus />
             <button onClick={login} className="btn-primary px-10">دخول</button>
           </div>
         ) : (
           <>
-            <div className="flex border-b border-[#E8D5A3]/40 px-2 overflow-x-auto shrink-0">
+            <div className="flex border-b border-[#C2ECEB]/40 px-2 overflow-x-auto shrink-0">
               {([["products", "المنتجات", Package], ["categories", "الأقسام", Tag], ["settings", "الموقع", ImageIcon], ["branches", "الفروع", MapPin], ["password", "كلمة المرور", Key]] as const).map(([id, label, Icon]) => (
-                <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${tab === id ? "border-[#D4AF37] text-[#D4AF37]" : "border-transparent text-[#7A6568]"}`}>
+                <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${tab === id ? "border-[#009B9E] text-[#009B9E]" : "border-transparent text-[#537577]"}`}>
                   <Icon className="w-4 h-4" />{label}
                 </button>
               ))}
@@ -228,12 +228,12 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
               {tab === "products" && (
                 <div>
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-[#2C1810]">المنتجات ({products.length})</h3>
+                    <h3 className="font-bold text-[#004D50]">المنتجات ({products.length})</h3>
                     <button onClick={() => { setMName(""); setMPrice(""); setMCat(categories[0]?.id || ""); setModal("addProduct"); }} className="btn-primary text-sm py-2 px-4"><Plus className="w-4 h-4" /> إضافة</button>
                   </div>
                   {editP && (
-                    <div className="mb-5 p-4 rounded-2xl border-2 border-[#D4AF37]/40 bg-[#D4AF37]/5 space-y-3">
-                      <h4 className="font-bold text-[#2C1810] flex items-center gap-2"><Edit2 className="w-4 h-4 text-[#D4AF37]" /> تعديل المنتج</h4>
+                    <div className="mb-5 p-4 rounded-2xl border-2 border-[#009B9E]/40 bg-[#009B9E]/5 space-y-3">
+                      <h4 className="font-bold text-[#004D50] flex items-center gap-2"><Edit2 className="w-4 h-4 text-[#009B9E]" /> تعديل المنتج</h4>
                       <input value={eName} onChange={(e) => setEName(e.target.value)} className="input-luxury" placeholder="الاسم" />
                       <textarea value={eDesc} onChange={(e) => setEDesc(e.target.value)} className="input-luxury min-h-[60px]" placeholder="الوصف" />
                       <select value={eCat} onChange={(e) => setECat(e.target.value)} className="input-luxury">
@@ -248,15 +248,15 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
                   )}
                   <div className="space-y-2">
                     {products.map((p) => (
-                      <div key={p.id} className="flex items-center gap-2 p-2.5 rounded-2xl border border-[#E8D5A3]/40 bg-white">
+                      <div key={p.id} className="flex items-center gap-2 p-2.5 rounded-2xl border border-[#C2ECEB]/40 bg-white">
                         <img src={p.images[0]} alt="" className="w-12 h-12 rounded-xl object-cover" />
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-[#2C1810] truncate text-sm">{p.name}</p>
+                          <p className="font-medium text-[#004D50] truncate text-sm">{p.name}</p>
                           <p className="text-xs text-[#B8942D]">{formatPrice(p.price_try || p.price, "TRY")}</p>
                         </div>
-                        <button onClick={() => openEdit(p)} className="p-2 rounded-lg hover:bg-[#F5EDE4]"><Edit2 className="w-4 h-4 text-[#D4AF37]" /></button>
-                        <label className="p-2 rounded-lg hover:bg-[#F5EDE4] cursor-pointer"><Upload className="w-4 h-4 text-[#D4AF37]" /><input type="file" accept="image/*" className="hidden" onChange={(e) => imgP(e, p.id)} /></label>
-                        <button onClick={() => toggleVis(p.id)} className="p-2 rounded-lg hover:bg-[#F5EDE4]">{p.is_available ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-[#7A6568]" />}</button>
+                        <button onClick={() => openEdit(p)} className="p-2 rounded-lg hover:bg-[#F5EDE4]"><Edit2 className="w-4 h-4 text-[#009B9E]" /></button>
+                        <label className="p-2 rounded-lg hover:bg-[#F5EDE4] cursor-pointer"><Upload className="w-4 h-4 text-[#009B9E]" /><input type="file" accept="image/*" className="hidden" onChange={(e) => imgP(e, p.id)} /></label>
+                        <button onClick={() => toggleVis(p.id)} className="p-2 rounded-lg hover:bg-[#F5EDE4]">{p.is_available ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-[#537577]" />}</button>
                         <button onClick={() => askDelete("product", p.id, p.name)} className="p-2 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4 text-red-500" /></button>
                       </div>
                     ))}
@@ -267,14 +267,14 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
               {tab === "categories" && (
                 <div>
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-[#2C1810]">الأقسام ({categories.length})</h3>
+                    <h3 className="font-bold text-[#004D50]">الأقسام ({categories.length})</h3>
                     <button onClick={() => { setMName(""); setModal("addCat"); }} className="btn-primary text-sm py-2 px-4"><Plus className="w-4 h-4" /> إضافة قسم</button>
                   </div>
                   <div className="space-y-2">
                     {categories.sort((a, b) => a.sort_order - b.sort_order).map((cat) => (
-                      <div key={cat.id} className="flex items-center gap-3 p-3 rounded-2xl border border-[#E8D5A3]/40 bg-white">
-                        <p className="flex-1 font-medium text-[#2C1810]">{cat.name}</p>
-                        <button onClick={() => { setEditCatId(cat.id); setMName(cat.name); setModal("editCat"); }} className="p-2 rounded-lg hover:bg-[#F5EDE4]"><Edit2 className="w-4 h-4 text-[#D4AF37]" /></button>
+                      <div key={cat.id} className="flex items-center gap-3 p-3 rounded-2xl border border-[#C2ECEB]/40 bg-white">
+                        <p className="flex-1 font-medium text-[#004D50]">{cat.name}</p>
+                        <button onClick={() => { setEditCatId(cat.id); setMName(cat.name); setModal("editCat"); }} className="p-2 rounded-lg hover:bg-[#F5EDE4]"><Edit2 className="w-4 h-4 text-[#009B9E]" /></button>
                         <button onClick={() => askDelete("category", cat.id, cat.name)} className="p-2 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4 text-red-500" /></button>
                       </div>
                     ))}
@@ -284,7 +284,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
 
               {tab === "settings" && (
                 <div className="space-y-4 max-w-lg">
-                  <div className="flex justify-between items-center p-4 rounded-2xl bg-[#2C1810] text-white">
+                  <div className="flex justify-between items-center p-4 rounded-2xl bg-[#004D50] text-white">
                     <span className="font-medium">حالة المقهى</span>
                     <button onClick={() => { const v = !storeOpen; setStoreOpen(v); localStorage.setItem("rc_store_open", String(v)); notify(); toast.success(v ? "مفتوح" : "مغلق"); }} className={`px-4 py-1.5 rounded-full text-sm font-bold ${storeOpen ? "bg-green-500" : "bg-red-500"}`}>{storeOpen ? "مفتوح" : "مغلق"}</button>
                   </div>
@@ -305,11 +305,11 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
                     <input value={footer} onChange={(e) => setFooter(e.target.value)} className="input-luxury" placeholder="وصف اختياري" />
                   </div>
                   <div className="flex gap-3">
-                    <label className="flex-1 btn-ghost border border-[#E8D5A3] text-center cursor-pointer py-3 rounded-2xl">
+                    <label className="flex-1 btn-ghost border border-[#C2ECEB] text-center cursor-pointer py-3 rounded-2xl">
                       تغيير اللوجو
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => imgHL(e, "logo")} />
                     </label>
-                    <label className="flex-1 btn-ghost border border-[#E8D5A3] text-center cursor-pointer py-3 rounded-2xl">
+                    <label className="flex-1 btn-ghost border border-[#C2ECEB] text-center cursor-pointer py-3 rounded-2xl">
                       صورة الغلاف
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => imgHL(e, "hero")} />
                     </label>
@@ -321,19 +321,19 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
               {tab === "branches" && (
                 <div>
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-[#2C1810]">الفروع ({branches.length})</h3>
+                    <h3 className="font-bold text-[#004D50]">الفروع ({branches.length})</h3>
                     <button onClick={() => { setMName(""); setMMap(""); setMPhone(""); setModal("addBranch"); }} className="btn-primary text-sm py-2 px-4"><Plus className="w-4 h-4" /> إضافة فرع</button>
                   </div>
                   <div className="space-y-2">
                     {branches.map((b) => (
-                      <div key={b.id} className="p-3 rounded-2xl border border-[#E8D5A3]/40 bg-white flex justify-between gap-2">
+                      <div key={b.id} className="p-3 rounded-2xl border border-[#C2ECEB]/40 bg-white flex justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#2C1810]">{b.name}</p>
-                          {b.phone && <p className="text-sm text-[#7A6568] flex items-center gap-1 mt-1"><Phone className="w-3.5 h-3.5" />{b.phone}</p>}
+                          <p className="font-semibold text-[#004D50]">{b.name}</p>
+                          {b.phone && <p className="text-sm text-[#537577] flex items-center gap-1 mt-1"><Phone className="w-3.5 h-3.5" />{b.phone}</p>}
                           {b.mapUrl && <p className="text-xs text-[#B8942D] truncate mt-1">{b.mapUrl}</p>}
                         </div>
                         <div className="flex shrink-0">
-                          <button onClick={() => openEditBranch(b)} className="p-2 rounded-lg hover:bg-[#F5EDE4]"><Edit2 className="w-4 h-4 text-[#D4AF37]" /></button>
+                          <button onClick={() => openEditBranch(b)} className="p-2 rounded-lg hover:bg-[#F5EDE4]"><Edit2 className="w-4 h-4 text-[#009B9E]" /></button>
                           <button onClick={() => askDelete("branch", b.id, b.name)} className="p-2 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4 text-red-500" /></button>
                         </div>
                       </div>
@@ -344,11 +344,11 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
 
               {tab === "password" && (
                 <div className="max-w-sm space-y-4">
-                  <h3 className="font-bold text-[#2C1810] mb-2">تغيير كلمة مرور اللوحة</h3>
+                  <h3 className="font-bold text-[#004D50] mb-2">تغيير كلمة مرور اللوحة</h3>
                   <input type="password" value={np} onChange={(e) => setNp(e.target.value)} className="input-luxury" placeholder="كلمة المرور الجديدة" />
                   <input type="password" value={cp} onChange={(e) => setCp(e.target.value)} className="input-luxury" placeholder="تأكيد" />
                   <button onClick={chPass} className="btn-primary"><Key className="w-4 h-4" /> تغيير</button>
-                  <p className="text-xs text-[#7A6568]">الافتراضية: <strong>0000</strong></p>
+                  <p className="text-xs text-[#537577]">الافتراضية: <strong>0000</strong></p>
                 </div>
               )}
             </div>
@@ -357,7 +357,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
       </div>
 
       <LuxuryModal open={modal === "addProduct"} title="إضافة منتج" onClose={() => setModal(null)}
-        footer={<><button onClick={confirmAddProduct} className="btn-primary flex-1">إضافة</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#E8D5A3] px-4">إلغاء</button></>}>
+        footer={<><button onClick={confirmAddProduct} className="btn-primary flex-1">إضافة</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#C2ECEB] px-4">إلغاء</button></>}>
         <div><label className="block text-sm mb-1 font-medium">اسم المنتج</label><input value={mName} onChange={(e) => setMName(e.target.value)} className="input-luxury" autoFocus placeholder="مثال: كيكة شوكولاتة" /></div>
         <div><label className="block text-sm mb-1 font-medium">القسم</label>
           <select value={mCat} onChange={(e) => setMCat(e.target.value)} className="input-luxury">
@@ -368,24 +368,24 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
       </LuxuryModal>
 
       <LuxuryModal open={modal === "addCat"} title="إضافة قسم" onClose={() => setModal(null)}
-        footer={<><button onClick={confirmAddCat} className="btn-primary flex-1">إضافة</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#E8D5A3] px-4">إلغاء</button></>}>
+        footer={<><button onClick={confirmAddCat} className="btn-primary flex-1">إضافة</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#C2ECEB] px-4">إلغاء</button></>}>
         <div><label className="block text-sm mb-1 font-medium">اسم القسم</label><input value={mName} onChange={(e) => setMName(e.target.value)} className="input-luxury" autoFocus placeholder="مثال: القهوة الساخنة" /></div>
       </LuxuryModal>
 
       <LuxuryModal open={modal === "editCat"} title="تعديل اسم القسم" onClose={() => setModal(null)}
-        footer={<><button onClick={confirmEditCat} className="btn-primary flex-1">حفظ</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#E8D5A3] px-4">إلغاء</button></>}>
+        footer={<><button onClick={confirmEditCat} className="btn-primary flex-1">حفظ</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#C2ECEB] px-4">إلغاء</button></>}>
         <div><label className="block text-sm mb-1 font-medium">الاسم</label><input value={mName} onChange={(e) => setMName(e.target.value)} className="input-luxury" autoFocus /></div>
       </LuxuryModal>
 
       <LuxuryModal open={modal === "addBranch"} title="إضافة فرع" onClose={() => setModal(null)}
-        footer={<><button onClick={confirmAddBranch} className="btn-primary flex-1">إضافة</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#E8D5A3] px-4">إلغاء</button></>}>
+        footer={<><button onClick={confirmAddBranch} className="btn-primary flex-1">إضافة</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#C2ECEB] px-4">إلغاء</button></>}>
         <div><label className="block text-sm mb-1 font-medium">اسم الفرع</label><input value={mName} onChange={(e) => setMName(e.target.value)} className="input-luxury" autoFocus placeholder="فرع القصور" /></div>
         <div><label className="block text-sm mb-1 font-medium">رقم الهاتف</label><input value={mPhone} onChange={(e) => setMPhone(e.target.value)} className="input-luxury" placeholder="+963..." dir="ltr" /></div>
         <div><label className="block text-sm mb-1 font-medium">رابط الخريطة</label><input value={mMap} onChange={(e) => setMMap(e.target.value)} className="input-luxury" placeholder="https://maps.app.goo.gl/..." dir="ltr" /></div>
       </LuxuryModal>
 
       <LuxuryModal open={modal === "editBranch"} title="تعديل الفرع" onClose={() => setModal(null)}
-        footer={<><button onClick={confirmEditBranch} className="btn-primary flex-1">حفظ</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#E8D5A3] px-4">إلغاء</button></>}>
+        footer={<><button onClick={confirmEditBranch} className="btn-primary flex-1">حفظ</button><button onClick={() => setModal(null)} className="btn-ghost border border-[#C2ECEB] px-4">إلغاء</button></>}>
         <div><label className="block text-sm mb-1 font-medium">اسم الفرع</label><input value={mName} onChange={(e) => setMName(e.target.value)} className="input-luxury" autoFocus /></div>
         <div><label className="block text-sm mb-1 font-medium">رقم الهاتف</label><input value={mPhone} onChange={(e) => setMPhone(e.target.value)} className="input-luxury" dir="ltr" /></div>
         <div><label className="block text-sm mb-1 font-medium">رابط الخريطة</label><input value={mMap} onChange={(e) => setMMap(e.target.value)} className="input-luxury" dir="ltr" /></div>
@@ -395,12 +395,12 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
         footer={
           <>
             <button onClick={confirmDelete} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl">حذف</button>
-            <button onClick={() => { setModal(null); setDeleteTarget(null); }} className="btn-ghost border border-[#E8D5A3] px-4">إلغاء</button>
+            <button onClick={() => { setModal(null); setDeleteTarget(null); }} className="btn-ghost border border-[#C2ECEB] px-4">إلغاء</button>
           </>
         }>
-        <p className="text-[#3D2C2E] text-center py-2">
+        <p className="text-[#115D60] text-center py-2">
           هل أنت متأكد من حذف <span className="font-bold">«{deleteTarget?.name}»</span>؟
-          <br /><span className="text-sm text-[#7A6568]">لا يمكن التراجع عن هذا الإجراء.</span>
+          <br /><span className="text-sm text-[#537577]">لا يمكن التراجع عن هذا الإجراء.</span>
         </p>
       </LuxuryModal>
     </div>
