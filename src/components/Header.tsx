@@ -37,11 +37,11 @@ export default function Header({ onOpenBranches, search = "", onSearch }: Header
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-[#2C1810]/95 backdrop-blur-md border-b border-[#D4AF37]/20">
+      <header className="sticky top-0 z-50 bg-[#004D50]/95 backdrop-blur-md border-b border-[#009B9E]/20">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-14 md:h-16">
             <button onClick={handleLogoClick} className="flex items-center gap-2.5 select-none" type="button">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#8B6914] flex items-center justify-center overflow-hidden shadow-lg">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#009B9E] to-[#007A7D] flex items-center justify-center overflow-hidden shadow-lg">
                 {settings.logo_url?.startsWith("data:") ? (
                   <img src={settings.logo_url} alt="" className="w-full h-full object-cover" />
                 ) : (
@@ -79,7 +79,7 @@ export default function Header({ onOpenBranches, search = "", onSearch }: Header
                 value={search}
                 onChange={(e) => onSearch?.(e.target.value)}
                 placeholder="ابحث في القائمة..."
-                className="w-full rounded-2xl bg-white/10 border border-white/20 text-white placeholder:text-white/50 px-4 py-2.5 outline-none focus:border-[#D4AF37]"
+                className="w-full rounded-2xl bg-white/10 border border-white/20 text-white placeholder:text-white/50 px-4 py-2.5 outline-none focus:border-[#009B9E]"
                 autoFocus
               />
             </div>
