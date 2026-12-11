@@ -7,7 +7,7 @@
 <title>كاب كيك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <style>
@@ -32,7 +32,7 @@
   --sh-hover: 0 16px 36px rgba(0, 155, 158, 0.16);
   --r: 22px;
   --r2: 30px;
-  --font: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -160,7 +160,29 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .fg label{display:block;font-weight:700;font-size:.82rem;margin-bottom:.3rem;color:var(--c3)}
 .fg input,.fg select,.fg textarea{width:100%;padding:.7rem .9rem;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);font:inherit;outline:0;font-size:.9rem;color:var(--c0);transition:.2s}
 .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--c1);box-shadow: 0 0 0 3px rgba(0,155,158,0.1)}
+
 .fg textarea{resize:vertical;min-height:75px}
+
+/* Premium category selector */
+.category-picker{position:relative;z-index:5}
+.category-trigger{width:100%;min-height:54px;padding:.7rem .9rem;border:1.5px solid var(--soft-dark);border-radius:16px;background:linear-gradient(135deg,#fff,var(--cream));color:var(--c0);font:inherit;display:flex;align-items:center;gap:12px;text-align:right;cursor:pointer;box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s,transform .2s}
+.category-trigger:focus-visible,.category-trigger[aria-expanded="true"]{outline:0;border-color:var(--c1);box-shadow:0 0 0 4px rgba(0,155,158,.12),var(--sh2)}
+.category-trigger-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:13px;background:var(--soft);color:var(--c2);font-size:1.2rem}
+.category-trigger-label{flex:1;font-weight:700}
+.category-chevron{font-size:1.35rem;color:var(--c1);transition:transform .2s}
+.category-trigger[aria-expanded="true"] .category-chevron{transform:rotate(180deg)}
+.category-options{position:absolute;top:calc(100% + 9px);right:0;left:0;padding:8px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.98);box-shadow:0 16px 38px rgba(0,77,80,.16);z-index:30;max-height:240px;overflow:auto;backdrop-filter:blur(12px)}
+.category-options[hidden]{display:none!important}
+.category-option{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:13px;background:transparent;color:var(--c0);font:inherit;text-align:right;cursor:pointer;transition:background .18s,transform .18s}
+.category-option+.category-option{margin-top:3px}
+.category-option:hover{background:var(--cream)}
+.category-option.selected{background:var(--soft);color:var(--c2);font-weight:800}
+.category-option-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#fff;border:1px solid var(--line);font-size:1.05rem}
+.category-option-label{flex:1}
+.category-option-mark{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--c1);color:#fff;font-size:.75rem;font-weight:900}
+.category-option:not(.selected) .category-option-mark{background:transparent}
+#boot .sp{width:42px;height:42px;border-width:3px}
+
 
 /* Elegant live store-status switch */
 .store-status-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 17px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#fff,var(--cream));box-shadow:var(--sh);transition:.25s}
@@ -201,7 +223,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 </style>
 </head>
 <body>
-<div id="boot"><div class="sp"></div><p>كاب كيك</p></div>
+<div id="boot" aria-label="تحميل"><div class="sp"></div></div>
 <div id="gate"><div class="box">
 <div style="font-size:2rem;margin-bottom:.3rem">🔒</div>
 <h2>الموقع محمي</h2>
@@ -259,7 +281,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 </div></div>
 
 <div class="modal" id="admin"><div class="sheet">
-<div class="adm-h"><div><h2>لوحة التحكم</h2><small id="cl">التخزين...</small></div>
+<div class="adm-h"><div><h2>لوحة التحكم</h2></div>
 <button type="button" data-x="admin" style="background:0;border:0;color:#fff;font-size:1.6rem;cursor:pointer;line-height:1;opacity:.8">&times;</button></div>
 <div class="atabs">
 <button type="button" class="atab on" data-t="p">المنتجات</button>
@@ -325,7 +347,16 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <div class="fg"><label>سوري</label><input id="ps" type="number"></div>
 <div class="fg"><label>دولار</label><input id="pu" type="number" step="0.01"></div>
 </div>
-<div class="fg"><label>القسم</label><select id="pc"></select></div>
+<div class="fg category-picker" id="categoryPicker">
+<label>القسم</label>
+<button type="button" id="pcTrigger" class="category-trigger" aria-expanded="false" aria-controls="pcOptions">
+  <span class="category-trigger-icon" id="pcSelectedIcon">✦</span>
+  <span class="category-trigger-label" id="pcSelectedLabel">اختر القسم</span>
+  <span class="category-chevron">⌄</span>
+</button>
+<div class="category-options" id="pcOptions" hidden></div>
+<input id="pc" type="hidden" value="">
+</div>
 <div class="fg"><label>الصورة</label><img id="pp" style="width:100%;height:120px;object-fit:cover;border-radius:14px;background:var(--soft);margin-bottom:.4rem" alt=""><input id="pf" type="file" accept="image/*"></div>
 <label style="display:flex;gap:.4rem;font-weight:700;font-size:.85rem;margin-bottom:.4rem;color:var(--c0)"><input id="pa" type="checkbox" checked> متوفر</label>
 <label style="display:flex;gap:.4rem;font-weight:700;font-size:.85rem;margin-bottom:.8rem;color:var(--c0)"><input id="ph" type="checkbox"> إخفاء من الموقع</label>
@@ -394,7 +425,59 @@ if($("svp"))$("svp").onclick=async()=>{dirty=0;$("svp").style.display="none";awa
 if($("svc"))$("svc").onclick=async()=>{dirty=0;$("svc").style.display="none";await push();rCats();rAC();rMenu();toast("تم حفظ ترتيب الأقسام")};
 if($("exp"))$("exp").onclick=()=>{var blob=new Blob([JSON.stringify({settings:S,items:I,cats:C,branches:B},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="capkeke-backup.json";a.click();toast("تم التصدير")};
 if($("imp"))$("imp").onchange=async function(){var f=this.files&&this.files[0];if(!f)return;try{var data=JSON.parse(await f.text());if(data.settings)S=Object.assign({},S,data.settings);if(data.items)I=data.items;if(data.cats)C=data.cats;if(data.branches)B=data.branches;await push();apply();rCats();rMenu();rBr();rAP();rAC();rAB();toast("تم الاستيراد")}catch(e){toast("ملف غير صالح")}};
-function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pd").value=it?it.description||"":"";$("pt2").value=it?it.price_try||"":"";$("ps").value=it?it.price_syp||"":"";$("pu").value=it?it.price_usd||"":"";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";$("pc").innerHTML=C.map(c=>`<option>${c}</option>`).join("")||"<option>عام</option>";if(it&&it.category)$("pc").value=it.category;pi="";$("pp").src=(it&&it.image)||PL;open("pm")}
+function categoryIcon(name){
+  const n=String(name||"").trim();
+  if(n.includes("مشروبات")||n.includes("قهوة")||n.includes("عصير"))return "☕";
+  if(n.includes("كعك")||n.includes("كيك")||n.includes("قالب"))return "🍰";
+  if(n.includes("حلويات")||n.includes("حلو"))return "🧁";
+  if(n.includes("معجنات"))return "🥐";
+  return "✦";
+}
+function renderCategoryPicker(selected){
+  const choices=C.length?C:["عام"];
+  const current=choices.includes(selected)?selected:choices[0];
+  $("pc").value=current;
+  $("pcSelectedLabel").textContent=current;
+  $("pcSelectedIcon").textContent=categoryIcon(current);
+  const box=$("pcOptions");
+  box.replaceChildren();
+  choices.forEach(name=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="category-option"+(name===current?" selected":"");
+    btn.dataset.category=name;
+    const icon=document.createElement("span");
+    icon.className="category-option-icon";
+    icon.textContent=categoryIcon(name);
+    const label=document.createElement("span");
+    label.className="category-option-label";
+    label.textContent=name;
+    const mark=document.createElement("span");
+    mark.className="category-option-mark";
+    mark.textContent=name===current?"✓":"";
+    btn.append(icon,label,mark);
+    box.appendChild(btn);
+  });
+  box.hidden=true;
+  $("pcTrigger").setAttribute("aria-expanded","false");
+}
+$("pcTrigger").onclick=()=>{
+  const box=$("pcOptions");
+  box.hidden=!box.hidden;
+  $("pcTrigger").setAttribute("aria-expanded",String(!box.hidden));
+};
+$("pcOptions").onclick=e=>{
+  const option=e.target.closest("[data-category]");
+  if(!option)return;
+  renderCategoryPicker(option.dataset.category);
+};
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#categoryPicker")){
+    const box=$("pcOptions");
+    if(box){box.hidden=true;$("pcTrigger").setAttribute("aria-expanded","false")}
+  }
+});
+function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pd").value=it?it.description||"":"";$("pt2").value=it?it.price_try||"":"";$("ps").value=it?it.price_syp||"":"";$("pu").value=it?it.price_usd||"":"";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";renderCategoryPicker(it&&it.category?it.category:(C[0]||"عام"));pi="";$("pp").src=(it&&it.image)||PL;open("pm")}
 $("ap").onclick=()=>oPF(null);
 $("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("...");let d=await cmp(f);d=await crop(d);pi=d;$("pp").src=d;toast("تم")};
 $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,1300);d=await crop(d);pcv=d;toast("غلاف جاهز")};
