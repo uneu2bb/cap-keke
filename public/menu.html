@@ -144,6 +144,10 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .adm-h{background:linear-gradient(135deg, var(--c0), var(--c2));color:#fff;padding:1.25rem;border-radius:20px;margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:center}
 .adm-h h2{font-size:1.15rem;font-weight:800}
 .adm-h small{opacity:.8;font-size:.75rem}
+.back-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .9rem;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:600 .82rem Alexandria, sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
+.back-btn:active{transform:scale(.97);background:rgba(255,255,255,.22)}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.9rem}
+.pm-back{color:var(--c2);background:var(--soft);border:1px solid var(--line);padding:.55rem .85rem;border-radius:12px;font:600 .8rem Alexandria,sans-serif;cursor:pointer;white-space:nowrap}
 
 .atabs{display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1.1rem;scrollbar-width:none}
 .atab{flex:0 0 auto;padding:.55rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--cream);font-weight:700;font-size:.84rem;cursor:pointer;font-family:inherit;color:var(--c2)}
@@ -340,7 +344,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 </div></div>
 
 <div class="modal" id="pm"><div class="sheet">
-<h3 id="pt" style="font-weight:800;margin-bottom:.8rem;font-size:1.1rem;color:var(--c0)">منتج</h3>
+<div class="pm-head"><h3 id="pt" style="font-weight:800;margin:0;font-size:1.1rem;color:var(--c0)">منتج</h3><button type="button" class="pm-back" id="productBack">→ رجوع للوحة</button></div>
 <div class="fg"><label>الاسم</label><input id="pn"></div>
 <div class="fg"><label>الوصف / المكونات</label><textarea id="pd"></textarea></div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem">
@@ -424,6 +428,8 @@ document.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>close(e.dataset.x
 $("logoBtn").onclick=()=>{lc++;setTimeout(()=>lc=0,2e3);if(lc>=5){lc=0;adm?oAdm():open("login")}};
 $("lg").onclick=()=>{if($("lp").value!==(S.admin_password||DEF)){$("le").style.display="block";return}adm=1;sessionStorage.setItem(LS+"a","1");close("login");oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};
 $("lp").onkeydown=e=>{if(e.key==="Enter")$("lg").click()};$("gp").onkeydown=e=>{if(e.key==="Enter")$("gb").click()};
+ $("adminBack").onclick=()=>close("admin");
+ $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};
 function oAdm(){open("admin");$("ssn").value=S.site_name||"";$("sso").checked=S.is_open!==false;$("ssf").value=S.footer_desc||"";$("ssp").value=S.site_password||"";if($("swa"))$("swa").value=S.whatsapp||"";if($("sfb"))$("sfb").value=S.facebook||"";if($("sig"))$("sig").value=S.instagram||"";rAP();rAC();rAB()}
 document.querySelectorAll(".atab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".atab").forEach(x=>x.classList.remove("on"));t.classList.add("on");document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));document.querySelector(`[data-p="${t.dataset.t}"]`).classList.add("on")});
 function rAP(){const el=$("lp2");const s=I.slice().sort((a,b)=>(a.sort||0)-(b.sort||0));el.innerHTML=s.map(it=>`<div class="aitem" data-id="${it.id}"><span class="handle">≡</span><img src="${it.image||PL}" alt=""><div class="info"><strong>${it.name||""}</strong><small>${pr(it)} · ${it.category||""}</small></div><button type="button" class="btn btn-s" style="padding:.35rem .65rem;font-size:.75rem" data-e="${it.id}">تعديل</button></div>`).join("")||'<div style="text-align:center;color:var(--muted);padding:1rem;font-size:.85rem">لا منتجات</div>';el.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>oPF(b.dataset.e));if(window.Sortable)Sortable.create(el,{animation:150,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...el.querySelectorAll("[data-id]")].map(x=>x.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;var b=$("svp");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})}
