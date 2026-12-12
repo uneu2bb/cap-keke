@@ -46,6 +46,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
   const [storeOpen, setStoreOpen] = useState(true);
   const [storeName, setStoreName] = useState("ركن الشوكولاتة");
   const [tab, setTab] = useState<"products" | "categories" | "settings" | "branches" | "password">("products");
+  const [selectedProductCategory, setSelectedProductCategory] = useState("");
   const [np, setNp] = useState(""); const [cp, setCp] = useState("");
   const [editP, setEditP] = useState<Product | null>(null);
   const [eName, setEName] = useState(""); const [eDesc, setEDesc] = useState("");
@@ -62,7 +63,13 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
     try {
       const a = (k: string) => localStorage.getItem(k);
       if (a("rc_products")) setProducts(JSON.parse(a("rc_products")!));
-      if (a("rc_categories")) setCategories(JSON.parse(a("rc_categories")!));
+      if (a("rc_categories")) {
+        const savedCategories = JSON.parse(a("rc_categories")!) as Category[];
+        setCategories(savedCategories);
+        setSelectedProductCategory(savedCategories[0]?.id || "__uncategorized");
+      } else {
+        setSelectedProductCategory(initC[0]?.id || "__uncategorized");
+      }
       if (a("rc_branches")) setBranches(JSON.parse(a("rc_branches")!));
       if (a("rc_settings")) {
         const s = JSON.parse(a("rc_settings")!);
@@ -78,6 +85,9 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
     } catch {}
     return () => { document.body.style.overflow = ""; };
   }, [isOpen]);
+
+  const filteredProducts = products.filter((p) => selectedProductCategory === "__uncategorized" ? !categories.some((c) => c.id === p.category_id) : p.category_id === selectedProductCategory);
+  const selectedCategoryName = selectedProductCategory === "__uncategorized" ? "منتجات غير مصنفة" : categories.find((c) => c.id === selectedProductCategory)?.name || "اختر القسم";
 
   const notify = () => { try { window.dispatchEvent(new Event("rc_settings_updated")); } catch {} };
   const saveP = (l: Product[]) => { setProducts(l); localStorage.setItem("rc_products", JSON.stringify(l)); notify(); };
@@ -228,8 +238,19 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
               {tab === "products" && (
                 <div>
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-[#004D50]">المنتجات ({products.length})</h3>
-                    <button onClick={() => { setMName(""); setMPrice(""); setMCat(categories[0]?.id || ""); setModal("addProduct"); }} className="btn-primary text-sm py-2 px-4"><Plus className="w-4 h-4" /> إضافة</button>
+                    <div>
+                      <h3 className="font-bold text-[#004D50]">إدارة المنتجات</h3>
+                      <p className="text-xs text-[#537577] mt-1">اختر القسم لعرض منتجاته وتعديلها فقط</p>
+                    </div>
+                    <button onClick={() => { setMName(""); setMPrice(""); setMCat(selectedProductCategory === "__uncategorized" ? (categories[0]?.id || "") : (selectedProductCategory || categories[0]?.id || "")); setModal("addProduct"); }} className="btn-primary text-sm py-2 px-4 whitespace-nowrap"><Plus className="w-4 h-4" /> إضافة منتج</button>
+                  </div>
+                  <div className="mb-4 rounded-2xl border border-[#C2ECEB] bg-gradient-to-l from-[#F0FAF9] to-white p-3">
+                    <label className="mb-2 block text-sm font-bold text-[#004D50]">القسم المحدد</label>
+                    <select value={selectedProductCategory} onChange={(e) => { setSelectedProductCategory(e.target.value); setEditP(null); }} className="input-luxury font-semibold">
+                      {categories.map((c) => <option key={c.id} value={c.id}>{c.name} ({products.filter((p) => p.category_id === c.id).length})</option>)}
+                      <option value="__uncategorized">منتجات غير مصنفة ({products.filter((p) => !categories.some((c) => c.id === p.category_id)).length})</option>
+                    </select>
+                    <p className="mt-2 text-xs text-[#537577]">يعرض الآن: {selectedCategoryName} — {filteredProducts.length} منتج</p>
                   </div>
                   {editP && (
                     <div className="mb-5 p-4 rounded-2xl border-2 border-[#009B9E]/40 bg-[#009B9E]/5 space-y-3">
@@ -247,7 +268,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
                     </div>
                   )}
                   <div className="space-y-2">
-                    {products.map((p) => (
+                    {filteredProducts.map((p) => (
                       <div key={p.id} className="flex items-center gap-2 p-2.5 rounded-2xl border border-[#C2ECEB]/40 bg-white">
                         <img src={p.images[0]} alt="" className="w-12 h-12 rounded-xl object-cover" />
                         <div className="flex-1 min-w-0">
@@ -260,6 +281,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
                         <button onClick={() => askDelete("product", p.id, p.name)} className="p-2 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4 text-red-500" /></button>
                       </div>
                     ))}
+                    {filteredProducts.length === 0 && <div className="rounded-2xl border border-dashed border-[#B9DEDC] bg-[#F5FBFA] px-4 py-10 text-center"><Package className="mx-auto mb-3 h-8 w-8 text-[#7BAEAC]" /><p className="font-semibold text-[#115D60]">لا توجد منتجات ضمن هذا القسم</p><p className="mt-1 text-xs text-[#537577]">يمكنك إضافة منتج جديد لهذا القسم من زر «إضافة منتج»</p></div>}
                   </div>
                 </div>
               )}
