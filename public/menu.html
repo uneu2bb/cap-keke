@@ -509,7 +509,8 @@ $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";apply()
 $("sso").onchange=async()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;save("s",S);apply();const ok=await push();toast(ok?"تم تحديث حالة "+S.site_name+" مباشرة": "تم التحديث محلياً — تعذر الاتصال بالسحابة")};
 S=load("s",{site_name:"كاب كيك",admin_password:DEF,is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""});
 if(!S.admin_password)S.admin_password=DEF;I=load("i",[]);C=load("c",["كعك","مشروبات","حلويات"]);B=load("b",[]);adm=sessionStorage.getItem(LS+"a")==="1"?1:0;
-function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");const boot=$("boot");if(boot){boot.style.opacity="0";setTimeout(()=>boot.style.display="none",300)}gate()}\n function start(){initSb();revealApp();pull().then(ok=>{if(ok)revealApp()});if(sb){try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async()=>{const ok=await pull();if(ok)revealApp()}).subscribe()}catch(e){}}}
+function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");const boot=$("boot");if(boot){boot.style.opacity="0";setTimeout(()=>boot.style.display="none",300)}gate()}
+ function start(){initSb();revealApp();pull().then(ok=>{if(ok)revealApp()});if(sb){try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async()=>{const ok=await pull();if(ok)revealApp()}).subscribe()}catch(e){}}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 </script>
 </body>
