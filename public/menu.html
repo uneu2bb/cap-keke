@@ -284,6 +284,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <img id="logo" alt="" width="46" height="46" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect fill='%23E1F6F6' width='92' height='92' rx='46'/%3E%3C/svg%3E">
 <span><strong id="sn">كاب كيك</strong><small id="st"><span class="status-dot"></span>مفتوح 🟢</small></span>
 </button>
+<button type="button" id="customerLogout" style="display:none;border:1px solid var(--line);background:#fff;color:var(--c0);border-radius:999px;padding:.45rem .75rem;font:inherit;font-size:.76rem;font-weight:800" aria-label="تسجيل الخروج">خروج</button>
 <button type="button" class="sbtn" id="sbtn" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
 </div></header>
 <div id="sbar"><input id="si" type="search" placeholder="ابحث عن منتج..."></div>
@@ -403,6 +404,17 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
   <span>تسجيل خروج جميع الزبائن</span><span class="security-action-arrow" aria-hidden="true">←</span>
  </button>
 </section>
+<section class="security-card" style="margin-top:1rem" aria-labelledby="customerCodeTitle">
+ <div class="security-card-top"><span class="security-kicker">دخول خاص للزبائن</span><span class="security-badge">رمز استخدام واحد</span></div>
+ <div class="security-copy"><strong id="customerCodeTitle">توليد كلمة مرور مؤقتة</strong><p>أنشئ رمزاً جديداً لكل زبون. يُستخدم مرة واحدة فقط، وبعد تسجيل الخروج يحتاج الزبون إلى رمز جديد. كلمة المرور الأصلية تبقى صالحة لك.</p></div>
+ <button type="button" class="security-action" id="generateCustomerCode"><span>＋ توليد كلمة مرور جديدة</span><span class="security-action-arrow" aria-hidden="true">←</span></button>
+ <div id="customerCodeResult" style="display:none;margin-top:.8rem;padding:1rem;border:1px dashed var(--line);border-radius:16px;background:var(--soft);text-align:center">
+  <div style="font-size:.72rem;color:var(--muted);font-weight:700;margin-bottom:.35rem">كلمة المرور الجديدة — انسخها وأرسلها للزبون</div>
+  <strong id="customerCodeValue" dir="ltr" style="display:block;font-size:1.45rem;letter-spacing:.12em;color:var(--c0);margin-bottom:.65rem"></strong>
+  <button type="button" class="btn btn-p" id="copyCustomerCode">نسخ كلمة المرور</button>
+ </div>
+ <p style="font-size:.72rem;color:var(--muted);margin-top:.65rem">ملاحظة: لا تغلق النافذة قبل نسخ الرمز؛ لن يتم عرضه مجدداً بعد مغادرة هذه الصفحة.</p>
+</section>
 </div>
 </div></div>
 
@@ -473,22 +485,32 @@ async function push(){save("s",S);save("i",I);save("c",C);save("b",B);if(!sb){to
 async function pull(){if(!sb)return false;try{let q=sb.from("capkeke_store").select("*").eq("id","main").maybeSingle();if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(7000));const{data,error}=await q;if(error||!data)return false;if(data.settings)S=Object.assign({},S,data.settings);if(data.items)I=data.items;if(data.cats)C=data.cats;if(data.branches)B=data.branches;save("s",S);save("i",I);save("c",C);save("b",B);return true}catch(e){return false}}
 function apply(){const n=S.site_name||"كاب كيك";$("sn").textContent=$("fn").textContent=n;document.title=n;const o=S.is_open!==false;$("st").innerHTML=`<span class="status-dot" style="background-color:${o?"var(--ok)":"var(--bad)"}"></span> ${o?"مفتوح الآن":"مغلق حالياً"}`;const statusName=$("statusStoreName");if(statusName)statusName.textContent=n;const livePill=$("storeLivePill");if(livePill){livePill.classList.toggle("closed",!o);livePill.querySelector("span").textContent=o?"مفتوح الآن":"مغلق حالياً"}const switchInput=$("sso");if(switchInput)switchInput.checked=o;if(S.cover)$("cover").src=S.cover;if(S.logo)$("logo").src=S.logo;$("fd").textContent=S.footer_desc||"";var soc=document.getElementById("soc");if(!soc){soc=document.createElement("div");soc.id="soc";soc.style.cssText="display:flex;gap:12px;justify-content:center;margin-top:14px";$("fd").parentNode.appendChild(soc)}var links=[];if(S.whatsapp){var p=S.whatsapp.replace(/[^0-9]/g,"");links.push('<a href="https://wa.me/'+p+'" target="_blank" rel="noopener" style="background:#25D366;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(37,211,102,.35)">W</a>')}if(S.facebook)links.push('<a href="'+S.facebook+'" target="_blank" rel="noopener" style="background:#1877F2;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(24,119,242,.3)">f</a>');if(S.instagram)links.push('<a href="'+S.instagram+'" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366);color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:11px;box-shadow:0 4px 12px rgba(220,39,67,.3)">IG</a>');soc.innerHTML=links.join("")}
 const CUSTOMER_AUTH_KEY=LS+"customer_auth_version";
+const CUSTOMER_AUTH_TYPE_KEY=LS+"customer_auth_type";
+async function hashCustomerCode(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 function gate(){
  const password=S.site_password||"";
- if(!password){$("gate").classList.remove("on");return}
+ if(!password){$("gate").classList.remove("on");$("customerLogout").style.display="none";return}
  const currentVersion=String(S.site_auth_version||"1");
- if(localStorage.getItem(CUSTOMER_AUTH_KEY)===currentVersion){$("gate").classList.remove("on");return}
- localStorage.removeItem(CUSTOMER_AUTH_KEY);
- $("gp").value="";
- $("ge").style.display="none";
- $("gate").classList.add("on");
+ if(localStorage.getItem(CUSTOMER_AUTH_KEY)===currentVersion){$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";return}
+ localStorage.removeItem(CUSTOMER_AUTH_KEY);localStorage.removeItem(CUSTOMER_AUTH_TYPE_KEY);
+ $("customerLogout").style.display="none";$("gp").value="";$("ge").style.display="none";$("gate").classList.add("on");
 }
-$("gb").onclick=()=>{
- if($("gp").value!==(S.site_password||"")){$("ge").style.display="block";return}
- localStorage.setItem(CUSTOMER_AUTH_KEY,String(S.site_auth_version||"1"));
- $("ge").style.display="none";
- $("gate").classList.remove("on");
+$("gb").onclick=async()=>{
+ const entered=$("gp").value.trim();const version=String(S.site_auth_version||"1");
+ $("gb").disabled=true;const oldLabel=$("gb").textContent;$("gb").textContent="جارٍ التحقق...";
+ try{
+  if(entered&&(entered===(S.site_password||""))){localStorage.setItem(CUSTOMER_AUTH_KEY,version);localStorage.setItem(CUSTOMER_AUTH_TYPE_KEY,"master");$("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";return}
+  if(!entered||!sb||!(await pull()))throw new Error("تعذر التحقق من الرمز حالياً. تحقق من الاتصال بالإنترنت.");
+  const hash=await hashCustomerCode(entered);const codes=Array.isArray(S.customer_pass_codes)?S.customer_pass_codes:[];
+  if(!codes.some(item=>item&&item.hash===hash))throw new Error("كلمة المرور غير صحيحة أو سبق استخدامها.");
+  const nextCodes=codes.filter(item=>!item||item.hash!==hash);const nextSettings={...S,customer_pass_codes:nextCodes};
+  const {data,error}=await sb.from("capkeke_store").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id","main").contains("settings",{customer_pass_codes:[{hash}]}).select("id").maybeSingle();
+  if(error||!data)throw new Error("هذا الرمز استُخدم مسبقاً أو تعذر تفعيله. اطلب رمزاً جديداً.");
+  S=nextSettings;save("s",S);localStorage.setItem(CUSTOMER_AUTH_KEY,version);localStorage.setItem(CUSTOMER_AUTH_TYPE_KEY,"single");$("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";
+ }catch(err){$("ge").textContent=err.message||"كلمة المرور غير صحيحة";$("ge").style.display="block"}
+ finally{$("gb").disabled=false;$("gb").textContent=oldLabel}
 };
+$("customerLogout").onclick=()=>{localStorage.removeItem(CUSTOMER_AUTH_KEY);localStorage.removeItem(CUSTOMER_AUTH_TYPE_KEY);gate();window.scrollTo({top:0,behavior:"smooth"})};
 
 function rCats(){const el=$("cats");el.innerHTML=C.map(c=>`<button type="button" class="tab${act===c?" on":""}" data-c="${c}">${c}</button>`).join("");el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{act=b.dataset.c;rCats();rMenu();b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})})}
 
@@ -578,6 +600,11 @@ $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return
 $("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;I=I.filter(x=>x.id!==eid);await push();close("pm");rMenu();rAP();toast("تم")};
 $("psv").onclick=async()=>{const name=$("pn").value.trim();if(!name){toast("أدخل الاسم");return}let image=pi;if(!image&&eid){const o=I.find(x=>x.id===eid);if(o)image=o.image}const p={name,description:$("pd").value.trim(),price_try:+$("pt2").value||0,price_syp:+$("ps").value||0,price_usd:+$("pu").value||0,category:$("pc").value||"عام",image,available:$("pa").checked,is_hidden:$("ph").checked};if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}await push();close("pm");rMenu();rAP();toast("تم الحفظ")};
 $("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";await push();apply();toast("تم حفظ الإعدادات")};
+$("generateCustomerCode").onclick=async()=>{
+ const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(9));const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
+ try{const hash=await hashCustomerCode(code);const previous=Array.isArray(S.customer_pass_codes)?S.customer_pass_codes:[];S.customer_pass_codes=[...previous,{hash,created_at:new Date().toISOString()}];const ok=await push();if(!ok){S.customer_pass_codes=previous;save("s",S);toast("تعذر حفظ الرمز في السحابة؛ لم يتم توليده");return}$("customerCodeValue").textContent=code;$("customerCodeResult").style.display="block";toast("تم توليد كلمة مرور صالحة لمرة واحدة")}catch(e){toast("تعذر توليد كلمة المرور")}
+};
+$("copyCustomerCode").onclick=async()=>{const code=$("customerCodeValue").textContent;if(!code)return;try{await navigator.clipboard.writeText(code);toast("تم نسخ كلمة المرور")}catch(e){const r=document.createRange();r.selectNodeContents($("customerCodeValue"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast("حدد الرمز وانسخه")}};
 $("forceCustomerLogout").onclick=async()=>{
  if(!(await askConfirm("تأكيد تسجيل خروج الزبائن","سيتم إنهاء جلسات جميع الزبائن، وسيُطلب منهم إدخال كلمة مرور الموقع عند زيارته مجدداً.","تسجيل خروج الجميع",false)))return;
  const previousVersion=S.site_auth_version||"1";
