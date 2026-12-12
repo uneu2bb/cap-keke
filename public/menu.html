@@ -7,7 +7,7 @@
 <title>تحميل...</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <style>
@@ -32,7 +32,7 @@
   --sh-hover: 0 16px 36px rgba(0, 155, 158, 0.16);
   --r: 22px;
   --r2: 30px;
-  --font: 'Alexandria', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -144,10 +144,10 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .adm-h{background:linear-gradient(135deg, var(--c0), var(--c2));color:#fff;padding:1.25rem;border-radius:20px;margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:center}
 .adm-h h2{font-size:1.15rem;font-weight:800}
 .adm-h small{opacity:.8;font-size:.75rem}
-.back-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .9rem;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:600 .82rem Alexandria, sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
+.back-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .9rem;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:600 .82rem Cairo, sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
 .back-btn:active{transform:scale(.97);background:rgba(255,255,255,.22)}
 .pm-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.9rem}
-.pm-back{color:var(--c2);background:var(--soft);border:1px solid var(--line);padding:.55rem .85rem;border-radius:12px;font:600 .8rem Alexandria,sans-serif;cursor:pointer;white-space:nowrap}
+.pm-back{color:var(--c2);background:var(--soft);border:1px solid var(--line);padding:.55rem .85rem;border-radius:12px;font:600 .8rem Cairo,sans-serif;cursor:pointer;white-space:nowrap}
 
 .atabs{display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1.1rem;scrollbar-width:none}
 .atab{flex:0 0 auto;padding:.55rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--cream);font-weight:700;font-size:.84rem;cursor:pointer;font-family:inherit;color:var(--c2)}
@@ -165,7 +165,6 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .category-picker{position:relative;z-index:5}
 .category-trigger{width:100%;min-height:54px;padding:.7rem .9rem;border:1.5px solid var(--soft-dark);border-radius:16px;background:linear-gradient(135deg,#fff,var(--cream));color:var(--c0);font:inherit;display:flex;align-items:center;gap:12px;text-align:right;cursor:pointer;box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s,transform .2s}
 .category-trigger:focus-visible,.category-trigger[aria-expanded="true"]{outline:0;border-color:var(--c1);box-shadow:0 0 0 4px rgba(0,155,158,.12),var(--sh2)}
-.category-trigger-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:13px;background:var(--soft);color:var(--c2);font-size:1.2rem}
 .category-trigger-label{flex:1;font-weight:700}
 .category-chevron{font-size:1.35rem;color:var(--c1);transition:transform .2s}
 .category-trigger[aria-expanded="true"] .category-chevron{transform:rotate(180deg)}
@@ -175,7 +174,6 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .category-option+.category-option{margin-top:3px}
 .category-option:hover{background:var(--cream)}
 .category-option.selected{background:var(--soft);color:var(--c2);font-weight:800}
-.category-option-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#fff;border:1px solid var(--line);font-size:1.05rem}
 .category-option-label{flex:1}
 .category-option-mark{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--c1);color:#fff;font-size:.75rem;font-weight:900}
 .category-option:not(.selected) .category-option-mark{background:transparent}
@@ -338,8 +336,6 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <div class="fg"><label>إنستغرام</label><input id="sig" placeholder="https://instagram.com/..."></div>
 <div class="fg"><label>كلمة مرور اللوحة الجديدة</label><input id="sap" type="password" placeholder="اختياري"></div>
 <button type="button" class="btn btn-p" id="svs">حفظ الإعدادات</button>
-<button id="exp" type="button" class="btn btn-s" style="width:100%;margin-top:.45rem">تصدير نسخة احتياطية</button>
-<label class="btn btn-s" style="width:100%;margin-top:.35rem;display:block;cursor:pointer">استيراد نسخة<input id="imp" type="file" accept="application/json" style="display:none"></label>
 </div>
 </div></div>
 
@@ -355,7 +351,6 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <div class="fg category-picker" id="categoryPicker">
 <label>القسم</label>
 <button type="button" id="pcTrigger" class="category-trigger" aria-expanded="false" aria-controls="pcOptions">
-  <span class="category-trigger-icon" id="pcSelectedIcon">✦</span>
   <span class="category-trigger-label" id="pcSelectedLabel">اختر القسم</span>
   <span class="category-chevron">⌄</span>
 </button>
@@ -413,12 +408,11 @@ function apply(){const n=S.site_name||"كاب كيك";$("sn").textContent=$("fn"
 function gate(){const p=S.site_password||"";if(!p){$("gate").classList.remove("on");return}$("gate").classList.add("on")}
 $("gb").onclick=()=>{if($("gp").value!==(S.site_password||"")){$("ge").style.display="block";return}$("gate").classList.remove("on")};
 
-const catIcons = {"الكل":"🧁", "كعك":"🍰", "مشروبات":"☕", "حلويات":"🍩", "معجنات":"🥐", "عام":"✨"};
-function rCats(){const el=$("cats");const a=["الكل",...C];el.innerHTML=a.map(c=>{const icon=catIcons[c]||"🧁";return `<button type="button" class="tab${act===c?" on":""}" data-c="${c}">${icon} ${c}</button>`}).join("");el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{act=b.dataset.c;rCats();rMenu();b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})})}
+function rCats(){const el=$("cats");el.innerHTML=C.map(c=>`<button type="button" class="tab${act===c?" on":""}" data-c="${c}">${c}</button>`).join("");el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{act=b.dataset.c;rCats();rMenu();b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})})}
 
 function rMenu(){const q=($("si").value||"").toLowerCase();let list=I.slice().sort((a,b)=>(a.sort||0)-(b.sort||0));if(act!=="الكل")list=list.filter(i=>i.category===act);if(q)list=list.filter(i=>((i.name||"")+(i.description||"")).toLowerCase().includes(q));if(!adm)list=list.filter(i=>!i.is_hidden&&i.available!==false);const box=$("menu");if(!list.length){box.innerHTML='<div style="text-align:center;padding:3.5rem 1rem;color:var(--muted);font-size:.9rem;background:var(--card);border-radius:var(--r);border:1px solid var(--line)">لا توجد منتجات مطابقة في هذا التصنيف</div>';return}
 const g={};list.forEach(it=>{(g[it.category||"عام"]=g[it.category||"عام"]||[]).push(it)});let h="";
-Object.keys(g).forEach(k=>{const icon=catIcons[k]||"✨";h+=`<div class="sec"><h2>${icon} ${k}</h2><div data-l="${k}">`;g[k].forEach(it=>{h+=`<article class="card${it.is_hidden?" hid":""}" data-id="${it.id}"><div class="cimg" data-o="${it.id}" style="cursor:pointer"><img src="${it.image||PL}" alt="" loading="lazy" decoding="async"><span class="price">${pr(it)}</span>${it.is_hidden&&adm?'<span class="badge">مخفي</span>':""}${it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':""}</div><div class="cbody"><h4 data-o="${it.id}" style="cursor:pointer;flex:1">${it.name||""}</h4>${adm?'<span class="handle" title="اسحب">≡</span>':""}</div></article>`});h+="</div></div>"});
+Object.keys(g).forEach(k=>{h+=`<div class="sec"><h2>${k}</h2><div data-l="${k}">`;g[k].forEach(it=>{h+=`<article class="card${it.is_hidden?" hid":""}" data-id="${it.id}"><div class="cimg" data-o="${it.id}" style="cursor:pointer"><img src="${it.image||PL}" alt="" loading="lazy" decoding="async"><span class="price">${pr(it)}</span>${it.is_hidden&&adm?'<span class="badge">مخفي</span>':""}${it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':""}</div><div class="cbody"><h4 data-o="${it.id}" style="cursor:pointer;flex:1">${it.name||""}</h4>${adm?'<span class="handle" title="اسحب">≡</span>':""}</div></article>`});h+="</div></div>"});
 box.innerHTML=h;box.querySelectorAll("[data-o]").forEach(el=>el.onclick=e=>{if(e.target.closest(".handle"))return;odet(el.dataset.o||el.closest("[data-id]")?.dataset.id)});
 if(adm&&window.Sortable)box.querySelectorAll("[data-l]").forEach(l=>{Sortable.create(l,{animation:150,handle:".handle",ghostClass:"sortable-ghost",fallbackClass:"sortable-fallback",forceFallback:true,fallbackOnBody:true,fallbackTolerance:2,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...l.querySelectorAll("[data-id]")].map(e=>e.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;var b=$("svp");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})})}
 function odet(id){const it=I.find(x=>x.id===id);if(!it)return;$("home").style.display="none";$("det").style.display="block";$("di").src=it.image||PL;$("dn").textContent=$("dt").textContent=it.name||"";$("dct").textContent=it.category||"عام";$("dp").textContent=pr(it);$("dd").textContent=it.description||"لا يوجد وصف بعد لهذا المنتج اللذيذ.";scrollTo(0,0)}
@@ -441,22 +435,11 @@ $("ab").onclick=()=>{B=rdB();B.push({name:"",phone:"",map_url:""});rAB()};
 $("svb").onclick=async()=>{B=rdB().filter(b=>b.name||b.phone);await push();rBr();rAB();toast("تم حفظ الفروع")};
 if($("svp"))$("svp").onclick=async()=>{dirty=0;$("svp").style.display="none";await push();rMenu();rAP();toast("تم حفظ ترتيب المنتجات")};
 if($("svc"))$("svc").onclick=async()=>{dirty=0;$("svc").style.display="none";await push();rCats();rAC();rMenu();toast("تم حفظ ترتيب الأقسام")};
-if($("exp"))$("exp").onclick=()=>{var blob=new Blob([JSON.stringify({settings:S,items:I,cats:C,branches:B},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="capkeke-backup.json";a.click();toast("تم التصدير")};
-if($("imp"))$("imp").onchange=async function(){var f=this.files&&this.files[0];if(!f)return;try{var data=JSON.parse(await f.text());if(data.settings)S=Object.assign({},S,data.settings);if(data.items)I=data.items;if(data.cats)C=data.cats;if(data.branches)B=data.branches;await push();apply();rCats();rMenu();rBr();rAP();rAC();rAB();toast("تم الاستيراد")}catch(e){toast("ملف غير صالح")}};
-function categoryIcon(name){
-  const n=String(name||"").trim();
-  if(n.includes("مشروبات")||n.includes("قهوة")||n.includes("عصير"))return "☕";
-  if(n.includes("كعك")||n.includes("كيك")||n.includes("قالب"))return "🍰";
-  if(n.includes("حلويات")||n.includes("حلو"))return "🧁";
-  if(n.includes("معجنات"))return "🥐";
-  return "✦";
-}
 function renderCategoryPicker(selected){
   const choices=C.length?C:["عام"];
   const current=choices.includes(selected)?selected:choices[0];
   $("pc").value=current;
   $("pcSelectedLabel").textContent=current;
-  $("pcSelectedIcon").textContent=categoryIcon(current);
   const box=$("pcOptions");
   box.replaceChildren();
   choices.forEach(name=>{
@@ -464,16 +447,13 @@ function renderCategoryPicker(selected){
     btn.type="button";
     btn.className="category-option"+(name===current?" selected":"");
     btn.dataset.category=name;
-    const icon=document.createElement("span");
-    icon.className="category-option-icon";
-    icon.textContent=categoryIcon(name);
     const label=document.createElement("span");
     label.className="category-option-label";
     label.textContent=name;
     const mark=document.createElement("span");
     mark.className="category-option-mark";
     mark.textContent=name===current?"✓":"";
-    btn.append(icon,label,mark);
+    btn.append(label,mark);
     box.appendChild(btn);
   });
   box.hidden=true;
