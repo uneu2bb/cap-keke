@@ -428,7 +428,7 @@ document.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>close(e.dataset.x
 $("logoBtn").onclick=()=>{lc++;setTimeout(()=>lc=0,2e3);if(lc>=5){lc=0;adm?oAdm():open("login")}};
 $("lg").onclick=()=>{if($("lp").value!==(S.admin_password||DEF)){$("le").style.display="block";return}adm=1;sessionStorage.setItem(LS+"a","1");close("login");oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};
 $("lp").onkeydown=e=>{if(e.key==="Enter")$("lg").click()};$("gp").onkeydown=e=>{if(e.key==="Enter")$("gb").click()};
- $("adminBack").onclick=()=>close("admin");
+ const adminBackBtn=$("adminBack");if(adminBackBtn)adminBackBtn.onclick=()=>close("admin");
  $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};
 function oAdm(){open("admin");$("ssn").value=S.site_name||"";$("sso").checked=S.is_open!==false;$("ssf").value=S.footer_desc||"";$("ssp").value=S.site_password||"";if($("swa"))$("swa").value=S.whatsapp||"";if($("sfb"))$("sfb").value=S.facebook||"";if($("sig"))$("sig").value=S.instagram||"";rAP();rAC();rAB()}
 document.querySelectorAll(".atab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".atab").forEach(x=>x.classList.remove("on"));t.classList.add("on");document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));document.querySelector(`[data-p="${t.dataset.t}"]`).classList.add("on")});
