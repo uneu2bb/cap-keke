@@ -18,7 +18,8 @@ export default function LuxuryModal({ open, title, onClose, children, footer }: 
         className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-gradient-to-l from-[#2C2420] to-[#3D2C2E] text-white px-5 py-4 flex items-center justify-between">
+        <div className="relative bg-gradient-to-l from-[#004D50] via-[#087D7D] to-[#007A7D] text-white px-5 py-4 flex items-center justify-between border-b border-[#C5A45A]/40">
+          <span className="absolute top-0 right-5 left-5 h-[2px] bg-gradient-to-l from-transparent via-[#D7BD7B] to-transparent" aria-hidden="true" />
           <h3 className="font-bold">{title}</h3>
           <button onClick={onClose} className="p-1.5 hover:bg-white/10 rounded-full">
             <X className="w-5 h-5" />
