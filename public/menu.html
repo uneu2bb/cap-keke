@@ -61,8 +61,10 @@ body.L{overflow:hidden;position:fixed;width:100%;touch-action:none}
   100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
 }
 
-.sbtn{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.05rem;cursor:pointer;display:grid;place-items:center;transition:.2s;color:var(--c1);box-shadow: 0 2px 8px rgba(0,155,158,0.08)}
-.sbtn:active{transform:scale(.92)}
+.sbtn{margin-inline-start:auto;width:48px;height:48px;border-radius:17px;border:1px solid rgba(0,155,158,.18);background:linear-gradient(145deg,#fff 0%,#e7f8f7 100%);cursor:pointer;display:grid;place-items:center;transition:transform .2s,box-shadow .2s,color .2s;color:var(--c1);box-shadow:0 7px 20px rgba(0,77,80,.10),inset 0 1px 0 #fff}
+.sbtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sbtn:hover{color:var(--c0);box-shadow:0 10px 24px rgba(0,77,80,.15);transform:translateY(-1px)}
+.sbtn:active{transform:scale(.94)}
 
 #sbar{display:none;padding:0 1.1rem .8rem;max-width:540px;margin:0 auto;animation: slideDown .25s ease-out}
 @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
@@ -235,8 +237,6 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <body>
 <div id="boot" aria-label="تحميل"><div class="sp"></div><p>تحميل...</p></div>
 <div id="gate"><div class="box">
-<div style="font-size:2rem;margin-bottom:.3rem">🔒</div>
-<h2>الموقع محمي</h2>
 <p>أدخل كلمة المرور للمتابعة</p>
 <input id="gp" type="password" placeholder="كلمة المرور" autocomplete="off">
 <p id="ge" style="display:none;color:var(--bad);font-size:.8rem;margin-bottom:.4rem">غير صحيحة</p>
@@ -248,7 +248,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <img id="logo" alt="" width="46" height="46" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect fill='%23E1F6F6' width='92' height='92' rx='46'/%3E%3C/svg%3E">
 <span><strong id="sn">كاب كيك</strong><small id="st"><span class="status-dot"></span>مفتوح 🟢</small></span>
 </button>
-<button type="button" class="sbtn" id="sbtn" aria-label="بحث">🔍</button>
+<button type="button" class="sbtn" id="sbtn" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
 </div></header>
 <div id="sbar"><input id="si" type="search" placeholder="ابحث عن منتج..."></div>
 <div id="home">
@@ -432,7 +432,7 @@ function rCats(){const el=$("cats");el.innerHTML=C.map(c=>`<button type="button"
 
 function rMenu(){const q=($("si").value||"").toLowerCase();let list=I.slice().sort((a,b)=>(a.sort||0)-(b.sort||0));if(act!=="الكل")list=list.filter(i=>i.category===act);if(q)list=list.filter(i=>((i.name||"")+(i.description||"")).toLowerCase().includes(q));if(!adm)list=list.filter(i=>!i.is_hidden&&i.available!==false);const box=$("menu");if(!list.length){box.innerHTML='<div style="text-align:center;padding:3.5rem 1rem;color:var(--muted);font-size:.9rem;background:var(--card);border-radius:var(--r);border:1px solid var(--line)">لا توجد منتجات مطابقة في هذا التصنيف</div>';return}
 const g={};list.forEach(it=>{(g[it.category||"عام"]=g[it.category||"عام"]||[]).push(it)});let h="";
-Object.keys(g).forEach(k=>{h+=`<div class="sec"><h2>${k}</h2><div data-l="${k}">`;g[k].forEach(it=>{h+=`<article class="card${it.is_hidden?" hid":""}" data-id="${it.id}"><div class="cimg" data-o="${it.id}" style="cursor:pointer"><img src="${it.image||PL}" alt="" loading="lazy" decoding="async"><span class="price">${pr(it)}</span>${it.is_hidden&&adm?'<span class="badge">مخفي</span>':""}${it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':""}</div><div class="cbody"><h4 data-o="${it.id}" style="cursor:pointer;flex:1">${it.name||""}</h4>${adm?'<span class="handle" title="اسحب">≡</span>':""}</div></article>`});h+="</div></div>"});
+Object.keys(g).forEach(k=>{h+=`<div class="sec"><h2>${k}</h2><div data-l="${k}">`;g[k].forEach(it=>{h+=`<article class="card${it.is_hidden?" hid":""}" data-id="${it.id}"><div class="cimg" data-o="${it.id}" style="cursor:pointer"><img src="${it.image||PL}" alt="" loading="eager" decoding="async" fetchpriority="high"><span class="price">${pr(it)}</span>${it.is_hidden&&adm?'<span class="badge">مخفي</span>':""}${it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':""}</div><div class="cbody"><h4 data-o="${it.id}" style="cursor:pointer;flex:1">${it.name||""}</h4>${adm?'<span class="handle" title="اسحب">≡</span>':""}</div></article>`});h+="</div></div>"});
 box.innerHTML=h;box.querySelectorAll("[data-o]").forEach(el=>el.onclick=e=>{if(e.target.closest(".handle"))return;odet(el.dataset.o||el.closest("[data-id]")?.dataset.id)});
 if(adm&&window.Sortable)box.querySelectorAll("[data-l]").forEach(l=>{Sortable.create(l,{animation:150,handle:".handle",ghostClass:"sortable-ghost",fallbackClass:"sortable-fallback",forceFallback:true,fallbackOnBody:true,fallbackTolerance:2,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...l.querySelectorAll("[data-id]")].map(e=>e.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;var b=$("svp");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})})}
 function odet(id){const it=I.find(x=>x.id===id);if(!it)return;$("home").style.display="none";$("det").style.display="block";$("di").src=it.image||PL;$("dn").textContent=$("dt").textContent=it.name||"";$("dct").textContent=it.category||"عام";$("dp").textContent=pr(it);$("dd").textContent=it.description||"لا يوجد وصف بعد لهذا المنتج اللذيذ.";scrollTo(0,0)}
