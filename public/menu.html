@@ -232,6 +232,42 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 #imageCropModal .crop-actions button{flex:1;border:0;border-radius:14px;padding:12px 8px;font:inherit;font-weight:800}
 #imageCropModal .crop-cancel{background:#edf5f5;color:var(--c0)}
 #imageCropModal .crop-confirm{background:linear-gradient(120deg,var(--c1),var(--c2));color:white}
+ 
+/* Premium confirmation dialog — shared by all actions and pages */
+.security-card{margin-top:1.15rem;padding:1.15rem;border:1px solid rgba(0,155,158,.2);border-radius:22px;background:linear-gradient(145deg,#fff 0%,#f0fbfa 100%);box-shadow:0 10px 28px rgba(0,77,80,.07);position:relative;overflow:hidden}
+.security-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#c5a45a,#009b9e,#c5a45a)}
+.security-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:1rem}
+.security-kicker{font-size:.75rem;font-weight:800;letter-spacing:.02em;color:var(--c2)}
+.security-badge{font-size:.68rem;font-weight:800;color:#8a6a2e;background:#f7f0df;border:1px solid #eadbb5;padding:.28rem .65rem;border-radius:999px}
+.security-card-body{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1rem}
+.security-symbol{width:42px;height:42px;flex:0 0 42px;border-radius:15px;background:linear-gradient(145deg,#e8f8f6,#d5efed);border:1px solid rgba(0,155,158,.18);display:grid;place-items:center}
+.security-symbol span{width:15px;height:15px;border:2px solid var(--c1);border-radius:5px;position:relative}
+.security-symbol span:before{content:"";position:absolute;width:7px;height:7px;border:2px solid var(--c1);border-bottom:0;border-radius:8px 8px 0 0;left:2px;top:-8px}
+.security-copy{min-width:0}
+.security-copy strong{display:block;color:var(--c0);font-size:.95rem;font-weight:800;margin-bottom:.35rem}
+.security-copy p{font-size:.76rem;line-height:1.85;color:var(--muted)}
+.security-action{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.85rem 1rem;border:1px solid rgba(0,122,125,.18);border-radius:15px;background:linear-gradient(110deg,#004d50,#087d7d);color:#fff;font:700 .84rem var(--font);cursor:pointer;box-shadow:0 7px 18px rgba(0,77,80,.15);transition:transform .2s,box-shadow .2s}
+.security-action:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,77,80,.2)}
+.security-action-arrow{font-size:1.1rem;color:#e9d9ad}
+.premium-confirm-modal{z-index:12000!important;background:rgba(0,35,36,.58)!important;backdrop-filter:blur(9px)}
+.premium-confirm-sheet{width:min(100%,410px)!important;padding:1.55rem!important;border:1px solid rgba(255,255,255,.8);border-radius:27px!important;background:linear-gradient(155deg,#fff 0%,#f5fbfa 100%)!important;box-shadow:0 24px 70px rgba(0,35,36,.25)!important;text-align:center}
+.premium-confirm-mark{width:62px;height:62px;margin:0 auto 1rem;border-radius:21px;background:linear-gradient(145deg,#e4f6f4,#fff);border:1px solid rgba(0,155,158,.18);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,155,158,.1)}
+.premium-confirm-mark span{width:20px;height:20px;border:2px solid var(--c1);border-radius:50%;position:relative}
+.premium-confirm-mark span:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#c3a15a;top:5px;left:5px}
+.premium-confirm-kicker{font-size:.68rem;font-weight:800;letter-spacing:.12em;color:#a48649}
+.premium-confirm-heading h3{font-size:1.16rem;font-weight:800;color:var(--c0);margin:.3rem 0 .45rem}
+.premium-confirm-heading p{font-size:.82rem;line-height:1.9;color:var(--muted);margin:0}
+.premium-confirm-actions{display:flex;gap:.65rem;margin-top:1.35rem}
+.premium-confirm-actions button{flex:1;min-height:46px;border-radius:14px;font:700 .86rem var(--font);cursor:pointer;transition:.2s}
+.premium-confirm-cancel{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.premium-confirm-cancel:hover{background:var(--soft)}
+.premium-confirm-accept{background:linear-gradient(110deg,var(--c1),var(--c2));color:#fff;border:1px solid transparent;box-shadow:0 6px 16px rgba(0,155,158,.2)}
+.premium-confirm-accept:hover{filter:brightness(.96);transform:translateY(-1px)}
+.premium-confirm-modal.is-danger .premium-confirm-mark{background:linear-gradient(145deg,#fff2ee,#fff)}
+.premium-confirm-modal.is-danger .premium-confirm-mark span{border-color:#c16b53}
+.premium-confirm-modal.is-danger .premium-confirm-accept{background:linear-gradient(110deg,#a94f42,#873b35);box-shadow:0 6px 16px rgba(135,59,53,.18)}
+@media(max-width:380px){.premium-confirm-sheet{padding:1.2rem!important}.premium-confirm-actions{gap:.45rem}}
+
 </style>
 </head>
 <body>
@@ -273,6 +309,21 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 </div>
 </div>
 <footer><strong id="fn">كاب كيك</strong><div id="fd"></div></footer>
+</div>
+
+<div class="modal center premium-confirm-modal" id="premiumConfirm" role="dialog" aria-modal="true" aria-labelledby="premiumConfirmTitle" aria-describedby="premiumConfirmMessage">
+ <div class="sheet premium-confirm-sheet">
+  <div class="premium-confirm-mark" aria-hidden="true"><span></span></div>
+  <div class="premium-confirm-heading">
+   <span class="premium-confirm-kicker">ركن الشوكولاتة</span>
+   <h3 id="premiumConfirmTitle">تأكيد الإجراء</h3>
+   <p id="premiumConfirmMessage"></p>
+  </div>
+  <div class="premium-confirm-actions">
+   <button type="button" id="premiumConfirmCancel" class="premium-confirm-cancel">إلغاء</button>
+   <button type="button" id="premiumConfirmAccept" class="premium-confirm-accept">تأكيد</button>
+  </div>
+ </div>
 </div>
 
 <div class="modal center" id="login"><div class="sheet" style="max-width:360px">
@@ -336,11 +387,22 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 <div class="fg"><label>إنستغرام</label><input id="sig" placeholder="https://instagram.com/..."></div>
 <div class="fg"><label>كلمة مرور اللوحة الجديدة</label><input id="sap" type="password" placeholder="اختياري"></div>
 <button type="button" class="btn btn-p" id="svs">حفظ الإعدادات</button>
-<div style="margin-top:1rem;padding:1rem;border:1px solid #f3c5c9;border-radius:16px;background:#fff7f7">
- <strong style="display:block;color:#9f1239;margin-bottom:.35rem">إعادة طلب كلمة المرور من جميع الزبائن</strong>
- <p style="font-size:.78rem;color:#7f1d1d;margin-bottom:.7rem">سيتم تسجيل خروج كل الزبائن، وعند دخولهم للموقع مجدداً سيُطلب منهم إدخال كلمة المرور.</p>
- <button type="button" class="btn btn-d" id="forceCustomerLogout" style="width:100%">تسجيل خروج جميع الزبائن</button>
-</div>
+<section class="security-card" aria-labelledby="securityTitle">
+ <div class="security-card-top">
+  <span class="security-kicker">إدارة الجلسات</span>
+  <span class="security-badge">تحكم إداري</span>
+ </div>
+ <div class="security-card-body">
+  <div class="security-symbol" aria-hidden="true"><span></span></div>
+  <div class="security-copy">
+   <strong id="securityTitle">إعادة طلب كلمة المرور من جميع الزبائن</strong>
+   <p>عند تنفيذ هذا الإجراء سيتم إنهاء جلسات الزبائن الحالية، وسيُطلب منهم إدخال كلمة مرور الموقع عند زيارته مجدداً.</p>
+  </div>
+ </div>
+ <button type="button" class="security-action" id="forceCustomerLogout">
+  <span>تسجيل خروج جميع الزبائن</span><span class="security-action-arrow" aria-hidden="true">←</span>
+ </button>
+</section>
 </div>
 </div></div>
 
@@ -495,16 +557,29 @@ document.addEventListener("click",e=>{
     if(box){box.hidden=true;$("pcTrigger").setAttribute("aria-expanded","false")}
   }
 });
+function askConfirm(title,message,confirmText="تأكيد",danger=false){
+ const modal=$("premiumConfirm"),titleEl=$("premiumConfirmTitle"),messageEl=$("premiumConfirmMessage"),accept=$("premiumConfirmAccept"),cancel=$("premiumConfirmCancel");
+ if(!modal||!titleEl||!messageEl||!accept||!cancel)return Promise.resolve(false);
+ titleEl.textContent=title;messageEl.textContent=message;accept.textContent=confirmText;
+ modal.classList.toggle("is-danger",!!danger);modal.classList.add("on");
+ return new Promise(resolve=>{
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;modal.classList.remove("on","is-danger");accept.removeEventListener("click",yes);cancel.removeEventListener("click",no);modal.removeEventListener("click",outside);document.removeEventListener("keydown",escape);resolve(value)};
+  const yes=()=>finish(true),no=()=>finish(false),outside=e=>{if(e.target===modal)no()},escape=e=>{if(e.key==="Escape")no()};
+  accept.addEventListener("click",yes);cancel.addEventListener("click",no);modal.addEventListener("click",outside);document.addEventListener("keydown",escape);
+  setTimeout(()=>cancel.focus(),30);
+ });
+}
 function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pd").value=it?it.description||"":"";$("pt2").value=it?it.price_try||"":"";$("ps").value=it?it.price_syp||"":"";$("pu").value=it?it.price_usd||"":"";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";renderCategoryPicker(it&&it.category?it.category:(C[0]||"عام"));pi="";$("pp").src=(it&&it.image)||PL;open("pm")}
 $("ap").onclick=()=>oPF(null);
 $("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("...");let d=await cmp(f);d=await crop(d,1.6);if(!d)return;pi=d;$("pp").src=d;toast("تم")};
 $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,1300);d=await crop(d,2.5);if(!d)return;pcv=d;toast("غلاف جاهز")};
 $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,900,.9);d=await crop(d,1);if(!d)return;plv=d;toast("شعار جاهز")};
-$("pdl").onclick=async()=>{if(!eid||!confirm("حذف؟"))return;I=I.filter(x=>x.id!==eid);await push();close("pm");rMenu();rAP();toast("تم")};
+$("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;I=I.filter(x=>x.id!==eid);await push();close("pm");rMenu();rAP();toast("تم")};
 $("psv").onclick=async()=>{const name=$("pn").value.trim();if(!name){toast("أدخل الاسم");return}let image=pi;if(!image&&eid){const o=I.find(x=>x.id===eid);if(o)image=o.image}const p={name,description:$("pd").value.trim(),price_try:+$("pt2").value||0,price_syp:+$("ps").value||0,price_usd:+$("pu").value||0,category:$("pc").value||"عام",image,available:$("pa").checked,is_hidden:$("ph").checked};if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}await push();close("pm");rMenu();rAP();toast("تم الحفظ")};
 $("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";await push();apply();toast("تم حفظ الإعدادات")};
 $("forceCustomerLogout").onclick=async()=>{
- if(!confirm("هل تريد تسجيل خروج جميع الزبائن وإجبارهم على إدخال كلمة المرور من جديد؟"))return;
+ if(!(await askConfirm("تأكيد تسجيل خروج الزبائن","سيتم إنهاء جلسات جميع الزبائن، وسيُطلب منهم إدخال كلمة مرور الموقع عند زيارته مجدداً.","تسجيل خروج الجميع",false)))return;
  const previousVersion=S.site_auth_version||"1";
  S.site_auth_version=Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);
  const ok=await push();
