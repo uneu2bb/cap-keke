@@ -348,6 +348,13 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 
+.booking-card{margin-top:1.2rem;padding:1.1rem;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#fff,var(--cream));box-shadow:var(--sh)}
+.booking-card h3{font-size:1.05rem;font-weight:800;color:var(--c0);margin-bottom:.2rem}
+.booking-card>p{font-size:.78rem;color:var(--muted);margin-bottom:.9rem}
+.booking-field{margin:.75rem 0}.booking-field label{display:block;font-size:.82rem;font-weight:800;color:var(--c3);margin-bottom:.3rem}
+.booking-field input{width:100%;padding:.8rem .9rem;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--c0);font:inherit;font-size:.9rem;outline:0}
+.booking-field input:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(0,155,158,.11)}
+.booking-product-note{font-size:.78rem;color:var(--muted);background:var(--soft);padding:.65rem .8rem;border-radius:11px}
 </style>
 </head>
 <body>
@@ -386,7 +393,15 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
 <div id="dp" class="price-tag"></div>
 <h1 id="dn"></h1>
 <div id="dc" style="font-size:.82rem;color:var(--muted);font-weight:700;margin-bottom:.8rem;display:inline-flex;align-items:center;gap:4px">🏷️ <span id="dct"></span></div>
-<div id="dd" style="font-size:.92rem;white-space:pre-wrap;color:var(--c3);line-height:1.65;background:var(--cream);padding:1rem;border-radius:16px;border:1px solid var(--line)"></div><div id="customChoices"></div><div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">إرسال الطلب عبر واتساب</button></div>
+<div id="dd" style="font-size:.92rem;white-space:pre-wrap;color:var(--c3);line-height:1.65;background:var(--cream);padding:1rem;border-radius:16px;border:1px solid var(--line)"></div><div id="customChoices"></div>
+<section class="booking-card" aria-label="بيانات حجز القالب">
+ <h3>📅 بيانات الحجز</h3><p>أدخل بياناتك وحدد موعد استلام القالب.</p>
+ <div class="booking-field"><label for="bookingName">اسمك الكامل</label><input id="bookingName" type="text" autocomplete="name" placeholder="اكتب اسمك" maxlength="70"></div>
+ <div class="booking-field"><label for="bookingPhone">رقم واتساب</label><input id="bookingPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثال: 05xxxxxxxx" maxlength="25"></div>
+ <div class="booking-field"><label for="bookingDate">اليوم المطلوب للقالب</label><input id="bookingDate" type="date"></div>
+ <div class="booking-product-note" id="bookingProductNote"></div>
+</section>
+<div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">إرسال الطلب عبر واتساب</button></div>
 </div>
 </div>
 <footer><strong id="fn">كاب كيك</strong><div id="fd"></div></footer>
@@ -668,38 +683,27 @@ function renderCustomChoices(it){
  updateCustomTotal()
 }
 function odet(id){const it=I.find(x=>x.id===id);if(!it)return;currentDetailProduct=it;$("home").style.display="none";$("det").style.display="block";$("di").src=it.image||PL;$("dn").textContent=$("dt").textContent=it.name||"";$("dct").textContent=it.category||"عام";$("dp").textContent=pr(it);$("dd").textContent=it.description||"لا يوجد وصف بعد لهذا المنتج اللذيذ.";renderCustomChoices(it);scrollTo(0,0)}
+function setBookingMinDate(){
+ const field=$("bookingDate");if(!field)return;
+ const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
+ field.min=local.toISOString().slice(0,10);
+}
 async function shareProductOrder(){
  const it=currentDetailProduct;if(!it)return;
- const phone=(S.whatsapp||"").replace(/\D/g,"");
- if(!phone){toast("أضف رقم واتساب من إعدادات الموقع أولاً");return}
- const lines=["مرحباً، أريد تأكيد هذا الطلب: "+it.name,...chosenOptions().map(x=>x.label+": "+x.name),"السعر الإجمالي: "+$("customTotal").textContent];
- const message=lines.join("\n");
- const imageUrl=it.image||"";
- try{
-  if(!imageUrl)throw new Error("no-image");
-  let blob;
-  if(imageUrl.startsWith("data:")){
-   const parts=imageUrl.split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg";
-   const raw=atob(parts[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-   blob=new Blob([bytes],{type:mime});
-  }else{
-   const response=await fetch(imageUrl,{mode:"cors",cache:"force-cache"});
-   if(!response.ok)throw new Error("image-fetch-failed");
-   blob=await response.blob();
-  }
-  const ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg");
-  const file=new File([blob],"product-order."+ext,{type:blob.type||"image/jpeg"});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:"طلب "+(it.name||"منتج"),text:message});
-   return;
-  }
-  throw new Error("share-files-unsupported");
- }catch(err){
-  if(err&&err.name==="AbortError")return;
-  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message+(imageUrl?"\nصورة المنتج: "+imageUrl:"")),"_blank","noopener");
-  toast("تعذرت مشاركة الصورة تلقائياً؛ أرفقها يدوياً في واتساب إذا لم تظهر");
- }
+ const phone=(S.whatsapp||"").replace(/\\D/g,"");
+ if(!phone){toast("أضف رقم واتساب المحل من إعدادات الموقع أولاً");return}
+ const customerName=$("bookingName").value.trim(),customerPhone=$("bookingPhone").value.trim(),bookingDate=$("bookingDate").value;
+ if(!customerName){$("bookingName").focus();toast("اكتب اسمك أولاً");return}
+ if(!customerPhone){$("bookingPhone").focus();toast("اكتب رقم واتسابك أولاً");return}
+ if(!bookingDate){$("bookingDate").focus();toast("حدد يوم استلام القالب");return}
+ const options=chosenOptions(),hasSizes=(it.options?.sizes||[]).length>0,hasFillings=(it.options?.fillings||[]).length>0;
+ if(hasSizes&&!options.some(x=>x.label==="الحجم")){toast("اختر حجم القالب أولاً");$("customChoices").scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(hasFillings&&!options.some(x=>x.label==="الحشوة")){toast("اختر الحشوة أولاً");$("customChoices").scrollIntoView({behavior:"smooth",block:"center"});return}
+ const lines=["مرحباً، أريد حجز قالب كيك 🍰","الاسم: "+customerName,"رقم واتساب الزبون: "+customerPhone,"يوم استلام القالب: "+bookingDate,"نوع القالب: "+(it.name||""),...options.map(x=>x.label+": "+x.name+" ("+moneyText(x)+")"),"الإجمالي النهائي: "+$("customTotal").textContent,"يرجى تأكيد توفر الموعد. شكراً لكم."];
+ window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\\n"));
 }
+setBookingMinDate();
+$("bookingProductNote").textContent="نوع القالب المختار: "+(currentDetailProduct?.name||"");
 $("customOrder").textContent="تأكيد الطلب وإرسال الصورة عبر واتساب";
 $("customOrder").onclick=shareProductOrder;
 
