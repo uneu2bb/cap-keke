@@ -587,7 +587,40 @@ function chosenOptions(){const it=currentDetailProduct;if(!it)return[];const out
 function updateCustomTotal(){const it=currentDetailProduct;if(!it)return;const chosen=chosenOptions();const size=chosen.find(x=>x.label==="الحجم");let total=size?Number(size.price_usd)||0:Number(it.price_usd)||0;chosen.filter(x=>x.label!=="الحجم").forEach(x=>total+=Number(x.price_usd)||0);$("customTotal").textContent=total.toLocaleString("en-US",{maximumFractionDigits:2})+" $"}
 function renderCustomChoices(it){currentSelections={};const box=$("customChoices");box.replaceChildren();[["الحجم",it.options?.sizes||[]],["الحشوة",it.options?.fillings||[]],["النكهة",it.options?.flavors||[]]].forEach(([label,rows])=>{if(!rows.length)return;const sec=document.createElement("section");sec.className="custom-block";const h=document.createElement("h3");h.textContent=label+" (اختر واحداً)";sec.append(h);rows.forEach((raw,i)=>{const row=normalizeOption(raw);const l=document.createElement("label");l.className="custom-choice";const input=document.createElement("input");input.type="radio";input.name="choice_"+label;input.checked=i===0;input.onchange=()=>{currentSelections[label]=i;updateCustomTotal()};const name=document.createElement("b");name.textContent=row.name;const price=document.createElement("span");price.textContent=moneyText(row);l.append(input,name,price);sec.append(l)});currentSelections[label]=0;box.append(sec)});const extras=it.options?.extras||[];if(extras.length){const sec=document.createElement("section");sec.className="custom-block";const h=document.createElement("h3");h.textContent="إضافات (اختياري — اختر ما تريد)";sec.append(h);extras.forEach((raw,i)=>{const row=normalizeOption(raw);const l=document.createElement("label");const input=document.createElement("input");input.type="checkbox";input.onchange=()=>{const set=new Set(currentSelections.extras||[]);input.checked?set.add(i):set.delete(i);currentSelections.extras=[...set];updateCustomTotal()};const name=document.createElement("b");name.textContent=row.name;const price=document.createElement("span");price.textContent=moneyText(row);l.append(input,name,price);sec.append(l)});box.append(sec)}updateCustomTotal()}
 function odet(id){const it=I.find(x=>x.id===id);if(!it)return;currentDetailProduct=it;$("home").style.display="none";$("det").style.display="block";$("di").src=it.image||PL;$("dn").textContent=$("dt").textContent=it.name||"";$("dct").textContent=it.category||"عام";$("dp").textContent=pr(it);$("dd").textContent=it.description||"لا يوجد وصف بعد لهذا المنتج اللذيذ.";renderCustomChoices(it);scrollTo(0,0)}
-$("customOrder").onclick=()=>{const it=currentDetailProduct;if(!it)return;const phone=(S.whatsapp||"").replace(/\D/g,"");if(!phone){toast("أضف رقم واتساب من إعدادات الموقع أولاً");return}const lines=["مرحباً، أريد طلب: "+it.name,...chosenOptions().map(x=>x.label+": "+x.name),"السعر الإجمالي: "+$("customTotal").textContent];window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener")};
+async function shareProductOrder(){
+ const it=currentDetailProduct;if(!it)return;
+ const phone=(S.whatsapp||"").replace(/\D/g,"");
+ if(!phone){toast("أضف رقم واتساب من إعدادات الموقع أولاً");return}
+ const lines=["مرحباً، أريد تأكيد هذا الطلب: "+it.name,...chosenOptions().map(x=>x.label+": "+x.name),"السعر الإجمالي: "+$("customTotal").textContent];
+ const message=lines.join("\n");
+ const imageUrl=it.image||"";
+ try{
+  if(!imageUrl)throw new Error("no-image");
+  let blob;
+  if(imageUrl.startsWith("data:")){
+   const parts=imageUrl.split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg";
+   const raw=atob(parts[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   blob=new Blob([bytes],{type:mime});
+  }else{
+   const response=await fetch(imageUrl,{mode:"cors",cache:"force-cache"});
+   if(!response.ok)throw new Error("image-fetch-failed");
+   blob=await response.blob();
+  }
+  const ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg");
+  const file=new File([blob],"product-order."+ext,{type:blob.type||"image/jpeg"});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"طلب "+(it.name||"منتج"),text:message});
+   return;
+  }
+  throw new Error("share-files-unsupported");
+ }catch(err){
+  if(err&&err.name==="AbortError")return;
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message+(imageUrl?"\nصورة المنتج: "+imageUrl:"")),"_blank","noopener");
+  toast("تعذرت مشاركة الصورة تلقائياً؛ أرفقها يدوياً في واتساب إذا لم تظهر");
+ }
+}
+$("customOrder").textContent="تأكيد الطلب وإرسال الصورة عبر واتساب";
+$("customOrder").onclick=shareProductOrder;
 
 $("bk").onclick=()=>{$("det").style.display="none";$("home").style.display="block"};
 function rBr(){const list=(B||[]).filter(b=>b&&(b.name||b.phone));if(!list.length){$("brs").innerHTML="";return}$("brs").innerHTML="<h3>📍 فروعنا</h3>"+list.map(b=>`<div class="bitem"><div><strong>${b.name||""}</strong><div style="font-size:.78rem;color:var(--muted)">📞 ${b.phone||""}</div></div>${b.map_url?`<a href="${b.map_url}" target="_blank" rel="noopener">الموقع على الخريطة</a>`:""}</div>`).join("")}
