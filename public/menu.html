@@ -704,7 +704,7 @@ async function shareProductOrder(){
 }
 setBookingMinDate();
 $("bookingProductNote").textContent="نوع القالب المختار: "+(currentDetailProduct?.name||"");
-$("customOrder").textContent="تأكيد الطلب وإرسال الصورة عبر واتساب";
+$("customOrder").textContent="تأكيد الحجز وإرسال الطلب عبر واتساب";
 $("customOrder").onclick=shareProductOrder;
 
 $("bk").onclick=()=>{$("det").style.display="none";$("home").style.display="block"};
