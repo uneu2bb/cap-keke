@@ -506,12 +506,9 @@ function gate(){
 }
 function applyRemoteAuthVersion(remoteVersion){
  if(!remoteVersion)return;
- const version=String(remoteVersion),saved=localStorage.getItem(CUSTOMER_AUTH_KEY);
+ const version=String(remoteVersion),previous=String(S.site_auth_version||"1");
  S.site_auth_version=version;
- if(saved&&saved!==version){
-  localStorage.removeItem(CUSTOMER_AUTH_KEY);localStorage.removeItem(CUSTOMER_AUTH_TYPE_KEY);
-  if(!adm){showCustomerGate("انتهت جلستك. أدخل كلمة مرور جديدة للمتابعة.");toast("تم تسجيل خروجك من الموقع")}
- }
+ if(previous!==version&&customerSessionUnlocked&&!adm){showCustomerGate("انتهت الجلسة. أدخل كلمة المرور مجدداً.");toast("تم تسجيل خروجك من الموقع")}
 }
 async function checkCustomerAuthVersion(){
  if(!sb||authCheckBusy)return;
@@ -735,7 +732,7 @@ $("forceCustomerLogout").onclick=async()=>{
   if(updateError)throw updateError;
   S=Object.assign({},S,nextSettings);
   // Lock this browser immediately too; other browsers receive Realtime or the 2-second fallback check.
-  localStorage.removeItem(CUSTOMER_AUTH_KEY);localStorage.removeItem(CUSTOMER_AUTH_TYPE_KEY);
+  customerSessionUnlocked=false;
   if(!adm)showCustomerGate("تم إنهاء الجلسة. أدخل كلمة مرور جديدة للمتابعة.");
   toast("تم تسجيل خروج جميع الزبائن");
  }catch(e){toast("تعذر تسجيل خروج الجميع: تحقق من اتصال السحابة")}
