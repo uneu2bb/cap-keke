@@ -375,6 +375,13 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
  .booking-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
 }
 
+
+/* زر مشاركة الصورة — أيقونة واتساب واضحة ونص ظاهر */
+.custom-order-image{display:flex;align-items:center;justify-content:center;gap:.65rem;width:100%;min-height:50px;padding:.7rem 1rem!important;margin-top:.45rem!important;border:1px solid rgba(255,255,255,.48)!important;border-radius:13px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;font-size:.88rem!important;font-weight:800!important;line-height:1.35!important;white-space:normal!important;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);-webkit-appearance:none;appearance:none}
+.custom-order-image .wa-brand-icon{display:block;flex:0 0 25px;width:25px;height:25px;color:#25D366;filter:drop-shadow(0 1px 2px rgba(0,0,0,.15))}
+.custom-order-image span{display:inline-block;visibility:visible;opacity:1}
+.custom-order-image:disabled{opacity:.7}
+
 </style>
 </head>
 <body>
@@ -421,7 +428,7 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
  <div class="booking-field"><label for="bookingDate">اليوم المطلوب للقالب</label><input id="bookingDate" type="date"></div>
  <div class="booking-product-note" id="bookingProductNote"></div>
 </section>
-<div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">تأكيد الحجز عبر واتساب</button><button type="button" id="customOrderImage" class="custom-order custom-order-image">📷 إرسال الحجز مع صورة القالب</button></div>
+<div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">تأكيد الحجز عبر واتساب</button><button type="button" id="customOrderImage" class="custom-order custom-order-image"><svg class="wa-brand-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.36L3.3 28.8l6.6-1.73A12.8 12.8 0 1 0 16.02 3.2Zm0 23.3c-1.98 0-3.92-.53-5.62-1.54l-.4-.24-3.92 1.03 1.05-3.82-.26-.4a10.55 10.55 0 1 1 9.15 4.97Zm5.8-7.9c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.52-.16-.74.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.5.14-.66.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.22 0-.57.08-.87.4-.3.32-1.14 1.11-1.14 2.7s1.17 3.13 1.33 3.35c.16.21 2.3 3.52 5.57 4.94.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.75.27-1.4.19-1.54-.08-.14-.3-.22-.62-.38Z"/></svg><span>إرسال صورة القالب عبر واتساب</span></button></div>
 </div>
 </div>
 <footer><strong id="fn">كاب كيك</strong><div id="fd"></div></footer>
