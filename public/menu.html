@@ -355,6 +355,7 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
 .booking-field input{width:100%;padding:.8rem .9rem;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--c0);font:inherit;font-size:.9rem;outline:0}
 .booking-field input:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(0,155,158,.11)}
 .booking-product-note{font-size:.78rem;color:var(--muted);background:var(--soft);padding:.65rem .8rem;border-radius:11px}
+.custom-order-image{background:transparent;color:var(--c0);border:1.5px solid rgba(255,255,255,.45);margin-top:.5rem}.custom-order-image:active{transform:scale(.99)}
 </style>
 </head>
 <body>
@@ -401,7 +402,7 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
  <div class="booking-field"><label for="bookingDate">اليوم المطلوب للقالب</label><input id="bookingDate" type="date"></div>
  <div class="booking-product-note" id="bookingProductNote"></div>
 </section>
-<div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">إرسال الطلب عبر واتساب</button></div>
+<div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">إرسال الطلب عبر واتساب</button><button type="button" id="customOrderImage" class="custom-order custom-order-image">📷 تأكيد الحجز مع صورة القالب</button></div>
 </div>
 </div>
 <footer><strong id="fn">كاب كيك</strong><div id="fd"></div></footer>
@@ -688,24 +689,44 @@ function setBookingMinDate(){
  const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
  field.min=local.toISOString().slice(0,10);
 }
-async function shareProductOrder(){
- const it=currentDetailProduct;if(!it)return;
+function getBookingData(){
+ const it=currentDetailProduct;if(!it)return null;
  const phone=(S.whatsapp||"").replace(/\\D/g,"");
- if(!phone){toast("أضف رقم واتساب المحل من إعدادات الموقع أولاً");return}
- const customerName=$("bookingName").value.trim(),customerPhone=$("bookingPhone").value.trim(),bookingDate=$("bookingDate").value;
- if(!customerName){$("bookingName").focus();toast("اكتب اسمك أولاً");return}
- if(!customerPhone){$("bookingPhone").focus();toast("اكتب رقم واتسابك أولاً");return}
- if(!bookingDate){$("bookingDate").focus();toast("حدد يوم استلام القالب");return}
+ if(!phone){toast("رقم واتساب المحل غير مضبوط");return null}
+ const name=$("bookingName").value.trim(),customerPhone=$("bookingPhone").value.trim(),date=$("bookingDate").value;
+ if(!name){$("bookingName").focus();toast("اكتب اسمك");return null}
+ if(!customerPhone){$("bookingPhone").focus();toast("اكتب رقم واتسابك");return null}
+ if(!date){$("bookingDate").focus();toast("حدد يوم الاستلام");return null}
  const options=chosenOptions(),hasSizes=(it.options?.sizes||[]).length>0,hasFillings=(it.options?.fillings||[]).length>0;
- if(hasSizes&&!options.some(x=>x.label==="الحجم")){toast("اختر حجم القالب أولاً");$("customChoices").scrollIntoView({behavior:"smooth",block:"center"});return}
- if(hasFillings&&!options.some(x=>x.label==="الحشوة")){toast("اختر الحشوة أولاً");$("customChoices").scrollIntoView({behavior:"smooth",block:"center"});return}
- const lines=["مرحباً، أريد حجز قالب كيك 🍰","الاسم: "+customerName,"رقم واتساب الزبون: "+customerPhone,"يوم استلام القالب: "+bookingDate,"نوع القالب: "+(it.name||""),...options.map(x=>x.label+": "+x.name+" ("+moneyText(x)+")"),"الإجمالي النهائي: "+$("customTotal").textContent,"يرجى تأكيد توفر الموعد. شكراً لكم."];
- window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\\n"));
+ if(hasSizes&&!options.some(x=>x.label==="الحجم")){toast("اختر حجم القالب");return null}
+ if(hasFillings&&!options.some(x=>x.label==="الحشوة")){toast("اختر الحشوة");return null}
+ const lines=["🎂 حجز قالب — ركن الشوكولاتة","الاسم: "+name,"رقم الزبون: "+customerPhone,"موعد الاستلام: "+date,"القالب: "+(it.name||""),...options.map(x=>x.label+": "+x.name),"الإجمالي: "+$("customTotal").textContent,"يرجى تأكيد الحجز، شكراً."];
+ return{phone,it,text:lines.join("\n")};
+}
+async function shareProductOrder(){
+ const data=getBookingData();if(!data)return;
+ window.location.href="https://wa.me/"+data.phone+"?text="+encodeURIComponent(data.text);
+}
+async function shareProductOrderWithImage(){
+ const data=getBookingData();if(!data)return;
+ const btn=$("customOrderImage");btn.disabled=true;btn.textContent="جارٍ تجهيز الصورة…";
+ try{
+  if(!navigator.share||!navigator.canShare)throw new Error("share-unavailable");
+  const response=await fetch(data.it.image||$("di").src,{mode:"cors"});
+  if(!response.ok)throw new Error("image-fetch-failed");
+  const blob=await response.blob(),ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg");
+  const file=new File([blob],"rukn-cake."+ext,{type:blob.type||"image/jpeg"});
+  if(!navigator.canShare({files:[file]}))throw new Error("file-share-unavailable");
+  await navigator.share({files:[file],title:"حجز قالب من ركن الشوكولاتة",text:data.text});
+ }catch(e){
+  if(e.name!=="AbortError"){toast("تعذّر إرفاق الصورة؛ سيتم فتح واتساب بالطلب بدون صورة");window.location.href="https://wa.me/"+data.phone+"?text="+encodeURIComponent(data.text)}
+ }finally{btn.disabled=false;btn.textContent="📷 تأكيد الحجز مع صورة القالب"}
 }
 setBookingMinDate();
 $("bookingProductNote").textContent="نوع القالب المختار: "+(currentDetailProduct?.name||"");
 $("customOrder").textContent="تأكيد الحجز وإرسال الطلب عبر واتساب";
 $("customOrder").onclick=shareProductOrder;
+$("customOrderImage").onclick=shareProductOrderWithImage;
 
 $("bk").onclick=()=>{$("det").style.display="none";$("home").style.display="block"};
 function rBr(){const list=(B||[]).filter(b=>b&&(b.name||b.phone));if(!list.length){$("brs").innerHTML="";return}$("brs").innerHTML="<h3>📍 فروعنا</h3>"+list.map(b=>`<div class="bitem"><div><strong>${b.name||""}</strong><div style="font-size:.78rem;color:var(--muted)">📞 ${b.phone||""}</div></div>${b.map_url?`<a href="${b.map_url}" target="_blank" rel="noopener">الموقع على الخريطة</a>`:""}</div>`).join("")}
