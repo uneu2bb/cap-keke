@@ -492,18 +492,16 @@ function initSb(){try{sb=window.supabase.createClient(S.sb_url||SU,S.sb_key||SK)
 async function push(){save("s",S);save("i",I);save("c",C);save("b",B);if(!sb){toast("محلي فقط");return false}try{const{error}=await sb.from("capkeke_store").upsert({id:"main",settings:S,items:I,cats:C,branches:B,updated_at:new Date().toISOString()});if(error){toast("فشل السحابة");if($("cl"))$("cl").textContent="سحابة ✗";return false}if($("cl"))$("cl").textContent="سحابي ✓";return true}catch(e){toast("خطأ شبكة");return false}}
 async function pull(){if(!sb)return false;try{let q=sb.from("capkeke_store").select("*").eq("id","main").maybeSingle();if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(7000));const{data,error}=await q;if(error||!data)return false;if(data.settings)S=Object.assign({},S,data.settings);if(data.items)I=data.items;if(data.cats)C=data.cats;if(data.branches)B=data.branches;save("s",S);save("i",I);save("c",C);save("b",B);return true}catch(e){return false}}
 function apply(){const n=S.site_name||"كاب كيك";$("sn").textContent=$("fn").textContent=n;document.title=n;const o=S.is_open!==false;$("st").innerHTML=`<span class="status-dot" style="background-color:${o?"var(--ok)":"var(--bad)"}"></span> ${o?"مفتوح الآن":"مغلق حالياً"}`;const statusName=$("statusStoreName");if(statusName)statusName.textContent=n;const livePill=$("storeLivePill");if(livePill){livePill.classList.toggle("closed",!o);livePill.querySelector("span").textContent=o?"مفتوح الآن":"مغلق حالياً"}const switchInput=$("sso");if(switchInput)switchInput.checked=o;if(S.cover)$("cover").src=S.cover;if(S.logo)$("logo").src=S.logo;$("fd").textContent=S.footer_desc||"";var soc=document.getElementById("soc");if(!soc){soc=document.createElement("div");soc.id="soc";soc.style.cssText="display:flex;gap:12px;justify-content:center;margin-top:14px";$("fd").parentNode.appendChild(soc)}var links=[];if(S.whatsapp){var p=S.whatsapp.replace(/[^0-9]/g,"");links.push('<a href="https://wa.me/'+p+'" target="_blank" rel="noopener" style="background:#25D366;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(37,211,102,.35)">W</a>')}if(S.facebook)links.push('<a href="'+S.facebook+'" target="_blank" rel="noopener" style="background:#1877F2;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(24,119,242,.3)">f</a>');if(S.instagram)links.push('<a href="'+S.instagram+'" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366);color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:11px;box-shadow:0 4px 12px rgba(220,39,67,.3)">IG</a>');soc.innerHTML=links.join("")}
-const CUSTOMER_AUTH_KEY=LS+"customer_auth_version";
-const CUSTOMER_AUTH_TYPE_KEY=LS+"customer_auth_type";
+let customerSessionUnlocked=false;
 async function hashCustomerCode(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).map(x=>x.padStart(2,"0")).join("")}
 function showCustomerGate(message){
- localStorage.removeItem(CUSTOMER_AUTH_KEY);localStorage.removeItem(CUSTOMER_AUTH_TYPE_KEY);
+ customerSessionUnlocked=false;
  $("customerLogout").style.display="none";$("gp").value="";$("ge").textContent=message||"غير صحيحة";$("ge").style.display=message?"block":"none";$("gate").classList.add("on");
 }
 function gate(){
  const password=S.site_password||"";
  if(!password){$("gate").classList.remove("on");$("customerLogout").style.display="none";return}
- const currentVersion=String(S.site_auth_version||"1");
- if(localStorage.getItem(CUSTOMER_AUTH_KEY)===currentVersion){$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";return}
+ if(customerSessionUnlocked){$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";return}
  showCustomerGate();
 }
 function applyRemoteAuthVersion(remoteVersion){
@@ -554,7 +552,7 @@ $("gb").onclick=async()=>{
   const remote={...data.settings},version=String(remote.site_auth_version||"1");
   if(entered===(remote.site_password||"")){
    S.site_password=remote.site_password;S.site_auth_version=version;
-   localStorage.setItem(CUSTOMER_AUTH_KEY,version);localStorage.setItem(CUSTOMER_AUTH_TYPE_KEY,"master");
+   customerSessionUnlocked=true;
    $("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";return;
   }
   const hash=await hashCustomerCode(entered),codes=Array.isArray(remote.customer_pass_codes)?remote.customer_pass_codes:[];
@@ -564,12 +562,12 @@ $("gb").onclick=async()=>{
   const{data:claimed,error:claimError}=await sb.from("capkeke_store").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id","main").contains("settings",{customer_pass_codes:[{hash}]}).select("id").maybeSingle();
   if(claimError||!claimed)throw new Error("هذا الرمز استُخدم مسبقاً. اطلب رمزاً جديداً.");
   S=Object.assign({},S,remote,{customer_pass_codes:nextCodes});save("s",S);
-  localStorage.setItem(CUSTOMER_AUTH_KEY,version);localStorage.setItem(CUSTOMER_AUTH_TYPE_KEY,"single");
+  customerSessionUnlocked=true;
   $("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";
  }catch(err){$("ge").textContent=err.message||"كلمة المرور غير صحيحة";$("ge").style.display="block"}
  finally{codeSubmitting=false;$("gb").disabled=false;$("gb").textContent=oldLabel}
 };
-$("customerLogout").onclick=()=>{localStorage.removeItem(CUSTOMER_AUTH_KEY);localStorage.removeItem(CUSTOMER_AUTH_TYPE_KEY);gate();window.scrollTo({top:0,behavior:"smooth"})};
+$("customerLogout").onclick=()=>{customerSessionUnlocked=false;gate();window.scrollTo({top:0,behavior:"smooth"})};
 
 function rCats(){const el=$("cats");el.innerHTML=C.map(c=>`<button type="button" class="tab${act===c?" on":""}" data-c="${c}">${c}</button>`).join("");el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{act=b.dataset.c;rCats();rMenu();b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})})}
 
@@ -584,8 +582,22 @@ function optionRows(text){return(text||"").split(/\r?\n/).map(line=>line.trim())
 function normalizeOption(x){let name=String(x.name||"").trim(),price=Number(x.price_usd)||0;if(!price){const m=name.match(/^(.*?)[\s:،-]+(\d+(?:\.\d+)?)\s*\$?$/);if(m){name=m[1].trim();price=Number(m[2])||0}}return{...x,name,price_usd:price,price_try:0,price_syp:0}}function optionText(rows){return(rows||[]).map(normalizeOption).map(x=>[x.name,x.price_usd].join(" | ")).join("\n")}
 function moneyText(v){const n=Number(v.price_usd)||0;return n.toLocaleString("en-US",{maximumFractionDigits:2})+" $"}
 function chosenOptions(){const it=currentDetailProduct;if(!it)return[];const out=[];[["الحجم",it.options?.sizes||[]],["الحشوة",it.options?.fillings||[]],["النكهة",it.options?.flavors||[]]].forEach(([label,rows])=>{const i=currentSelections[label];if(rows.length&&i!==undefined&&rows[i])out.push({label,...normalizeOption(rows[i])})});(it.options?.extras||[]).forEach((x,i)=>{if(currentSelections.extras?.includes(i))out.push({label:"إضافة",...normalizeOption(x)})});return out}
-function updateCustomTotal(){const it=currentDetailProduct;if(!it)return;const chosen=chosenOptions();const size=chosen.find(x=>x.label==="الحجم");let total=size?Number(size.price_usd)||0:Number(it.price_usd)||0;chosen.filter(x=>x.label!=="الحجم").forEach(x=>total+=Number(x.price_usd)||0);$("customTotal").textContent=total.toLocaleString("en-US",{maximumFractionDigits:2})+" $"}
-function renderCustomChoices(it){currentSelections={};const box=$("customChoices");box.replaceChildren();[["الحجم",it.options?.sizes||[]],["الحشوة",it.options?.fillings||[]],["النكهة",it.options?.flavors||[]]].forEach(([label,rows])=>{if(!rows.length)return;const sec=document.createElement("section");sec.className="custom-block";const h=document.createElement("h3");h.textContent=label+" (اختر واحداً)";sec.append(h);rows.forEach((raw,i)=>{const row=normalizeOption(raw);const l=document.createElement("label");l.className="custom-choice";const input=document.createElement("input");input.type="radio";input.name="choice_"+label;input.checked=i===0;input.onchange=()=>{currentSelections[label]=i;updateCustomTotal()};const name=document.createElement("b");name.textContent=row.name;const price=document.createElement("span");price.textContent=moneyText(row);l.append(input,name,price);sec.append(l)});currentSelections[label]=0;box.append(sec)});const extras=it.options?.extras||[];if(extras.length){const sec=document.createElement("section");sec.className="custom-block";const h=document.createElement("h3");h.textContent="إضافات (اختياري — اختر ما تريد)";sec.append(h);extras.forEach((raw,i)=>{const row=normalizeOption(raw);const l=document.createElement("label");const input=document.createElement("input");input.type="checkbox";input.onchange=()=>{const set=new Set(currentSelections.extras||[]);input.checked?set.add(i):set.delete(i);currentSelections.extras=[...set];updateCustomTotal()};const name=document.createElement("b");name.textContent=row.name;const price=document.createElement("span");price.textContent=moneyText(row);l.append(input,name,price);sec.append(l)});box.append(sec)}updateCustomTotal()}
+function updateCustomTotal(){const it=currentDetailProduct;if(!it)return;const chosen=chosenOptions();const hasSizes=(it.options?.sizes||[]).length>0;const size=chosen.find(x=>x.label==="الحجم");let total=hasSizes?(size?Number(size.price_usd)||0:0):(Number(it.price_usd)||0);chosen.filter(x=>x.label!=="الحجم").forEach(x=>total+=Number(x.price_usd)||0);$("customTotal").textContent=total.toLocaleString("en-US",{maximumFractionDigits:2})+" $"}
+function renderCustomChoices(it){
+ currentSelections={};const box=$("customChoices");box.replaceChildren();
+ [["الحجم",it.options?.sizes||[]],["الحشوة",it.options?.fillings||[]],["النكهة",it.options?.flavors||[]]].forEach(([label,rows])=>{
+  if(!rows.length)return;const sec=document.createElement("section");sec.className="custom-block";
+  const h=document.createElement("h3");h.textContent=label+" (اختياري — اضغط للتحديد أو الإلغاء)";sec.append(h);
+  rows.forEach((raw,i)=>{const row=normalizeOption(raw),l=document.createElement("label");l.className="custom-choice";const input=document.createElement("input");input.type="checkbox";input.checked=false;
+   input.onchange=()=>{if(input.checked){sec.querySelectorAll('input[type="checkbox"]').forEach((other)=>{if(other!==input)other.checked=false});currentSelections[label]=i}else if(currentSelections[label]===i){delete currentSelections[label]}updateCustomTotal()};
+   const name=document.createElement("b"),price=document.createElement("span");name.textContent=row.name;price.textContent=moneyText(row);l.append(input,name,price);sec.append(l)
+  });box.append(sec)
+ });
+ const extras=it.options?.extras||[];if(extras.length){const sec=document.createElement("section");sec.className="custom-block";const h=document.createElement("h3");h.textContent="إضافات (يمكن تحديد وإلغاء عدة خيارات)";sec.append(h);
+  extras.forEach((raw,i)=>{const row=normalizeOption(raw),l=document.createElement("label");l.className="custom-choice";const input=document.createElement("input");input.type="checkbox";input.checked=false;input.onchange=()=>{const set=new Set(currentSelections.extras||[]);input.checked?set.add(i):set.delete(i);currentSelections.extras=[...set];updateCustomTotal()};const name=document.createElement("b"),price=document.createElement("span");name.textContent=row.name;price.textContent=moneyText(row);l.append(input,name,price);sec.append(l)});box.append(sec)
+ }
+ updateCustomTotal()
+}
 function odet(id){const it=I.find(x=>x.id===id);if(!it)return;currentDetailProduct=it;$("home").style.display="none";$("det").style.display="block";$("di").src=it.image||PL;$("dn").textContent=$("dt").textContent=it.name||"";$("dct").textContent=it.category||"عام";$("dp").textContent=pr(it);$("dd").textContent=it.description||"لا يوجد وصف بعد لهذا المنتج اللذيذ.";renderCustomChoices(it);scrollTo(0,0)}
 async function shareProductOrder(){
  const it=currentDetailProduct;if(!it)return;
@@ -734,8 +746,10 @@ $("si").oninput=()=>rMenu();
 $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";apply()};
 $("sso").onchange=async()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;save("s",S);apply();const ok=await push();toast(ok?"تم تحديث حالة "+S.site_name+" مباشرة": "تم التحديث محلياً — تعذر الاتصال بالسحابة")};
 S=load("s",{site_name:"كاب كيك",admin_password:DEF,is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""});
-if(!S.admin_password)S.admin_password=DEF;I=load("i",[]);C=load("c",["كعك","مشروبات","حلويات"]);B=load("b",[]);adm=sessionStorage.getItem(LS+"a")==="1"?1:0;
+if(!S.admin_password)S.admin_password=DEF;I=load("i",[]);C=load("c",["كعك","مشروبات","حلويات"]);B=load("b",[]);adm=0;sessionStorage.removeItem(LS+"a");
 function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");const boot=$("boot");if(boot){boot.style.opacity="0";setTimeout(()=>boot.style.display="none",300)}gate()}
+window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;adm=0;sessionStorage.removeItem(LS+"a")});
+window.addEventListener("pageshow",e=>{if(e.persisted){customerSessionUnlocked=false;adm=0;sessionStorage.removeItem(LS+"a");gate()}});
 const CAKE_CATALOG=[
 {category:"كيك كلاسيكي",image:"https://storage.googleapis.com/takeapp/media/cm8x3ii6e000003jm383n56jy.png",names:["كيك فانيليا كلاسيكي","كيك حليب طري","كيك إسفنجي سادة","كيك فانيليا بالكريمة","كيك ماربل بالفانيليا","كيك زبدة غني","كيك قشطة خفيف","كيك فانيليا باللوز","كيك طبقات أبيض","كيك كلاسيكي فاخر"]},
 {category:"كيك الشوكولاتة",image:"https://sugarmoo.com/cdn/shop/collections/ChatGPT_Image_May_14_2026_at_12_11_23_PM.png?v=1778746611",names:["كيك شوكولاتة داكنة","كيك ثلاث طبقات شوكولاتة","كيك جاناش الشوكولاتة","كيك شوكولاتة بالحليب","كيك براوني","كيك أوريو بالشوكولاتة","كيك نوتيلا","كيك شوكولاتة مقرمشة","كيك مولتن شوكولاتة","كيك شوكولاتة فاخر"]},
