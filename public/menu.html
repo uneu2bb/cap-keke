@@ -276,7 +276,79 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .custom-choice{display:flex;align-items:center;gap:.55rem;padding:.65rem .7rem;margin:.4rem 0;border:1px solid var(--line);border-radius:12px;font-size:.83rem}
 .custom-choice input{accent-color:var(--c1);width:18px;height:18px}.custom-choice span{margin-right:auto;color:var(--muted);font-weight:700;font-size:.78rem}
 .custom-total{position:sticky;bottom:10px;background:var(--c0);color:#fff;padding:1rem;border-radius:16px;margin:1rem 0;box-shadow:var(--sh2);z-index:3}
-.custom-total strong{font-size:1.2rem}.custom-order{width:100%;border:0;border-radius:12px;padding:.85rem;background:#25D366;color:#fff;font:inherit;font-weight:800;margin-top:.65rem;cursor:pointer}</style>
+.custom-total strong{font-size:1.2rem}.custom-order{width:100%;border:0;border-radius:12px;padding:.85rem;background:#25D366;color:#fff;font:inherit;font-weight:800;margin-top:.65rem;cursor:pointer}
+/* تحسينات فخامة هادئة — تحافظ على الهوية والألوان الحالية */
+:root{
+ --sh:0 9px 26px rgba(0,77,80,.085);
+ --sh2:0 16px 38px rgba(0,77,80,.13);
+ --sh-hover:0 20px 44px rgba(0,77,80,.17);
+}
+body{background:linear-gradient(180deg,#f8fdfd 0%,var(--cream) 42%,#eef9f8 100%)}
+.hd{padding-top:1rem;padding-bottom:1rem;box-shadow:0 8px 26px rgba(0,77,80,.075);border-bottom:1px solid rgba(0,155,158,.16)}
+.logo{transition:transform .25s ease}
+.logo:active{transform:scale(.97)}
+.logo img{filter:drop-shadow(0 5px 9px rgba(0,77,80,.14))}
+.logo strong{letter-spacing:-.035em}
+.hero{padding-top:1.35rem}
+.hero-box{height:clamp(175px,34vw,245px);border:1px solid rgba(0,155,158,.18);box-shadow:0 15px 36px rgba(0,77,80,.14);isolation:isolate}
+.hero-box::after{background:linear-gradient(115deg,rgba(0,77,80,.18),transparent 48%),linear-gradient(to top,rgba(0,77,80,.30),transparent 62%)}
+.tabs-w{box-shadow:0 8px 22px rgba(0,77,80,.045);border-bottom-color:rgba(0,155,158,.16)}
+.tabs-title{font-size:.8rem;letter-spacing:.025em}
+.tab{padding:.62rem 1.25rem;border-color:rgba(0,155,158,.18);box-shadow:0 4px 12px rgba(0,77,80,.055)}
+.tab.on{box-shadow:0 7px 18px rgba(0,155,158,.23)}
+.sec{margin-bottom:2.2rem}
+.sec h2{font-size:1.32rem;margin-bottom:1.05rem}
+.sec h2::before{content:"";width:5px;height:1.25em;border-radius:8px;background:var(--c1);box-shadow:0 3px 10px rgba(0,155,158,.22)}
+.card{border-radius:26px;border-color:rgba(0,155,158,.15);box-shadow:0 9px 26px rgba(0,77,80,.075);transform:translateZ(0)}
+.card:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(0,77,80,.14);border-color:rgba(0,155,158,.28)}
+.card:active{transform:scale(.985)}
+.cimg{aspect-ratio:16/10}
+.cimg::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(to top,rgba(0,45,47,.18),transparent);pointer-events:none}
+.cimg img{transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s}
+.card:hover .cimg img{transform:scale(1.055);filter:saturate(1.06)}
+.price{top:14px;left:14px;padding:7px 13px;font-size:.78rem;box-shadow:0 5px 15px rgba(0,77,80,.12);border-color:rgba(0,155,158,.2)}
+.badge{top:14px;right:14px}
+.cbody{padding:1.05rem 1.2rem}
+.cbody h4{font-size:1.06rem}
+.bitem{border-radius:20px;box-shadow:0 8px 22px rgba(0,77,80,.06)}
+.bitem:hover{transform:translateY(-3px)}
+#det{box-shadow:0 12px 38px rgba(0,77,80,.06)}
+#det>img{display:block}
+#det .info{padding:1.55rem 1.35rem 4rem}
+#det h1{font-size:1.7rem}
+#det .price-tag{padding:7px 16px;box-shadow:0 5px 14px rgba(0,155,158,.08)}
+.custom-block{border:1px solid rgba(0,155,158,.14);box-shadow:0 8px 22px rgba(0,77,80,.045)}
+.custom-choice{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.custom-choice:active{transform:scale(.99)}
+.custom-total{box-shadow:0 14px 32px rgba(0,77,80,.18)}
+.custom-order{box-shadow:0 8px 18px rgba(37,211,102,.18);transition:transform .2s,filter .2s,box-shadow .2s}
+.custom-order:hover{filter:brightness(1.035);box-shadow:0 11px 24px rgba(37,211,102,.25);transform:translateY(-1px)}
+.custom-order:active{transform:scale(.985)}
+footer{background:linear-gradient(180deg,rgba(0,155,158,.025),rgba(0,155,158,.055));padding-top:2rem}
+button,a,.card{-webkit-tap-highlight-color:transparent}
+@media(min-width:700px){
+ .hero,main,.tabs-title,.tabs,.brs,#sbar,#det{max-width:880px}
+ .hero{padding-top:1.8rem}
+ .hero-box{height:290px}
+ main{padding:1.8rem 1.4rem 3.2rem}
+ .tabs-title,.tabs{padding-left:1.4rem;padding-right:1.4rem}
+ .sec>div[data-l]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ .card{margin-bottom:0}
+ .cimg{aspect-ratio:4/3}
+ .brs{padding-left:1.4rem;padding-right:1.4rem}
+ #det{border-radius:0 0 28px 28px;overflow:hidden;min-height:calc(100vh - 70px)}
+ #det>img{max-height:480px;object-fit:cover}
+}
+@media(max-width:699px){
+ .card{border-radius:23px}
+ .cbody{padding:.95rem 1rem}
+ .hero-box{height:190px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+</style>
 </head>
 <body>
 <div id="boot" aria-label="تحميل"><div class="sp"></div><p>تحميل...</p></div>
