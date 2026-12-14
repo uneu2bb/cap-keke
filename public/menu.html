@@ -421,13 +421,6 @@ button,a,.card{-webkit-tap-highlight-color:transparent}
 <h1 id="dn"></h1>
 <div id="dc" style="font-size:.82rem;color:var(--muted);font-weight:700;margin-bottom:.8rem;display:inline-flex;align-items:center;gap:4px">🏷️ <span id="dct"></span></div>
 <div id="dd" style="font-size:.92rem;white-space:pre-wrap;color:var(--c3);line-height:1.65;background:var(--cream);padding:1rem;border-radius:16px;border:1px solid var(--line)"></div><div id="customChoices"></div>
-<section class="booking-card" aria-label="بيانات حجز القالب">
- <h3>📅 بيانات الحجز</h3><p>أدخل بياناتك وحدد موعد استلام القالب.</p>
- <div class="booking-field"><label for="bookingName">اسمك الكامل</label><input id="bookingName" type="text" autocomplete="name" placeholder="اكتب اسمك" maxlength="70"></div>
- <div class="booking-field"><label for="bookingPhone">رقم واتساب</label><input id="bookingPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثال: 05xxxxxxxx" maxlength="25"></div>
- <div class="booking-field"><label for="bookingDate">اليوم المطلوب للقالب</label><input id="bookingDate" type="date"></div>
- <div class="booking-product-note" id="bookingProductNote"></div>
-</section>
 <div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">تأكيد الحجز عبر واتساب</button><button type="button" id="customOrderImage" class="custom-order custom-order-image"><svg class="wa-brand-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.36L3.3 28.8l6.6-1.73A12.8 12.8 0 1 0 16.02 3.2Zm0 23.3c-1.98 0-3.92-.53-5.62-1.54l-.4-.24-3.92 1.03 1.05-3.82-.26-.4a10.55 10.55 0 1 1 9.15 4.97Zm5.8-7.9c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.52-.16-.74.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.5.14-.66.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.22 0-.57.08-.87.4-.3.32-1.14 1.11-1.14 2.7s1.17 3.13 1.33 3.35c.16.21 2.3 3.52 5.57 4.94.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.75.27-1.4.19-1.54-.08-.14-.3-.22-.62-.38Z"/></svg><span>إرسال صورة القالب عبر واتساب</span></button></div>
 </div>
 </div>
@@ -710,24 +703,15 @@ function renderCustomChoices(it){
  updateCustomTotal()
 }
 function odet(id){const it=I.find(x=>x.id===id);if(!it)return;currentDetailProduct=it;$("home").style.display="none";$("det").style.display="block";$("di").src=it.image||PL;$("dn").textContent=$("dt").textContent=it.name||"";$("dct").textContent=it.category||"عام";$("dp").textContent=pr(it);$("dd").textContent=it.description||"لا يوجد وصف بعد لهذا المنتج اللذيذ.";renderCustomChoices(it);scrollTo(0,0)}
-function setBookingMinDate(){
- const field=$("bookingDate");if(!field)return;
- const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
- field.min=local.toISOString().slice(0,10);
-}
 function getBookingData(){
  const it=currentDetailProduct;if(!it)return null;
  const phone=(S.whatsapp||"").replace(/\\D/g,"");
  if(!phone){toast("رقم واتساب المحل غير مضبوط");return null}
- const name=$("bookingName").value.trim(),customerPhone=$("bookingPhone").value.trim(),date=$("bookingDate").value;
- if(!name){$("bookingName").focus();toast("اكتب اسمك");return null}
- if(!customerPhone){$("bookingPhone").focus();toast("اكتب رقم واتسابك");return null}
- if(!date){$("bookingDate").focus();toast("حدد يوم الاستلام");return null}
  const options=chosenOptions(),hasSizes=(it.options?.sizes||[]).length>0,hasFillings=(it.options?.fillings||[]).length>0;
  if(hasSizes&&!options.some(x=>x.label==="الحجم")){toast("اختر حجم القالب");return null}
  if(hasFillings&&!options.some(x=>x.label==="الحشوة")){toast("اختر الحشوة");return null}
- const lines=["🎂 حجز قالب — ركن الشوكولاتة","الاسم: "+name,"رقم الزبون: "+customerPhone,"موعد الاستلام: "+date,"القالب: "+(it.name||""),...options.map(x=>x.label+": "+x.name),"الإجمالي: "+$("customTotal").textContent,"يرجى تأكيد الحجز، شكراً."];
- return{phone,it,text:lines.join("\n")};
+ const lines=["🎂 حجز قالب — ركن الشوكولاتة","القالب: "+(it.name||""),...options.map(x=>x.label+": "+x.name),"الإجمالي: "+$("customTotal").textContent,"يرجى تأكيد الحجز، شكراً."];
+ return{phone,it,text:lines.join("\\n")};
 }
 async function shareProductOrder(){
  const data=getBookingData();if(!data)return;
@@ -746,10 +730,8 @@ async function shareProductOrderWithImage(){
   await navigator.share({files:[file],title:"حجز قالب من ركن الشوكولاتة",text:data.text});
  }catch(e){
   if(e.name!=="AbortError"){toast("تعذّر إرفاق الصورة؛ سيتم فتح واتساب بالطلب بدون صورة");window.location.href="https://wa.me/"+data.phone+"?text="+encodeURIComponent(data.text)}
- }finally{btn.disabled=false;btn.textContent="📷 تأكيد الحجز مع صورة القالب"}
+ }finally{btn.disabled=false;btn.innerHTML='<svg class="wa-brand-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.36L3.3 28.8l6.6-1.73A12.8 12.8 0 1 0 16.02 3.2Zm0 23.3c-1.98 0-3.92-.53-5.62-1.54l-.4-.24-3.92 1.03 1.05-3.82-.26-.4a10.55 10.55 0 1 1 9.15 4.97Zm5.8-7.9c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.52-.16-.74.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.5.14-.66.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.22 0-.57.08-.87.4-.3.32-1.14 1.11-1.14 2.7s1.17 3.13 1.33 3.35c.16.21 2.3 3.52 5.57 4.94.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.75.27-1.4.19-1.54-.08-.14-.3-.22-.62-.38Z"/></svg><span>إرسال صورة القالب عبر واتساب</span>'}
 }
-setBookingMinDate();
-$("bookingProductNote").textContent="نوع القالب المختار: "+(currentDetailProduct?.name||"");
 $("customOrder").textContent="تأكيد الحجز وإرسال الطلب عبر واتساب";
 $("customOrder").onclick=shareProductOrder;
 $("customOrderImage").onclick=shareProductOrderWithImage;
