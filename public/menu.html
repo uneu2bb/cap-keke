@@ -719,7 +719,7 @@ function getBookingData(){
  if(hasSizes&&!options.some(x=>x.label==="الحجم")){toast("اختر حجم القالب");return null}
  if(hasFillings&&!options.some(x=>x.label==="الحشوة")){toast("اختر الحشوة");return null}
  const lines=["🎂 حجز قالب — ركن الشوكولاتة","القالب: "+(it.name||""),...(it.code?["الكود: "+it.code]:[]),...options.map(x=>x.label+": "+x.name),"الإجمالي: "+$("customTotal").textContent,"يرجى تأكيد الحجز، شكراً."];
- return{phone,it,text:lines.join("\\n")};
+ return{phone,it,text:lines.join("\n")};
 }
 async function shareProductOrder(){
  const data=getBookingData();if(!data)return;
