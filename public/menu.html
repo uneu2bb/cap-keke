@@ -618,9 +618,10 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const finish=value=>{if(cropper){cropper.destroy();cropper=null}modal.remove();document.body.style.overflow=oldOverflow;resolve(value)};
   modal.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>finish(null));
   modal.querySelector(".crop-confirm").onclick=()=>{
-   const canvas=cropper.getCroppedCanvas({maxWidth:4000,maxHeight:4000,fillColor:"#ffffff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+   const canvas=cropper.getCroppedCanvas({maxWidth:6000,maxHeight:6000,fillColor:"#ffffff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
    if(!canvas){finish(d);return}
-   finish(canvas.toDataURL("image/jpeg",.96));
+   // Keep near-original pixel dimensions and encode once with efficient high-quality WebP.
+   finish(canvas.toDataURL("image/webp",.94));
   };
  }catch(e){if(cropper)cropper.destroy();if(modal)modal.remove();document.body.style.overflow=oldOverflow;resolve(d)}
 })}
@@ -851,7 +852,7 @@ $("deleteProductCode").onclick=()=>{$("pCode").value="";toast("سيتم حذف �
 $("pCode").oninput=()=>{$("pCode").value=$("pCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4)};
 function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pCode").value=it?String(it.code||"").toUpperCase():"";$("pd").value=it?it.description||"":"";$("pt2").value=0;$("ps").value=0;$("pu").value=it?it.price_usd||"":"";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";renderCategoryPicker(it&&it.category?it.category:(C[0]||"عام"));$("pSizes").value=optionText(it?.options?.sizes);$("pFillings").value=optionText(it?.options?.fillings);$("pFlavors").value=optionText(it?.options?.flavors);$("pExtras").value=optionText(it?.options?.extras);pi="";$("pp").src=(it&&it.image)||PL;open("pm")}
 $("ap").onclick=()=>oPF(null);
-$("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("...");let d=await cmp(f,4000,.96);d=await crop(d,0);if(!d)return;pi=d;$("pp").src=d;toast("تم")};
+$("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("جاري تجهيز الصورة بأعلى جودة...");const source=URL.createObjectURL(f);let d=null;try{d=await crop(source,0)}finally{URL.revokeObjectURL(source)}if(!d)return;pi=d;$("pp").src=d;toast("تم حفظ الصورة بجودتها العالية مع ضغط حجمها")};
 $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,1300);d=await crop(d,2.5);if(!d)return;pcv=d;toast("غلاف جاهز")};
 $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,900,.9);d=await crop(d,1);if(!d)return;plv=d;toast("شعار جاهز")};
 $("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;I=I.filter(x=>x.id!==eid);await push();close("pm");rMenu();rAP();toast("تم")};
