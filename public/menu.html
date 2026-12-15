@@ -2,57 +2,42 @@
 <html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#009B9E">
-<title>كاب كيك</title>
+<title>ركن الشوكولاتة</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#f5fbfb;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#004d50}
-.box{text-align:center}
-.sp{width:36px;height:36px;border:3px solid #d7ecec;border-top-color:#009B9E;border-radius:50%;animation:a .65s linear infinite;margin:0 auto 12px}
+body{margin:0;font-family:system-ui,sans-serif;background:#f5fbfb;display:flex;align-items:center;justify-content:center;min-height:100vh;color:#004d50}
+.box{text-align:center}.sp{width:36px;height:36px;border:3px solid #d7ecec;border-top-color:#009B9E;border-radius:50%;animation:a .65s linear infinite;margin:0 auto 12px}
 @keyframes a{to{transform:rotate(360deg)}}
-</style>
-</head><body>
+</style></head><body>
 <div class="box"><div class="sp"></div><div style="font-weight:600;font-size:.9rem">جاري التحميل...</div></div>
 <script>
-function __patchMenu(html){
-  html=html.replace(/\.cimg\{aspect-ratio:16\/10\}/g,'.cimg{aspect-ratio:1/1;min-height:280px}');
-  html=html.replace(/\.cimg\{aspect-ratio:4\/3\}/g,'.cimg{aspect-ratio:1/1;min-height:320px}');
-  html=html.replace(
-    '.cimg img{width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;display:block;transition:filter .25s ease}',
-    '.cimg img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .3s ease}'
-  );
-  html=html.replace('.card:hover .cimg img{transform:scale(1.055);filter:saturate(1.06)}','.card:hover .cimg img{transform:scale(1.03)}');
-  var boost='<style>.cimg{aspect-ratio:1/1!important;min-height:300px!important}@media(min-width:480px){.cimg{min-height:340px!important}}#imageCropModal .cropper-container{touch-action:none}</style>';
-  html=html.replace('</head>',boost+'</head>');
-  html=html.replace(
-    'guides:true,center:true,highlight:true,background:false,responsive:true,checkOrientation:true,checkCrossOrigin:true',
-    'guides:false,center:false,highlight:false,background:false,responsive:false,checkOrientation:false,checkCrossOrigin:false'
-  );
-  html=html.replace('ready(){this.cropper.setCropBoxData(this.cropper.getCropBoxData())}','');
-  html=html.replace('if(history.length>20)history.shift()','if(history.length>5)history.shift()');
-  html=html.replace('maxWidth:6000,maxHeight:6000','maxWidth:1800,maxHeight:1800');
-  html=html.replace(/toDataURL\("image\/webp",\.94\)/g,'toDataURL("image/jpeg",.92)');
-  html=html.replace('w=w||2400;q=q||.9','w=w||2000;q=q||.92');
-  return html;
+function patch(html){
+  html=html.split('guides:true').join('guides:false');
+  html=html.split('maxWidth:6000,maxHeight:6000').join('maxWidth:1800,maxHeight:1800');
+  html=html.split('toDataURL("image/webp",.94)').join('toDataURL("image/jpeg",.92)');
+  html=html.split('w=w||2400;q=q||.9').join('w=w||2000;q=q||.92');
+  html=html.split('aspect-ratio:16/10').join('aspect-ratio:1/1');
+  html=html.split('object-fit:contain').join('object-fit:cover');
+  var css='<style>.cimg{aspect-ratio:1/1!important;min-height:300px!important}@media(min-width:480px){.cimg{min-height:340px!important}}#imageCropModal .cropper-container{touch-action:none}</style>';
+  return html.replace('</head>',css+'</head>');
 }
 (async()=>{
-  const urls=[
-    "https://cdn.jsdelivr.net/gh/uneu2bb/cap-keke@613836ff98126353bb7e98f981ed85c51da6f981/public/menu.html",
-    "https://raw.githack.com/uneu2bb/cap-keke/613836ff98126353bb7e98f981ed85c51da6f981/public/menu.html"
+  var urls=[
+    'https://cdn.jsdelivr.net/gh/uneu2bb/cap-keke@613836ff98126353bb7e98f981ed85c51da6f981/public/menu.html',
+    'https://raw.githack.com/uneu2bb/cap-keke/613836ff98126353bb7e98f981ed85c51da6f981/public/menu.html',
+    'https://rukn-alshokolata1.vercel.app/index.html'
   ];
-  let html=null;
-  for(const u of urls){
+  var html=null;
+  for(var i=0;i<urls.length;i++){
     try{
-      const r=await fetch(u+"?t="+Date.now());
-      if(r.ok){html=await r.text();if(html&&html.length>8000)break}
+      var r=await fetch(urls[i]+(urls[i].indexOf('?')>=0?'&':'?')+'t='+Date.now());
+      if(r.ok){html=await r.text();if(html&&html.length>8000&&html.indexOf('PLACEHOLDER')<0)break;}
     }catch(e){}
   }
   if(!html||html.length<2000){
-    document.body.innerHTML="<p style='padding:2rem;text-align:center'>تعذر التحميل — حدّث الصفحة</p>";
+    document.body.innerHTML='<p style="padding:2rem;text-align:center">تعذر التحميل — حدّث الصفحة</p>';
     return;
   }
-  html=__patchMenu(html);
-  document.open();
-  document.write(html);
-  document.close();
+  html=patch(html);
+  document.open();document.write(html);document.close();
 })();
-</script>
-</body></html>
+</script></body></html>
