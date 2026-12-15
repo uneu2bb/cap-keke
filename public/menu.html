@@ -592,11 +592,11 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{let modal=null,oldO
  if(!Number.isFinite(frameRatio)||frameRatio<=0)frameRatio=1;
  let frameH=fw/frameRatio;if(frameH>360){frameH=360;fw=frameH*frameRatio}
  frame.style.width=fw+"px";frame.style.height=frameH+"px";
- let angle=0,scale=1,base=1,offsetX=0,offsetY=0,drag=false,lastX=0,lastY=0,pointers=new Map(),pinchStart=0,pinchScale=1;
+ const originalImage=img;let scale=1,base=1,offsetX=0,offsetY=0,drag=false,lastX=0,lastY=0,pointers=new Map(),pinchStart=0,pinchScale=1;
  preview.src=d;
- const dims=()=>angle%180===0?{w:img.naturalWidth,h:img.naturalHeight}:{w:img.naturalHeight,h:img.naturalWidth};
+ const dims=()=>({w:img.naturalWidth,h:img.naturalHeight});
  const fit=()=>{const z=dims();base=Math.max(fw/z.w,frameH/z.h);scale=base;offsetX=(fw-z.w*scale)/2;offsetY=(frameH-z.h*scale)/2;zoom.value="1";clamp();draw()};
- const draw=()=>{const z=dims();preview.style.width=(z.w*scale)+"px";preview.style.height=(z.h*scale)+"px";preview.style.left=offsetX+"px";preview.style.top=offsetY+"px";preview.style.transformOrigin="center center";preview.style.transform="rotate("+angle+"deg)";};
+ const draw=()=>{const z=dims();preview.style.width=(z.w*scale)+"px";preview.style.height=(z.h*scale)+"px";preview.style.left=offsetX+"px";preview.style.top=offsetY+"px";preview.style.transform="none";};
  const clamp=()=>{const z=dims(),w=z.w*scale,h=z.h*scale;offsetX=Math.min(0,Math.max(fw-w,offsetX));offsetY=Math.min(0,Math.max(frameH-h,offsetY));};
  preview.style.position="absolute";preview.style.maxWidth="none";preview.style.maxHeight="none";preview.style.userSelect="none";preview.draggable=false;frame.style.position="relative";frame.style.overflow="hidden";frame.style.touchAction="none";fit();
  const setZoom=v=>{const old=scale,cx=fw/2,cy=frameH/2;scale=base*Math.max(1,Math.min(5,v));offsetX=cx-(cx-offsetX)*(scale/old);offsetY=cy-(cy-offsetY)*(scale/old);clamp();draw();zoom.value=String(scale/base)};
@@ -605,11 +605,11 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{let modal=null,oldO
  frame.onpointermove=e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){const a=[...pointers.values()];const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);setZoom(pinchScale*dist/Math.max(1,pinchStart)/base)}else if(drag){offsetX+=e.clientX-lastX;offsetY+=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;clamp();draw()}};
  const endPointer=e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=false;else if(pointers.size===1){const p=[...pointers.values()][0];lastX=p.x;lastY=p.y;drag=true}};
  frame.onpointerup=endPointer;frame.onpointercancel=endPointer;frame.onlostpointercapture=endPointer;
- modal.querySelector("[data-rotate]").onclick=()=>{angle=(angle+90)%360;fit()};
- modal.querySelector("[data-reset]").onclick=()=>{angle=0;fit()};
+ modal.querySelector("[data-rotate]").onclick=async()=>{const w=img.naturalWidth,h=img.naturalHeight,canvas=document.createElement("canvas");canvas.width=h;canvas.height=w;const ctx=canvas.getContext("2d");ctx.translate(h/2,w/2);ctx.rotate(Math.PI/2);ctx.drawImage(img,-w/2,-h/2);const next=new Image();await new Promise((ok,no)=>{next.onload=ok;next.onerror=no;next.src=canvas.toDataURL("image/jpeg",.94)});img=next;preview.src=img.src;fit()};
+ modal.querySelector("[data-reset]").onclick=()=>{img=originalImage;preview.src=img.src;fit()};
  const finish=value=>{modal.remove();document.body.style.overflow=oldOverflow;resolve(value)};
  modal.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>finish(null));
- modal.querySelector(".crop-confirm").onclick=()=>{const z=dims(),sx=Math.max(0,-offsetX/scale),sy=Math.max(0,-offsetY/scale),sw=Math.min(fw/scale,z.w-sx),sh=Math.min(frameH/scale,z.h-sy);const maxOut=2800,k=Math.min(1,maxOut/Math.max(sw,sh));const outW=Math.max(1,Math.round(sw*k)),outH=Math.max(1,Math.round(sh*k));const canvas=document.createElement("canvas");canvas.width=outW;canvas.height=outH;const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";if(angle===0)ctx.drawImage(img,sx,sy,sw,sh,0,0,outW,outH);else{const rotated=document.createElement("canvas");const rz=dims();rotated.width=rz.w;rotated.height=rz.h;const rc=rotated.getContext("2d");rc.translate(rz.w/2,rz.h/2);rc.rotate(angle*Math.PI/180);rc.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);ctx.drawImage(rotated,sx,sy,sw,sh,0,0,outW,outH)}finish(canvas.toDataURL("image/jpeg",.92))};
+ modal.querySelector(".crop-confirm").onclick=()=>{const z=dims(),sx=Math.max(0,-offsetX/scale),sy=Math.max(0,-offsetY/scale),sw=Math.min(fw/scale,z.w-sx),sh=Math.min(frameH/scale,z.h-sy);const maxOut=2800,k=Math.min(1,maxOut/Math.max(sw,sh));const outW=Math.max(1,Math.round(sw*k)),outH=Math.max(1,Math.round(sh*k));const canvas=document.createElement("canvas");canvas.width=outW;canvas.height=outH;const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(img,sx,sy,sw,sh,0,0,outW,outH);finish(canvas.toDataURL("image/jpeg",.92))};
  document.body.style.overflow="hidden";
  }catch(e){if(modal)modal.remove();document.body.style.overflow=oldOverflow;resolve(d)}})}
 function initSb(){try{sb=window.supabase.createClient(S.sb_url||SU,S.sb_key||SK)}catch(e){sb=null}const cl=$("cl");if(cl)cl.textContent=sb?"جاري الفحص...":"محلي";if(sb){(async()=>{const{error}=await sb.from("capkeke_store").select("id").limit(1);if(cl)cl.textContent=error?"سحابة ✗":"سحابي ✓"})()}}
