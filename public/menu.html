@@ -95,11 +95,11 @@ main{max-width:540px;margin:0 auto;padding:1.2rem 1.1rem 2.5rem}
 .card:hover{transform:translateY(-3px);box-shadow:var(--sh-hover)}
 .card:active{transform:scale(.97)}
 .card.hid{opacity:.6}
-.cimg{position:relative;width:100%;height:auto;min-height:190px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:inherit}
-.cimg img{width:100%;height:auto;max-height:560px;object-fit:contain;object-position:center;display:block;transition:filter .25s ease}
+.cimg{position:relative;width:100%;height:auto;min-height:0;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cimg img{width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;display:block;transition:filter .25s ease}
 .card{overflow:hidden;border-radius:28px;box-shadow:0 10px 28px rgba(0,77,80,.07);}
 .card:hover .cimg img{filter:saturate(1.04)}
-@media(max-width:600px){.cimg{min-height:150px}.cimg img{max-height:520px}.cbody{padding:1rem 1.1rem}.cbody h4{font-size:1.08rem}}
+@media(max-width:600px){.cimg{min-height:0}.cimg img{max-height:none}.cbody{padding:1rem 1.1rem}.cbody h4{font-size:1.08rem}}
 
 .price{position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.94);backdrop-filter:blur(8px);padding:5px 12px;border-radius:999px;font-size:.75rem;font-weight:800;color:var(--c2);box-shadow:0 3px 10px rgba(0, 155, 158, 0.12);border:1px solid rgba(0, 155, 158, 0.15)}
 .badge{position:absolute;top:12px;right:12px;background:var(--c1);color:#fff;padding:4px 11px;border-radius:999px;font-size:.7rem;font-weight:800;box-shadow:0 3px 10px rgba(0, 155, 158, 0.2)}
@@ -122,7 +122,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 #det{display:none;max-width:540px;margin:0 auto;background:var(--card);min-height:100vh}
 #det .top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.75rem 1.1rem;display:flex;align-items:center;gap:.75rem}
 #det .top button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.15rem;font-weight:700;cursor:pointer;color:var(--c1);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0, 155, 158, 0.06)}
-#det>img{width:100%;aspect-ratio:16/11;object-fit:cover}
+#det>img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:center;background:var(--soft)}
 #det .info{padding:1.4rem 1.4rem 3.5rem}
 #det h1{font-size:1.55rem;font-weight:800;margin:.35rem 0;letter-spacing:-.02em;color:var(--c0)}
 #det .price-tag{display:inline-block;padding:5px 14px;border-radius:20px;background:var(--soft);color:var(--c2);font-weight:800;font-size:.85rem;margin-bottom:.5rem}
@@ -226,7 +226,8 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 #imageCropModal .crop-head{display:flex;align-items:center;justify-content:space-between;font-size:1.05rem;font-weight:800;margin-bottom:8px}
 #imageCropModal .crop-close{border:0;background:var(--soft);color:var(--c0);border-radius:50%;width:34px;height:34px;font-size:24px}
 #imageCropModal .crop-hint{font-size:.82rem;color:var(--muted);margin-bottom:14px}
-#imageCropModal .crop-frame{margin:0 auto 16px;border-radius:16px;background:#e7f4f3;outline:2px solid var(--c1);touch-action:none;overflow:hidden;max-width:100%;contain:layout paint}
+#imageCropModal .crop-frame{margin:0 auto 16px;border-radius:16px;background:#e7f4f3;outline:2px solid var(--c1);touch-action:none;overflow:hidden;max-width:100%;contain:layout paint;position:relative}
+#imageCropModal .crop-grid{position:absolute;inset:0;z-index:3;pointer-events:none;background-image:linear-gradient(to right,transparent calc(33.333% - .5px),rgba(255,255,255,.82) 33.333%,transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.82) 66.666%,transparent calc(66.666% + .5px)),linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(255,255,255,.82) 33.333%,transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.82) 66.666%,transparent calc(66.666% + .5px));box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)}
 #imageCropModal .crop-angle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;color:var(--muted);font-size:.82rem;font-weight:700}
 #imageCropModal .crop-angle input{flex-basis:100%;width:100%;accent-color:var(--c1)}
 #imageCropModal .crop-tools{flex-wrap:wrap}
@@ -594,7 +595,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const loadImage=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
   let img=await loadImage(d);const original=img;
   modal=document.createElement("div");modal.id="imageCropModal";modal.dir="rtl";
-  modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>تعديل الصورة باحترافية</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">حرّك الصورة بإصبع واحد، وقرّب أو بعّد بإصبعين. يمكنك تدويرها بدقة ثم اعتماد النتيجة.</p><div class="crop-frame"><img class="crop-image" alt="معاينة الصورة"></div><div class="crop-zoom"><span>تصغير</span><input type="range" min="1" max="5" step=".01" value="1"><span>تكبير</span></div><div class="crop-tools"><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
+  modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>تعديل الصورة باحترافية</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">اضبط موضع الصورة داخل إطار القص. تساعدك الشبكة على توسيط الكيك وتوزيع العناصر بدقة، ويمكنك التدوير ثم اعتماد النتيجة.</p><div class="crop-frame"><img class="crop-image" alt="معاينة الصورة"><div class="crop-grid" aria-hidden="true"></div></div><div class="crop-zoom"><span>تصغير</span><input type="range" min="1" max="5" step=".01" value="1"><span>تكبير</span></div><div class="crop-tools"><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
   document.body.appendChild(modal);document.body.style.overflow="hidden";
   const frame=modal.querySelector(".crop-frame"),preview=modal.querySelector(".crop-image"),zoom=modal.querySelector('input[type="range"]'),angleRange=modal.querySelector("[data-angle-range]");
   let fw=Math.min(520,window.innerWidth-56),frameRatio=ratio>0?ratio:img.naturalWidth/img.naturalHeight;
@@ -625,7 +626,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const finish=value=>{if(raf)cancelAnimationFrame(raf);modal.remove();document.body.style.overflow=oldOverflow;resolve(value)};
   modal.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>finish(null));
   modal.querySelector(".crop-confirm").onclick=()=>{
-   const z=dims(),maxOut=2600,k=Math.min(1,maxOut/Math.max(fw,fh)),outW=Math.max(1,Math.round(fw*k)),outH=Math.max(1,Math.round(fh*k)),canvas=document.createElement("canvas");canvas.width=outW;canvas.height=outH;
+   const z=dims(),maxOut=3600,k=Math.min(1,maxOut/Math.max(fw,fh)),outW=Math.max(1,Math.round(fw*k)),outH=Math.max(1,Math.round(fh*k)),canvas=document.createElement("canvas");canvas.width=outW;canvas.height=outH;
    const ctx=canvas.getContext("2d");if(!ctx){finish(d);return}ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.scale(k,k);ctx.translate(x+z.w*scale/2,y+z.h*scale/2);ctx.rotate(angle*Math.PI/180);ctx.scale(scale,scale);ctx.drawImage(img,-z.w/2,-z.h/2,z.w,z.h);
    finish(canvas.toDataURL("image/jpeg",.94));
   };
@@ -858,7 +859,7 @@ $("deleteProductCode").onclick=()=>{$("pCode").value="";toast("سيتم حذف �
 $("pCode").oninput=()=>{$("pCode").value=$("pCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4)};
 function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pCode").value=it?String(it.code||"").toUpperCase():"";$("pd").value=it?it.description||"":"";$("pt2").value=0;$("ps").value=0;$("pu").value=it?it.price_usd||"":"";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";renderCategoryPicker(it&&it.category?it.category:(C[0]||"عام"));$("pSizes").value=optionText(it?.options?.sizes);$("pFillings").value=optionText(it?.options?.fillings);$("pFlavors").value=optionText(it?.options?.flavors);$("pExtras").value=optionText(it?.options?.extras);pi="";$("pp").src=(it&&it.image)||PL;open("pm")}
 $("ap").onclick=()=>oPF(null);
-$("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("...");let d=await cmp(f,2400,.9);d=await crop(d,0);if(!d)return;pi=d;$("pp").src=d;toast("تم")};
+$("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("...");let d=await cmp(f,4000,.96);d=await crop(d,0);if(!d)return;pi=d;$("pp").src=d;toast("تم")};
 $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,1300);d=await crop(d,2.5);if(!d)return;pcv=d;toast("غلاف جاهز")};
 $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,900,.9);d=await crop(d,1);if(!d)return;plv=d;toast("شعار جاهز")};
 $("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;I=I.filter(x=>x.id!==eid);await push();close("pm");rMenu();rAP();toast("تم")};
