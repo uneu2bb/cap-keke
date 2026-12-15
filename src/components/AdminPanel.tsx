@@ -39,7 +39,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
   const [pass, setPass] = useState("");
   const [products, setProducts] = useState<Product[]>(initP);
   const [categories, setCategories] = useState<Category[]>(initC);
-  const [settings, setSettings] = useState({ ...initS, whatsapp_number: "" });
+  const [settings, setSettings] = useState({ ...initS, whatsapp_number: "", instagram_url: "", facebook_url: "" });
   const [branches, setBranches] = useState<Branch[]>([]);
   const [footer, setFooter] = useState("");
   const [topText, setTopText] = useState("");
@@ -74,7 +74,7 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
       if (a("rc_settings")) {
         const s = JSON.parse(a("rc_settings")!);
         if (s.whatsapp_number === "963900000000") s.whatsapp_number = "";
-        setSettings({ ...initS, ...s });
+        setSettings({ ...initS, instagram_url: "", facebook_url: "", ...s });
         if (s.store_name) setStoreName(s.store_name);
       }
       if (a("rc_store_name")) setStoreName(a("rc_store_name")!);
@@ -317,6 +317,14 @@ export default function AdminPanel({ isOpen, onClose }: Props) {
                   <div>
                     <label className="block text-sm font-medium mb-1">رقم واتساب</label>
                     <input value={settings.whatsapp_number} onChange={(e) => saveS({ ...settings, whatsapp_number: e.target.value.replace(/[^\d]/g, "") })} className="input-luxury" placeholder="9639..." dir="ltr" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">رابط فيسبوك</label>
+                    <input value={settings.facebook_url || ""} onChange={(e) => saveS({ ...settings, facebook_url: e.target.value })} className="input-luxury" placeholder="https://facebook.com/..." dir="ltr" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">رابط انستغرام</label>
+                    <input value={settings.instagram_url || ""} onChange={(e) => saveS({ ...settings, instagram_url: e.target.value })} className="input-luxury" placeholder="https://instagram.com/..." dir="ltr" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-1">نص أعلى الموقع</label>
