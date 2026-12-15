@@ -222,20 +222,20 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 @media(min-width:640px){.modal{align-items:center}.modal .sheet{border-radius:26px}}
 
 #imageCropModal{position:fixed;inset:0;z-index:10000;background:rgba(4,24,25,.78);display:flex;align-items:center;justify-content:center;padding:18px;font-family:var(--font)}
-#imageCropModal .crop-card{width:min(100%,420px);background:#fff;border-radius:25px;padding:20px;box-shadow:0 24px 80px #001f2055;color:var(--c0)}
+#imageCropModal .crop-card{width:min(100%,420px);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:25px;padding:clamp(10px,2vh,18px);box-shadow:0 24px 80px #001f2055;color:var(--c0);scrollbar-width:thin}
 #imageCropModal .crop-head{display:flex;align-items:center;justify-content:space-between;font-size:1.05rem;font-weight:800;margin-bottom:8px}
 #imageCropModal .crop-close{border:0;background:var(--soft);color:var(--c0);border-radius:50%;width:34px;height:34px;font-size:24px}
 #imageCropModal .crop-hint{font-size:.82rem;color:var(--muted);margin-bottom:14px}
 #imageCropModal .crop-frame{margin:0 auto 16px;border-radius:16px;background:#e7f4f3;outline:2px solid var(--c1);touch-action:none;overflow:hidden;max-width:100%;contain:layout paint}
-#imageCropModal .crop-angle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;color:var(--muted);font-size:.82rem;font-weight:700}
+#imageCropModal .crop-angle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;color:var(--muted);font-size:.82rem;font-weight:700}
 #imageCropModal .crop-angle input{flex-basis:100%;width:100%;accent-color:var(--c1)}
 #imageCropModal .crop-tools{flex-wrap:wrap}
 #imageCropModal .crop-tools button{min-height:46px;touch-action:manipulation}
 #imageCropModal .crop-image{backface-visibility:hidden;}
 #imageCropModal .crop-image{position:absolute;max-width:none;max-height:none;user-select:none;pointer-events:none}
-#imageCropModal .crop-zoom{display:flex;align-items:center;gap:10px;font-size:.75rem;color:var(--muted);margin:10px 0 18px}
-#imageCropModal .crop-zoom input{flex:1;accent-color:var(--c1)} #imageCropModal .crop-tools{display:flex;gap:9px;margin:-6px 0 16px} #imageCropModal .crop-tools button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--c0);border-radius:12px;padding:10px 8px;font:700 .82rem Cairo,sans-serif}
-#imageCropModal .crop-actions{display:flex;gap:9px}
+#imageCropModal .crop-zoom{display:flex;align-items:center;gap:10px;font-size:.75rem;color:var(--muted);margin:6px 0 10px}
+#imageCropModal .crop-zoom input{flex:1;accent-color:var(--c1)} #imageCropModal .crop-tools{display:flex;gap:8px;margin:-4px 0 8px} #imageCropModal .crop-tools button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--c0);border-radius:12px;padding:10px 8px;font:700 .82rem Cairo,sans-serif}
+#imageCropModal .crop-actions{display:flex;gap:9px;position:sticky;bottom:-1px;padding-top:8px;background:#fff}
 #imageCropModal .crop-actions button{flex:1;border:0;border-radius:14px;padding:12px 8px;font:inherit;font-weight:800}
 #imageCropModal .crop-cancel{background:#edf5f5;color:var(--c0)}
 #imageCropModal .crop-confirm{background:linear-gradient(120deg,var(--c1),var(--c2));color:white}
@@ -599,7 +599,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const frame=modal.querySelector(".crop-frame"),preview=modal.querySelector(".crop-image"),zoom=modal.querySelector('input[type="range"]'),angleRange=modal.querySelector("[data-angle-range]");
   let fw=Math.min(520,window.innerWidth-56),frameRatio=ratio>0?ratio:img.naturalWidth/img.naturalHeight;
   if(!Number.isFinite(frameRatio)||frameRatio<=0)frameRatio=1;
-  let fh=fw/frameRatio;if(fh>460){fh=460;fw=fh*frameRatio}
+  let fh=fw/frameRatio;const maxFrameH=Math.max(150,Math.min(460,window.innerHeight*.30));if(fh>maxFrameH){fh=maxFrameH;fw=fh*frameRatio}
   frame.style.width=fw+"px";frame.style.height=fh+"px";frame.style.position="relative";frame.style.overflow="hidden";frame.style.touchAction="none";
   preview.src=d;preview.style.position="absolute";preview.style.maxWidth="none";preview.style.maxHeight="none";preview.style.pointerEvents="none";preview.draggable=false;preview.style.willChange="transform,left,top";
   let base=1,scale=1,x=0,y=0,angle=0,raf=0,pointers=new Map(),drag=false,lastX=0,lastY=0,pinchDist=0,pinchScale=1,history=[];
