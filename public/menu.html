@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#009B9E">
 <title>ركن الشوكولاتة</title>
 <style>
@@ -11,58 +12,69 @@ body{margin:0;font-family:system-ui,sans-serif;background:#f5fbfb;display:flex;a
 <div class="box"><div class="sp"></div><div style="font-weight:600;font-size:.9rem">جاري التحميل...</div></div>
 <script>
 function patch(html){
-  // remove cover overlay text + browse button
+  // strip overlay markup completely
   html=html.replace(/<div class="hero-copy"[\s\S]*?<\/div>/gi,'');
+  html=html.replace(/تصف[ّ]?ح المنتجات/g,'');
+  // performance tweaks
   html=html.split('guides:true').join('guides:false');
   html=html.split('maxWidth:6000,maxHeight:6000').join('maxWidth:1800,maxHeight:1800');
   html=html.split('toDataURL("image/webp",.94)').join('toDataURL("image/jpeg",.92)');
-  html=html.split('w=w||2400;q=q||.9').join('w=w||2000;q=q||.92');
-  html=html.split('aspect-ratio:16/10').join('aspect-ratio:1/1');
-  var css=`<style>
-.hero-copy{display:none!important}
-.hero-box::after{background:linear-gradient(to top,rgba(0,40,42,.12),transparent 45%)!important}
-.hero{padding:.75rem .85rem 0!important;max-width:100%!important}
-.hero-box{height:150px!important;border-radius:18px!important}
-@media(min-width:400px){.hero-box{height:170px!important}}
-.hd,.tabs-w,main,.brs,#sbar,#det,footer{max-width:100%!important}
-.hd{padding:.65rem .85rem!important}
-.hd-in{max-width:100%!important;gap:.55rem!important}
-.logo img{width:40px!important;height:40px!important}
-.logo strong{font-size:1rem!important}
-.tabs{padding:0 .85rem!important;gap:.4rem!important}
-.tab{padding:.45rem .9rem!important;font-size:.8rem!important}
-main{padding:.85rem .85rem 2rem!important}
-.card{margin-bottom:.75rem!important;border-radius:16px!important}
-.cimg{aspect-ratio:1/1!important;min-height:0!important}
-.cimg img{width:100%!important;height:100%!important;object-fit:cover!important}
-.cbody{padding:.7rem .85rem!important}
-.cbody h4{font-size:.92rem!important}
-.price{font-size:.68rem!important;padding:3px 9px!important}
-#sbar{padding:0 .85rem .55rem!important}
-#sbar input{padding:.65rem 1rem!important;font-size:.88rem!important}
-.sec h2{font-size:1.05rem!important;margin-bottom:.65rem!important}
-#imageCropModal .cropper-container{touch-action:none}
-</style>`;
-  return html.replace('</head>',css+'</head>');
+  var css = '<style id="force-ui">'
+  + '.hero-copy{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;width:0!important;overflow:hidden!important;pointer-events:none!important}'
+  + '.hero-box a,.hero a[href="#menu"]{display:none!important}'
+  + '.hero{padding:.7rem .8rem 0!important;max-width:100%!important}'
+  + '.hero-box{height:148px!important;border-radius:16px!important}'
+  + '.hero-box::after{background:linear-gradient(to top,rgba(0,40,42,.1),transparent 40%)!important}'
+  + '.hd{padding:.55rem .75rem!important}'
+  + '.hd-in{width:100%!important;max-width:100%!important;display:flex!important;align-items:center!important;gap:.5rem!important;box-sizing:border-box!important}'
+  + '.logo{flex:1 1 auto!important;min-width:0!important}'
+  + '.logo strong{font-size:.95rem!important}'
+  + '.logo img{width:40px!important;height:40px!important}'
+  + '.sbtn,#sbtn,button.sbtn{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;margin:0 0 0 auto!important;position:static!important;inset:auto!important}'
+  + '#sbar{padding:0 .75rem .5rem!important;max-width:100%!important}'
+  + '.tabs-w,.tabs,main,.brs,#det,footer{max-width:100%!important}'
+  + '.tabs{padding:0 .75rem!important;gap:.35rem!important}'
+  + '.tab{padding:.42rem .85rem!important;font-size:.78rem!important}'
+  + 'main{padding:.75rem .75rem 2rem!important}'
+  + '.card{border-radius:16px!important;margin-bottom:.7rem!important}'
+  + '.cimg{aspect-ratio:1/1!important;min-height:0!important}'
+  + '.cimg img{width:100%!important;height:100%!important;object-fit:cover!important}'
+  + '</style>';
+  if(html.indexOf('</head>')>=0) html=html.replace('</head>',css+'</head>');
+  else html=css+html;
+  return html;
 }
-(async()=>{
+function afterBoot(){
+  try{
+    document.querySelectorAll('.hero-copy').forEach(function(el){el.remove()});
+    document.querySelectorAll('.hero a[href="#menu"], .hero-box a').forEach(function(el){el.remove()});
+  }catch(e){}
+}
+(async function(){
   var urls=[
     location.origin+'/index.html',
-    'https://rukn-alshokolata1.vercel.app/index.html',
-    'https://cdn.jsdelivr.net/gh/uneu2bb/cap-keke@613836ff98126353bb7e98f981ed85c51da6f981/public/menu.html'
+    '/index.html',
+    'https://rukn-alshokolata1.vercel.app/index.html'
   ];
   var html=null;
   for(var i=0;i<urls.length;i++){
     try{
-      var r=await fetch(urls[i]+(urls[i].indexOf('?')>=0?'&':'?')+'t='+Date.now(),{cache:'no-store'});
-      if(r.ok){html=await r.text();if(html&&html.length>8000&&html.indexOf('PLACEHOLDER')<0)break;}
+      var r=await fetch(urls[i]+(urls[i].indexOf('?')>=0?'&':'?')+'v='+Date.now(),{cache:'no-store'});
+      if(r.ok){
+        var t=await r.text();
+        if(t && t.length>8000 && t.indexOf('PLACEHOLDER')<0){html=t;break;}
+      }
     }catch(e){}
   }
-  if(!html||html.length<2000){
+  if(!html){
     document.body.innerHTML='<p style="padding:2rem;text-align:center">تعذر التحميل — حدّث الصفحة</p>';
     return;
   }
   html=patch(html);
-  document.open();document.write(html);document.close();
+  document.open();
+  document.write(html);
+  document.close();
+  setTimeout(afterBoot,50);
+  setTimeout(afterBoot,300);
 })();
 </script></body></html>
