@@ -50,3 +50,32 @@ button.sbtn {
   height: 150px !important;
   border-radius: 16px !important;
 }
+
+/* Product images = full card size */
+.cimg {
+  aspect-ratio: 1 / 1 !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  display: block !important;
+  overflow: hidden !important;
+  background: #e1f6f6 !important;
+}
+.cimg img {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  max-height: none !important;
+  display: block !important;
+}
+.card {
+  overflow: hidden !important;
+}
+#det > img {
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  max-height: none !important;
+}
