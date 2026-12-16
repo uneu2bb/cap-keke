@@ -1,58 +1,64 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#009B9E">
 <title>ركن الشوكولاتة</title>
-<link rel="stylesheet" href="/overrides.css?v=4">
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#f5fbfb;display:flex;align-items:center;justify-content:center;min-height:100vh;color:#004d50}.sp{width:36px;height:36px;border:3px solid #d7ecec;border-top-color:#009B9E;border-radius:50%;animation:a .65s linear infinite;margin:0 auto 12px}@keyframes a{to{transform:rotate(360deg)}}</style>
+<style>
+html,body{margin:0;height:100%;background:#f5fbfb}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:system-ui,sans-serif;color:#004d50;z-index:99999;background:#f5fbfb}
+.sp{width:36px;height:36px;border:3px solid #d7ecec;border-top-color:#009B9E;border-radius:50%;animation:a .65s linear infinite}
+@keyframes a{to{transform:rotate(360deg)}}
+</style>
 </head><body>
-<div style="text-align:center"><div class="sp"></div><div style="font-weight:600;margin-top:12px;font-size:.9rem">جاري التحميل...</div></div>
+<div id="boot"><div class="sp"></div><div style="font-weight:600;font-size:.9rem">جاري التحميل...</div></div>
 <script>
-function patch(html){
-  while(html.indexOf('hero-copy')>=0){
-    var a=html.indexOf('<div class="hero-copy">');
-    if(a<0) a=html.indexOf(\"hero-copy\");
-    if(a<0) break;
-    var b=html.indexOf('</div>', a);
-    if(b<0) break;
-    html=html.slice(0,a)+html.slice(b+6);
+(async function () {
+  try {
+    var r = await fetch('/index.html?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('fetch');
+    var html = await r.text();
+    if (!html || html.length < 5000) throw new Error('short');
+
+    // Remove the cover overlay block completely (exact marker only)
+    var marker = '<div class="hero-copy">';
+    var start = html.indexOf(marker);
+    if (start >= 0) {
+      var end = html.indexOf('</div>', start);
+      if (end >= 0) {
+        html = html.slice(0, start) + html.slice(end + 6);
+      }
+    }
+
+    // Inject CSS that hides leftovers + mobile header fix
+    var css = '<style id="force-ui">'
+      + '.hero-copy{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;width:0!important;overflow:hidden!important;pointer-events:none!important;position:absolute!important;left:-9999px!important;}'
+      + '.hero-box a[href="#menu"],.hero a[href="#menu"]{display:none!important;}'
+      + '.hero{padding:.7rem .8rem 0!important;max-width:100%!important;}'
+      + '.hero-box{height:150px!important;border-radius:16px!important;}'
+      + '.hd{padding:.55rem .75rem!important;}'
+      + '.hd-in{width:100%!important;max-width:100%!important;display:flex!important;align-items:center!important;gap:.5rem!important;box-sizing:border-box!important;}'
+      + '.logo{flex:1 1 auto!important;min-width:0!important;}'
+      + '.sbtn,#sbtn,button.sbtn{flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;margin:0!important;margin-inline-start:auto!important;position:static!important;inset:auto!important;}'
+      + '#sbar,.tabs,main,.brs{max-width:100%!important;}'
+      + '.tabs,main,#sbar{padding-left:.75rem!important;padding-right:.75rem!important;}'
+      + '</style>';
+
+    if (html.indexOf('</head>') >= 0) {
+      html = html.replace('</head>', css + '</head>');
+    } else {
+      html = css + html;
+    }
+
+    // Write cleaned page
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    console.error(e);
+    // Fallback: open index and rely on overrides.css if present
+    location.replace('/index.html');
   }
-  var css='<style id="force-ui">'
-    +'.hero-copy{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;width:0!important;overflow:hidden!important;pointer-events:none!important;position:absolute!important;left:-9999px!important}'
-    +'.hero-box a,.hero a[href="#menu"]{display:none!important}'
-    +'.hero{padding:.7rem .8rem 0!important;max-width:100%!important}'
-    +'.hero-box{height:148px!important;border-radius:16px!important}'
-    +'.hd{padding:.55rem .75rem!important}'
-    +'.hd-in{width:100%!important;max-width:100%!important;display:flex!important;align-items:center!important;gap:.5rem!important;box-sizing:border-box!important}'
-    +'.logo{flex:1 1 auto!important;min-width:0!important}'
-    +'.sbtn,#sbtn,button.sbtn{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;margin:0!important;margin-inline-start:auto!important;position:static!important;inset:auto!important}'
-    +'#sbar,.tabs,main,.brs{max-width:100%!important}'
-    +'.tabs,main,#sbar{padding-left:.75rem!important;padding-right:.75rem!important}'
-    +'</style>';
-  html=html.replace('</head>', css + '<link rel="stylesheet" href="/overrides.css?v=4"></head>');
-  return html;
-}
-function clean(){
-  try{
-    document.querySelectorAll('.hero-copy').forEach(function(el){el.remove();});
-    document.querySelectorAll('.hero a[href="#menu"], .hero-box a').forEach(function(el){el.remove();});
-  }catch(e){}
-}
-(async function(){
-  var urls=['/index.html', location.origin+'/index.html'];
-  var html=null;
-  for(var i=0;i<urls.length;i++){
-    try{
-      var r=await fetch(urls[i]+'?v='+Date.now(),{cache:'no-store'});
-      if(r.ok){var t=await r.text(); if(t && t.length>8000){html=t; break;}}
-    }catch(e){}
-  }
-  if(!html){document.body.innerHTML='<p style="padding:2rem;text-align:center">تعذر التحميل</p>'; return;}
-  html=patch(html);
-  document.open(); document.write(html); document.close();
-  setTimeout(clean, 20);
-  setTimeout(clean, 150);
-  setTimeout(clean, 500);
 })();
 </script>
 </body></html>
