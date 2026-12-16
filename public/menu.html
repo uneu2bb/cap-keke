@@ -20,29 +20,33 @@ html,body{margin:0;height:100%;background:#f5fbfb}
     var html = await r.text();
     if (!html || html.length < 5000) throw new Error('short');
 
-    // Remove the cover overlay block completely (exact marker only)
+    // Remove cover overlay text + button
     var marker = '<div class="hero-copy">';
     var start = html.indexOf(marker);
     if (start >= 0) {
       var end = html.indexOf('</div>', start);
-      if (end >= 0) {
-        html = html.slice(0, start) + html.slice(end + 6);
-      }
+      if (end >= 0) html = html.slice(0, start) + html.slice(end + 6);
     }
 
-    // Inject CSS that hides leftovers + mobile header fix
     var css = '<style id="force-ui">'
-      + '.hero-copy{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;width:0!important;overflow:hidden!important;pointer-events:none!important;position:absolute!important;left:-9999px!important;}'
-      + '.hero-box a[href="#menu"],.hero a[href="#menu"]{display:none!important;}'
-      + '.hero{padding:.7rem .8rem 0!important;max-width:100%!important;}'
-      + '.hero-box{height:150px!important;border-radius:16px!important;}'
-      + '.hd{padding:.55rem .75rem!important;}'
-      + '.hd-in{width:100%!important;max-width:100%!important;display:flex!important;align-items:center!important;gap:.5rem!important;box-sizing:border-box!important;}'
-      + '.logo{flex:1 1 auto!important;min-width:0!important;}'
-      + '.sbtn,#sbtn,button.sbtn{flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;margin:0!important;margin-inline-start:auto!important;position:static!important;inset:auto!important;}'
-      + '#sbar,.tabs,main,.brs{max-width:100%!important;}'
-      + '.tabs,main,#sbar{padding-left:.75rem!important;padding-right:.75rem!important;}'
+      + '.hero-copy{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;width:0!important;overflow:hidden!important;pointer-events:none!important;position:absolute!important;left:-9999px!important}'
+      + '.hero-box a[href="#menu"],.hero a[href="#menu"]{display:none!important}'
+      + '.hero{padding:.7rem .8rem 0!important;max-width:100%!important}'
+      + '.hero-box{height:150px!important;border-radius:16px!important}'
+      + '.hd{padding:.55rem .75rem!important}'
+      + '.hd-in{width:100%!important;max-width:100%!important;display:flex!important;align-items:center!important;gap:.5rem!important;box-sizing:border-box!important}'
+      + '.logo{flex:1 1 auto!important;min-width:0!important}'
+      + '.sbtn,#sbtn,button.sbtn{flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;margin:0!important;margin-inline-start:auto!important;position:static!important;inset:auto!important}'
+      + '#sbar,.tabs,main,.brs{max-width:100%!important}'
+      + '.tabs,main,#sbar{padding-left:.75rem!important;padding-right:.75rem!important}'
+      // Product image fills the card completely
+      + '.cimg{aspect-ratio:1/1!important;width:100%!important;min-height:0!important;height:auto!important;display:block!important;overflow:hidden!important;background:#e1f6f6!important}'
+      + '.cimg img{width:100%!important;height:100%!important;min-height:100%!important;object-fit:cover!important;object-position:center!important;max-height:none!important;display:block!important}'
+      + '.card{overflow:hidden!important}'
+      + '#det>img{width:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;max-height:none!important}'
       + '</style>';
+
+    css += '<link rel="stylesheet" href="/overrides.css?v=5">';
 
     if (html.indexOf('</head>') >= 0) {
       html = html.replace('</head>', css + '</head>');
@@ -50,13 +54,11 @@ html,body{margin:0;height:100%;background:#f5fbfb}
       html = css + html;
     }
 
-    // Write cleaned page
     document.open();
     document.write(html);
     document.close();
   } catch (e) {
     console.error(e);
-    // Fallback: open index and rely on overrides.css if present
     location.replace('/index.html');
   }
 })();
