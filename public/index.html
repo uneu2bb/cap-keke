@@ -520,6 +520,13 @@ footer{padding:2.4rem 1rem 4rem}
   .cimg{height:auto!important;aspect-ratio:auto!important;padding:0!important}
   .cimg img{height:auto!important;max-height:none!important;object-fit:contain!important}
 }
+
+/* إظهار صورة الغلاف الأصلية فقط دون أي كتابة أو زر فوقها */
+#coverHero{display:block;margin:0 auto}
+#coverHero .hero-box{height:clamp(190px,28vw,340px);background:#fff}
+#coverHero .hero-box::after{display:none!important;content:none!important}
+#coverHero #cover{display:block!important;width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-width:680px){#coverHero{padding:.75rem .9rem 0}#coverHero .hero-box{height:205px;border-radius:22px}}
 </style>
 </head>
 <body>
@@ -542,7 +549,7 @@ footer{padding:2.4rem 1rem 4rem}
 </div></header>
 <div id="sbar"><input id="si" type="search" placeholder="ابحث عن منتج..."></div>
 <div id="home">
-<img id="cover" alt="" hidden>
+<section class="hero" id="coverHero"><div class="hero-box"><img id="cover" alt="غلاف ركن الشوكولاتة" loading="eager" decoding="async"></div></section>
 
 <div class="tabs-w">
 <div class="tabs-title">تصنيفات المنيو</div>
