@@ -492,6 +492,34 @@ footer{padding:2.4rem 1rem 4rem}
  .logo strong{font-size:.91rem}
  #customerLogout{font-size:.69rem!important;padding:.38rem .45rem!important}
 }
+
+/* Product image natural-ratio fix: show the complete uploaded photo without empty square padding */
+.cimg{
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  padding:0!important;
+  display:block;
+  overflow:hidden;
+  background:var(--soft);
+}
+.cimg img{
+  display:block;
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:center;
+  border-radius:0!important;
+}
+.card{height:auto}
+@media(max-width:680px){
+  .sec [data-l]{align-items:start}
+  .cimg{height:auto!important;aspect-ratio:auto!important;padding:0!important}
+  .cimg img{height:auto!important;max-height:none!important;object-fit:contain!important}
+}
 </style>
 </head>
 <body>
