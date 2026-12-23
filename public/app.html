@@ -764,51 +764,43 @@ const open=id=>{$(id).classList.add("on");lock()};
 const close=id=>{$(id).classList.remove("on");if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";if(typeof rCats==="function")rCats();if(typeof rMenu==="function")rMenu()}unlock()};
 const currency=()=>S?.currency==="syp"?"syp":"usd";const money=(usd,syp)=>{const sy=currency()==="syp",n=Number(sy?syp:usd)||0;return n>0?n.toLocaleString("en-US",{maximumFractionDigits:0})+(sy?" ل.س":" $"):"—"};const pr=it=>money(it.price_usd,it.price_syp);
 function cmp(f,w,q){w=w||2400;q=q||.9;return new Promise((r,j)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{let W=i.naturalWidth||i.width,H=i.naturalHeight||i.height;if(W>w||H>w){const k=Math.min(w/W,w/H);W=Math.round(W*k);H=Math.round(H*k)}const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(i,0,0,W,H);URL.revokeObjectURL(u);r(c.toDataURL("image/jpeg",q))};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error("image-decode"))};i.src=u})}
+async function prepareCropSource(file,maxSide=1500){
+ const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
+ const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("تعذر تجهيز الصورة")),"image/jpeg",.84));canvas.width=canvas.height=1;
+ return URL.createObjectURL(blob);
+}
 function crop(d,ratio=0){return new Promise(async(resolve)=>{
- let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null;
+ let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null,finished=false;
  const release=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}};
+ const finish=value=>{if(finished)return;finished=true;if(cropper){cropper.destroy();cropper=null}if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;resolve(value)};
  try{
-  if(!window.Cropper)throw new Error("cropper-library-unavailable");
-  // Build a lightweight editor preview once; keep the original source untouched until export.
-  const sourceImage=new Image();
-  sourceImage.decoding="async";
-  sourceImage.src=d;
+  if(!window.Cropper)throw new Error("محرر الصور غير جاهز");
+  const sourceImage=new Image();sourceImage.decoding="async";sourceImage.src=d;
   await (sourceImage.decode?sourceImage.decode():new Promise((ok,no)=>{sourceImage.onload=ok;sourceImage.onerror=no}));
   const nw=sourceImage.naturalWidth||sourceImage.width,nh=sourceImage.naturalHeight||sourceImage.height;
-  const scale=Math.min(1,1400/Math.max(nw,nh));
-  const pw=Math.max(1,Math.round(nw*scale)),ph=Math.max(1,Math.round(nh*scale));
-  let previewBlob=null;
-  if(scale<1){
-   const canvas=document.createElement("canvas");canvas.width=pw;canvas.height=ph;
-   const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(sourceImage,0,0,pw,ph);
-   previewBlob=await new Promise(ok=>canvas.toBlob(ok,"image/jpeg",.86));
-   canvas.width=canvas.height=1;
-  }
-  if(previewBlob)previewUrl=URL.createObjectURL(previewBlob);
-  const editorSrc=previewUrl||d;
+  const scale=Math.min(1,1200/Math.max(nw,nh));let editorSrc=d;
+  if(scale<1){const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(nw*scale));canvas.height=Math.max(1,Math.round(nh*scale));const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.84));canvas.width=canvas.height=1;previewUrl=URL.createObjectURL(blob);editorSrc=previewUrl}
   modal=document.createElement("div");modal.id="imageCropModal";modal.dir="rtl";
-  modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>قص الصورة وتعديلها</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">حرّك إطار القص وكبّره أو صغّره من الزوايا مثل محرر صور الهاتف. الشبكة تساعدك على ضبط الصورة بدقة.</p><div class="crop-stage"><img class="crop-source" alt="الصورة المراد قصها"></div><div class="crop-tools"><button type="button" data-zoom="0.10">＋ تقريب</button><button type="button" data-zoom="-0.10">－ إبعاد</button><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
+  modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>قص الصورة وتعديلها</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">حرّك إطار القص أو كبّر الصورة وعدّل زاويتها.</p><div class="crop-stage"><img class="crop-source" alt="الصورة المراد قصها"></div><div class="crop-tools"><button type="button" data-zoom="0.10">＋ تقريب</button><button type="button" data-zoom="-0.10">－ إبعاد</button><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
   document.body.appendChild(modal);document.body.style.overflow="hidden";
-  const image=modal.querySelector(".crop-source"),angleRange=modal.querySelector("[data-angle-range]"),angleLabel=modal.querySelector("[data-angle]");
-  image.src=editorSrc;
+  const image=modal.querySelector(".crop-source"),stage=modal.querySelector(".crop-stage"),angleRange=modal.querySelector("[data-angle-range]"),angleLabel=modal.querySelector("[data-angle]");
+  stage.style.height="min(48vh,390px)";stage.style.minHeight="210px";image.style.display="block";image.style.maxWidth="100%";image.src=editorSrc;
   await new Promise((ok,no)=>{if(image.complete&&image.naturalWidth)ok();else{image.onload=ok;image.onerror=no}});
-  cropper=new Cropper(image,{viewMode:1,dragMode:"move",aspectRatio:ratio>0?ratio:NaN,autoCropArea:.92,restore:false,guides:true,center:true,highlight:true,background:false,responsive:true,checkOrientation:false,checkCrossOrigin:false,modal:true,movable:true,rotatable:true,scalable:false,zoomable:true,zoomOnTouch:true,zoomOnWheel:false,wheelZoomRatio:.08,cropBoxMovable:true,cropBoxResizable:true,toggleDragModeOnDblclick:false,minContainerWidth:200,minContainerHeight:180});
-  const remember=()=>{if(!cropper)return;history.push(cropper.getData(true));if(history.length>12)history.shift()};
+  let readyResolve;const ready=new Promise(ok=>readyResolve=ok);
+  cropper=new Cropper(image,{viewMode:1,dragMode:"move",aspectRatio:ratio>0?ratio:NaN,autoCropArea:.92,restore:false,guides:true,center:true,highlight:true,background:false,responsive:true,checkOrientation:false,checkCrossOrigin:false,modal:true,movable:true,rotatable:true,scalable:false,zoomable:true,zoomOnTouch:true,zoomOnWheel:false,wheelZoomRatio:.08,cropBoxMovable:true,cropBoxResizable:true,toggleDragModeOnDblclick:false,minContainerWidth:200,minContainerHeight:180,ready:readyResolve});
+  await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تجهيز الصورة")),7000))]);
+  const remember=()=>{if(!cropper)return;history.push(cropper.getData(true));if(history.length>8)history.shift()};
   modal.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{remember();cropper.zoom(Number(b.dataset.zoom))});
   modal.querySelectorAll("[data-rotate]").forEach(b=>b.onclick=()=>{remember();cropper.rotate(Number(b.dataset.rotate));angleLabel.textContent=Math.round(cropper.getData().rotate||0)+"°";angleRange.value=String(Math.round(cropper.getData().rotate||0))});
-  angleRange.onchange=()=>{remember();cropper.rotateTo(Number(angleRange.value));angleLabel.textContent=angleRange.value+"°"};
-  angleRange.oninput=()=>{angleLabel.textContent=angleRange.value+"°"};
+  angleRange.onchange=()=>{remember();cropper.rotateTo(Number(angleRange.value));angleLabel.textContent=angleRange.value+"°"};angleRange.oninput=()=>angleLabel.textContent=angleRange.value+"°";
   modal.querySelector("[data-reset]").onclick=()=>{remember();cropper.reset();angleRange.value="0";angleLabel.textContent="0°"};
   modal.querySelector("[data-undo]").onclick=()=>{const previous=history.pop();if(previous)cropper.setData(previous);angleRange.value=String(Math.round(cropper.getData().rotate||0));angleLabel.textContent=angleRange.value+"°"};
-  const finish=value=>{if(cropper){cropper.destroy();cropper=null}modal.remove();release();document.body.style.overflow=oldOverflow;resolve(value)};
   modal.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>finish(null));
-  modal.querySelector(".crop-confirm").onclick=()=>{
-   const canvas=cropper.getCroppedCanvas({maxWidth:1800,maxHeight:1800,fillColor:"#ffffff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
-   if(!canvas){finish(d);return}
-   canvas.toBlob(blob=>{if(!blob){finish(canvas.toDataURL("image/webp",.86));return}const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.onerror=()=>finish(d);reader.readAsDataURL(blob)},"image/webp",.86);
-  };
- }catch(e){if(cropper)cropper.destroy();if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;resolve(d)}
+  modal.querySelector(".crop-confirm").onclick=()=>{const button=modal.querySelector(".crop-confirm");button.disabled=true;button.textContent="جارٍ تجهيز الصورة…";try{const canvas=cropper.getCroppedCanvas({maxWidth:1800,maxHeight:1800,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(!canvas){finish(null);return}canvas.toBlob(blob=>{if(!blob){button.disabled=false;button.textContent="اعتماد الصورة";toast("تعذر تجهيز الصورة");return}const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.onerror=()=>{button.disabled=false;button.textContent="اعتماد الصورة";toast("تعذر قراءة الصورة")};reader.readAsDataURL(blob)},"image/webp",.84)}catch(e){button.disabled=false;button.textContent="اعتماد الصورة";toast("تعذر تجهيز الصورة")}};
+ }catch(e){if(modal&&modal.isConnected)modal.remove();if(cropper)cropper.destroy();release();document.body.style.overflow=oldOverflow;toast(e.message||"تعذر فتح محرر الصورة");resolve(null)}
 })}
 function initSb(){try{sb=window.supabase.createClient(S.sb_url||SU,S.sb_key||SK,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}catch(e){sb=null}const cl=$("cl");if(cl)cl.textContent=sb?"جارٍ الاتصال بالسحابة…":"تعذر تهيئة السحابة"}
 async function push(){
@@ -1001,7 +993,7 @@ function openCategoryEditor(index){
  document.body.appendChild(modal);const name=modal.querySelector(".cat-edit-name"),preview=modal.querySelector(".cat-edit-preview img"),file=modal.querySelector('input[type="file"]');
  name.value=oldName;preview.src=image||PL;
  const close=()=>modal.remove();modal.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
- file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;try{const data=await cmp(f,2000,.9),edited=await crop(data);if(edited){image=edited;preview.src=image}}catch(e){toast("تعذر تجهيز الصورة")}};
+ file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;const label=modal.querySelector(".cat-edit-upload");label.style.opacity=".6";try{const source=await prepareCropSource(f,1500);try{const edited=await crop(source);if(edited){image=edited;preview.src=image;toast("تم الحفظ")}}finally{URL.revokeObjectURL(source)}}catch(e){toast("تعذر تجهيز الصورة؛ جرّب صورة أصغر")}finally{label.style.opacity="1";file.value=""}};
  modal.querySelector("[data-crop]").onclick=async()=>{if(!image){toast("اختر صورة أولاً");return}const edited=await crop(image);if(edited){image=edited;preview.src=image}};
  modal.querySelector("[data-remove]").onclick=()=>{image="";preview.src=PL;file.value=""};
  modal.querySelector(".cat-edit-save").onclick=async()=>{
@@ -1095,7 +1087,7 @@ function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("productCu
 $("productCurrencyTrigger").onclick=()=>{const m=$("productCurrencyMenu"),b=$("productCurrencyTrigger"),open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open))};document.querySelectorAll(".currency-option").forEach(b=>b.onclick=()=>{$("productCurrency").value=b.dataset.currency;$("productCurrencyMenu").hidden=true;$("productCurrencyTrigger").setAttribute("aria-expanded","false");$("productCurrency").dispatchEvent(new Event("change"));});document.addEventListener("click",e=>{const p=$("productCurrencyPicker");if(p&&!p.contains(e.target)){$("productCurrencyMenu").hidden=true;$("productCurrencyTrigger").setAttribute("aria-expanded","false")}});
 $("productCurrency").onchange=()=>{syncProductCurrency();S.currency=$("productCurrency").value==="syp"?"syp":"usd";$("productPriceLabel").textContent=currency()==="syp"?"السعر الأساسي بالليرة السورية (ل.س)":"السعر الأساسي بالدولار ($)";$("pu").value="";$("pSizes").value="";$("pFillings").value="";$("pFlavors").value="";$("pExtras").value="";toast("تم تغيير العملة؛ أدخل الأسعار بالعملة الجديدة")};
 $("ap").onclick=()=>oPF(null);
-$("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;toast("جاري تجهيز الصورة بأعلى جودة...");const source=URL.createObjectURL(f);let d=null;try{d=await crop(source,0)}finally{URL.revokeObjectURL(source)}if(!d)return;pi=d;$("pp").src=d;toast("تم الحفظ")};
+$("pf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;const input=this;input.disabled=true;toast("جاري تجهيز الصورة...");let source="";try{source=await prepareCropSource(f,1800);const d=await crop(source,0);if(!d)return;pi=d;$("pp").src=d;toast("تم الحفظ")}catch(e){toast("تعذر تجهيز الصورة")}finally{if(source)URL.revokeObjectURL(source);input.disabled=false;input.value=""}};
 $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,1300);d=await crop(d,2.5);if(!d)return;pcv=d;toast("غلاف جاهز")};
 $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,900,.9);d=await crop(d,1);if(!d)return;plv=d;toast("شعار جاهز")};
 $("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;const old=I.slice();I=I.filter(x=>x.id!==eid);const saved=await push();if(!saved){I=old;toast("تعذر حذف الصنف من السحابة؛ لم يتم اعتماد الحذف");return}close("pm");rMenu();rAP();toast("تم الحذف من السحابة")};
