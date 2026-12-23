@@ -231,6 +231,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 #imageCropModal .crop-frame{margin:0 auto 16px;border-radius:16px;background:#e7f4f3;outline:2px solid var(--c1);touch-action:none;overflow:hidden;max-width:100%;contain:layout paint;position:relative}
 #imageCropModal .crop-stage{height:min(52vh,430px);min-height:250px;width:100%;margin:0 auto 12px;background:#e7f4f3;border:1px solid var(--soft-dark);border-radius:16px;overflow:hidden}
 #imageCropModal .crop-stage img{display:block;max-width:100%;max-height:100%}
+#imageCropModal .cropper-container,#imageCropModal .cropper-canvas,#imageCropModal .cropper-drag-box,#imageCropModal .cropper-crop-box{backface-visibility:hidden;transform:translateZ(0)}
 #imageCropModal .cropper-view-box{outline:2px solid var(--c1);outline-color:rgba(0,155,158,.95)}
 #imageCropModal .cropper-line,#imageCropModal .cropper-point{background-color:var(--c1)}
 #imageCropModal .cropper-face{background-color:rgba(0,155,158,.06)}
@@ -790,7 +791,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   stage.style.height="min(48vh,390px)";stage.style.minHeight="210px";image.style.display="block";image.style.maxWidth="100%";image.src=editorSrc;
   await new Promise((ok,no)=>{if(image.complete&&image.naturalWidth)ok();else{image.onload=ok;image.onerror=no}});
   let readyResolve;const ready=new Promise(ok=>readyResolve=ok);
-  cropper=new Cropper(image,{viewMode:1,dragMode:"move",aspectRatio:ratio>0?ratio:NaN,autoCropArea:.92,restore:false,guides:true,center:true,highlight:true,background:false,responsive:true,checkOrientation:false,checkCrossOrigin:false,modal:true,movable:true,rotatable:true,scalable:false,zoomable:true,zoomOnTouch:true,zoomOnWheel:false,wheelZoomRatio:.08,cropBoxMovable:true,cropBoxResizable:true,toggleDragModeOnDblclick:false,minContainerWidth:200,minContainerHeight:180,ready:readyResolve});
+  cropper=new Cropper(image,{viewMode:1,dragMode:"move",aspectRatio:ratio>0?ratio:NaN,autoCropArea:.92,restore:false,guides:true,center:true,highlight:true,background:false,responsive:false,checkOrientation:false,checkCrossOrigin:false,modal:true,movable:true,rotatable:true,scalable:false,zoomable:true,zoomOnTouch:true,zoomOnWheel:false,wheelZoomRatio:.08,cropBoxMovable:true,cropBoxResizable:true,toggleDragModeOnDblclick:false,minContainerWidth:200,minContainerHeight:180,ready:readyResolve});
   await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تجهيز الصورة")),7000))]);
   const remember=()=>{if(!cropper)return;history.push(cropper.getData(true));if(history.length>8)history.shift()};
   modal.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{remember();cropper.zoom(Number(b.dataset.zoom))});
