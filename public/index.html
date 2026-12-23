@@ -1,113 +1,18 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#009B9E">
 <title>ركن الشوكولاتة</title>
-<style>
-html,body{margin:0;height:100%;background:#f5fbfb}
-#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:system-ui,sans-serif;color:#004d50;background:#f5fbfb;z-index:99999}
-.sp{width:36px;height:36px;border:3px solid #d7ecec;border-top-color:#009B9E;border-radius:50%;animation:a .65s linear infinite}
-@keyframes a{to{transform:rotate(360deg)}}
-</style>
-</head><body>
-<div id="boot"><div class="sp"></div><div style="font-weight:600;font-size:.9rem">جاري التحميل...</div></div>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://*.supabase.co" crossorigin>
+</head>
+<body style="margin:0;background:#f5fbfb">
 <script>
-(async function(){
-  var urls = [
-    'https://cdn.jsdelivr.net/gh/uneu2bb/cap-keke@main/public/app.html',
-    'https://raw.githack.com/uneu2bb/cap-keke/main/public/app.html'
-  ];
-  var html = null;
-  for (var i = 0; i < urls.length; i++) {
-    try {
-      var r = await fetch(urls[i] + '?t=' + Date.now(), { cache: 'no-store' });
-      if (r.ok) {
-        var t = await r.text();
-        if (t && t.length > 20000 && t.indexOf('function rMenu') >= 0) { html = t; break; }
-      }
-    } catch (e) {}
-  }
-  if (!html) {
-    document.getElementById('boot').innerHTML = '<p style="padding:2rem;text-align:center">تعذر التحميل<br><button onclick="location.reload()">إعادة</button></p>';
-    return;
-  }
-
-  var marker = '<div class="hero-copy">';
-  var hs = html.indexOf(marker);
-  if (hs >= 0) {
-    var he = html.indexOf('</div>', hs);
-    if (he >= 0) html = html.slice(0, hs) + html.slice(he + 6);
-  }
-
-  html = html.split('act="الكل"').join('act=""');
-  html = html.split('loading="eager"').join('loading="lazy"');
-  html = html.split('fetchpriority="high"').join('fetchpriority="low"');
-  html = html.split('animation:150,handle:".handle"').join('animation:80,handle:".handle",swapThreshold:0.65');
-  html = html.split('touchStartThreshold:2').join('touchStartThreshold:1');
-
-  var css = '<style id="force-ui">'
-    + '.hero-copy{display:none!important}'
-    + '.cimg{aspect-ratio:auto!important;height:auto!important;min-height:0!important;width:100%!important;overflow:hidden!important;background:#e8f5f5;padding:8px;box-sizing:border-box}'
-    + '.cimg img{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;content-visibility:auto}'
-    + '.qedit{position:absolute;bottom:10px;right:10px;z-index:6;background:#009B9E;color:#fff;border:0;border-radius:12px;padding:6px 12px;font:700 .75rem Cairo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,155,158,.35);cursor:pointer}'
-    + '.card{position:relative!important;overflow:hidden!important}'
-    + '@media(max-width:759px){#menu .sec [data-l]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}'
-    + '@media(min-width:760px){#menu .sec [data-l]{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}}'
-    + '#imageCropModal .crop-stage{will-change:transform;transform:translateZ(0)}'
-    + '#imageCropModal .cropper-container{touch-action:none;will-change:transform}'
-    + '.adm-cat-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0 2px}'
-    + '.adm-cat-tab{border:1px solid rgba(0,155,158,.2);background:#fff;color:#007A7D;border-radius:999px;padding:6px 12px;font:700 .78rem Cairo,system-ui,sans-serif;cursor:pointer}'
-    + '.adm-cat-tab.on{background:#009B9E;color:#fff;border-color:#009B9E}'
-    + '#imgLoadToast{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;background:rgba(0,40,42,.35)}'
-    + '#imgLoadToast.on{display:flex}'
-    + '#imgLoadToast .box{background:#fff;border-radius:16px;padding:18px 22px;font:800 .95rem Cairo,system-ui,sans-serif;color:#004d50;box-shadow:0 12px 40px rgba(0,0,0,.18)}'
-    + '</style>';
-
-  var boot = '<script id="ux-boost">(function(){'
-    + 'function ready(fn){if(typeof rMenu==="function"&&typeof rCats==="function")return fn();setTimeout(function(){ready(fn)},40)}'
-    + 'ready(function(){try{'
-    + 'if((!act||act==="الكل")&&C&&C.length)act=C[0];'
-    + 'var _rCats=rCats;'
-    + 'rCats=function(){if((!act||act==="الكل")&&C&&C.length)act=C[0];var el=document.getElementById("cats");if(!el)return;'
-    + 'el.innerHTML=(C||[]).map(function(c){return \'<button type="button" class="tab\'+(act===c?" on":"")+\'" data-c="\'+c+\'">\'+c+\'</button>\'}).join("");'
-    + 'el.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){act=b.dataset.c;rCats();rMenu()}});};'
-    + 'var _rMenu=rMenu;'
-    + 'rMenu=function(){if((!act||act==="الكل")&&C&&C.length)act=C[0];_rMenu();'
-    + 'if(typeof adm!=="undefined"&&adm){document.querySelectorAll("#menu .card").forEach(function(card){'
-    + 'if(card.querySelector(".qedit"))return;var id=card.getAttribute("data-id");if(!id)return;'
-    + 'var btn=document.createElement("button");btn.type="button";btn.className="qedit";btn.textContent="تعديل";'
-    + 'btn.onclick=function(ev){ev.stopPropagation();if(typeof oPF==="function")oPF(id)};card.appendChild(btn);});}'
-    + '};'
-    + 'window.__admCatFilter="الكل";'
-    + 'if(typeof rAP==="function"){var _rAP=rAP;rAP=function(){'
-    + 'var wrap=document.getElementById("lp2");if(!wrap)return _rAP();'
-    + 'var bar=document.getElementById("admCatBar");'
-    + 'if(!bar){bar=document.createElement("div");bar.id="admCatBar";bar.className="adm-cat-tabs";wrap.parentNode.insertBefore(bar,wrap);}'
-    + 'var cats=["الكل"].concat(C||[]);'
-    + 'bar.innerHTML=cats.map(function(c){return \'<button type="button" class="adm-cat-tab\'+(window.__admCatFilter===c?" on":"")+\'" data-ac="\'+c+\'">\'+c+\'</button>\'}).join("");'
-    + 'bar.querySelectorAll("[data-ac]").forEach(function(b){b.onclick=function(){window.__admCatFilter=b.dataset.ac;rAP();};});'
-    + 'var s=I.slice().sort(function(a,b){return (a.sort||0)-(b.sort||0)});'
-    + 'if(window.__admCatFilter&&window.__admCatFilter!=="الكل")s=s.filter(function(it){return it.category===window.__admCatFilter});'
-    + 'wrap.innerHTML=s.map(function(it){return \'<div class="aitem" data-id="\'+it.id+\'"><span class="handle">≡</span><img loading="lazy" src="\'+(it.image||"")+\'" alt=""><div class="info"><strong>\'+(it.name||"")+\'</strong><small>\'+(typeof pr==="function"?pr(it):"")+\' · \'+(it.category||"")+\'</small></div><button type="button" class="btn btn-s" style="padding:.35rem .65rem;font-size:.75rem" data-e="\'+it.id+\'">تعديل</button></div>\'}).join("")||\'<div style="text-align:center;color:var(--muted);padding:1rem;font-size:.85rem">لا منتجات في هذا القسم</div>\';'
-    + 'wrap.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){oPF(b.dataset.e)};});'
-    + 'if(window.Sortable){Sortable.create(wrap,{animation:80,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:1,onEnd:function(){var ids=[].map.call(wrap.querySelectorAll("[data-id]"),function(x){return x.dataset.id});I=I.map(function(it){var ix=ids.indexOf(it.id);if(ix>=0)it.sort=ix;return it});dirty=1;var sb=document.getElementById("svp");if(sb)sb.style.display="";if(typeof toast==="function")toast("رتّب ثم اضغط حفظ")}});}'
-    + '};}'
-    + 'if(!document.getElementById("imgLoadToast")){var t=document.createElement("div");t.id="imgLoadToast";t.innerHTML=\'<div class="box">جاري تجهيز الصورة...</div>\';document.body.appendChild(t);}'
-    + 'window.__showImgLoad=function(on){var el=document.getElementById("imgLoadToast");if(el)el.className=on?"on":"";};'
-    + 'document.addEventListener("change",function(ev){var t=ev.target;if(t&&t.type==="file"&&t.files&&t.files[0]){window.__showImgLoad(true);setTimeout(function(){window.__showImgLoad(false)},2200);}},true);'
-    + 'if(typeof pull==="function"){var _pull=pull;pull=async function(){var ok=await _pull.apply(this,arguments);if((!act||act==="الكل")&&C&&C.length)act=C[0];try{rCats();rMenu()}catch(e){}return ok};}'
-    + 'try{rCats();rMenu()}catch(e){}'
-    + '}catch(e){console.error(e)}});'
-    + '})();</scr'+'ipt>';
-
-  if (html.indexOf('</head>') >= 0) html = html.replace('</head>', css + '</head>');
-  if (html.indexOf('</body>') >= 0) html = html.replace('</body>', boot + '</body>');
-  else html += boot;
-
-  document.open();
-  document.write(html);
-  document.close();
-})();
+/* Load the current same-origin app directly. No third-party CDN wrapper/cache. */
+location.replace('/app.html?build=20261224a');
 </script>
-</body></html>
+<noscript><a href="/app.html">فتح الموقع</a></noscript>
+</body>
+</html>
