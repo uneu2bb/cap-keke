@@ -15,19 +15,19 @@ html,body{margin:0;height:100%;background:#f5fbfb}
 <script>
 (async function(){
   var urls = [
-    'https://raw.githubusercontent.com/uneu2bb/cap-keke/0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html',
     'https://cdn.jsdelivr.net/gh/uneu2bb/cap-keke@0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html',
-    'https://raw.githack.com/uneu2bb/cap-keke/0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html'
+    'https://raw.githack.com/uneu2bb/cap-keke/0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html',
+    'https://gitcdn.link/repo/uneu2bb/cap-keke/0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html'
   ];
   var html = null;
   for (var i = 0; i < urls.length; i++) {
     try {
-      var r = await fetch(urls[i] + (urls[i].indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store', mode: 'cors' });
+      var r = await fetch(urls[i] + (urls[i].indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
       if (r.ok) {
         var t = await r.text();
         if (t && t.length > 20000 && t.indexOf('function rMenu') >= 0) { html = t; break; }
       }
-    } catch (e) { console.warn(urls[i], e); }
+    } catch (e) { console.warn(e); }
   }
   if (!html) {
     document.getElementById('boot').innerHTML = '<p style="padding:2rem;text-align:center">تعذر التحميل<br><button onclick="location.reload()">إعادة</button></p>';
@@ -49,17 +49,8 @@ html,body{margin:0;height:100%;background:#f5fbfb}
   html = html.split('touchStartThreshold:2').join('touchStartThreshold:1');
   html = html.split('object-fit:contain').join('object-fit:cover');
   html = html.split('aspect-ratio:16/10').join('aspect-ratio:1/1');
-
-  var css = '<style id="force-ui">'
-    + '.hero-copy{display:none!important}'
-    + '.cimg{aspect-ratio:1/1!important;width:100%!important;overflow:hidden!important}'
-    + '.cimg img{width:100%!important;height:100%!important;object-fit:cover!important}'
-    + '.qedit{position:absolute;bottom:10px;right:10px;z-index:6;background:#009B9E;color:#fff;border:0;border-radius:12px;padding:6px 12px;font:700 .75rem Cairo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,155,158,.35);cursor:pointer}'
-    + '.card{position:relative!important}'
-    + '.sbtn,#sbtn{margin-inline-start:auto!important;position:static!important}'
-    + '</style>';
+  var css = '<style id="force-ui">.hero-copy{display:none!important}.cimg{aspect-ratio:1/1!important;width:100%!important;overflow:hidden!important}.cimg img{width:100%!important;height:100%!important;object-fit:cover!important}.qedit{position:absolute;bottom:10px;right:10px;z-index:6;background:#009B9E;color:#fff;border:0;border-radius:12px;padding:6px 12px;font:700 .75rem Cairo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,155,158,.35);cursor:pointer}.card{position:relative!important}.sbtn,#sbtn{margin-inline-start:auto!important;position:static!important}</style>';
   html = html.replace('</head>', css + '</head>');
-
   var boot = '<script id="ux-boost">(function(){function ready(fn){if(typeof rMenu==="function"&&typeof rCats==="function")return fn();setTimeout(function(){ready(fn)},40)}ready(function(){try{if((!act||act==="الكل")&&C&&C.length)act=C[0];var _rCats=rCats;rCats=function(){if((!act||act==="الكل")&&C&&C.length)act=C[0];var el=document.getElementById("cats");if(!el)return;el.innerHTML=(C||[]).map(function(c){return \'<button type="button" class="tab\'+(act===c?" on":"")+\'" data-c="\'+c+\'">\'+c+\'</button>\'}).join("");el.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){act=b.dataset.c;rCats();rMenu()}})};var _rMenu=rMenu;rMenu=function(){if((!act||act==="الكل")&&C&&C.length)act=C[0];_rMenu();if(typeof adm!=="undefined"&&adm){document.querySelectorAll("#menu .card").forEach(function(card){if(card.querySelector(".qedit"))return;var id=card.getAttribute("data-id");if(!id)return;var btn=document.createElement("button");btn.type="button";btn.className="qedit";btn.textContent="تعديل";btn.onclick=function(ev){ev.stopPropagation();if(typeof oPF==="function")oPF(id)};card.appendChild(btn)})}};if(typeof pull==="function"){var _pull=pull;pull=async function(){var ok=await _pull.apply(this,arguments);if((!act||act==="الكل")&&C&&C.length)act=C[0];try{rCats();rMenu()}catch(err){}return ok}};try{rCats();rMenu()}catch(err){}}catch(err){console.error(err)}})})();</scr'+'ipt>';
   html = html.replace('</body>', boot + '</body>');
   document.open(); document.write(html); document.close();
