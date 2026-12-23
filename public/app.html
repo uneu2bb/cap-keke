@@ -1083,7 +1083,7 @@ $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";apply()
 $("sso").onchange=async()=>{const old={...S};S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;const ok=await push();if(ok){apply();toast("تم تحديث حالة "+S.site_name+" على السحابة")}else{S=old;$("sso").checked=S.is_open!==false;apply();toast("لم يتم الحفظ السحابي؛ لم نعتمد التغيير")}};
 S={site_name:"كاب كيك",admin_password:DEF,is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
 function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");const boot=$("boot");if(boot){boot.style.opacity="0";setTimeout(()=>boot.style.display="none",300)}gate()}
-window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;adm=0;sessionStorage.removeItem(LS+"a")});
+window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;adm=0;});
 window.addEventListener("pageshow",e=>{if(e.persisted){customerSessionUnlocked=false;adm=0;gate()}});
 const CAKE_CATALOG=[
 {category:"كيك كلاسيكي",image:"https://storage.googleapis.com/takeapp/media/cm8x3ii6e000003jm383n56jy.png",names:["كيك فانيليا كلاسيكي","كيك حليب طري","كيك إسفنجي سادة","كيك فانيليا بالكريمة","كيك ماربل بالفانيليا","كيك زبدة غني","كيك قشطة خفيف","كيك فانيليا باللوز","كيك طبقات أبيض","كيك كلاسيكي فاخر"]},
