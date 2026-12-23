@@ -6,14 +6,65 @@
 <title>ركن الشوكولاتة</title>
 <style>
 html,body{margin:0;height:100%;background:#f5fbfb}
-#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:system-ui,sans-serif;color:#004d50}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:system-ui,sans-serif;color:#004d50;background:#f5fbfb;z-index:99999}
 .sp{width:36px;height:36px;border:3px solid #d7ecec;border-top-color:#009B9E;border-radius:50%;animation:a .65s linear infinite}
 @keyframes a{to{transform:rotate(360deg)}}
 </style>
 </head><body>
-<div id="boot"><div class="sp"></div><div style="font-weight:600">جاري التحميل...</div></div>
+<div id="boot"><div class="sp"></div><div style="font-weight:600;font-size:.9rem">جاري التحميل...</div></div>
 <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
 <script>
-/* PARTS_PLACEHOLDER - will be replaced */
+(async function(){
+  var urls = [
+    'https://cap-keke-qa8gb0zs6-0-4191.vercel.app/index.html',
+    'https://cdn.jsdelivr.net/gh/uneu2bb/cap-keke@0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html',
+    'https://raw.githack.com/uneu2bb/cap-keke/0372e33d0e190ba1e694cd2419b7a626298948de/public/index.html'
+  ];
+  var html = null;
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var r = await fetch(urls[i] + (urls[i].indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) {
+        var t = await r.text();
+        if (t && t.length > 20000 && t.indexOf('PARTS_PLACEHOLDER') < 0 && t.indexOf('pako') < 0) { html = t; break; }
+      }
+    } catch (e) {}
+  }
+  if (!html) {
+    document.getElementById('boot').innerHTML = '<p style="padding:2rem;text-align:center">تعذر التحميل<br><button onclick="location.reload()">إعادة</button></p>';
+    return;
+  }
+  // Remove hero overlay
+  var marker = '<div class="hero-copy">';
+  var start = html.indexOf(marker);
+  if (start >= 0) {
+    var end = html.indexOf('</div>', start);
+    if (end >= 0) html = html.slice(0, start) + html.slice(end + 6);
+  }
+  html = html.split('act="الكل"').join('act=""');
+  html = html.split('guides:true').join('guides:false');
+  html = html.split('center:true').join('center:false');
+  html = html.split('highlight:true').join('highlight:false');
+  html = html.split('if(history.length>12)').join('if(history.length>4)');
+  html = html.split('maxWidth:6000,maxHeight:6000').join('maxWidth:1600,maxHeight:1600');
+  html = html.split('animation:150,handle:".handle"').join('animation:80,handle:".handle",swapThreshold:0.65');
+  html = html.split('touchStartThreshold:2').join('touchStartThreshold:1');
+  html = html.split('object-fit:contain').join('object-fit:cover');
+  html = html.split('aspect-ratio:16/10').join('aspect-ratio:1/1');
+
+  var css = '<style id="force-ui">'
+    + '.hero-copy{display:none!important}'
+    + '.cimg{aspect-ratio:1/1!important;width:100%!important;overflow:hidden!important}'
+    + '.cimg img{width:100%!important;height:100%!important;object-fit:cover!important}'
+    + '.qedit{position:absolute;bottom:10px;right:10px;z-index:6;background:#009B9E;color:#fff;border:0;border-radius:12px;padding:6px 12px;font:700 .75rem Cairo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,155,158,.35);cursor:pointer}'
+    + '.card{position:relative!important}'
+    + '.sbtn,#sbtn{margin-inline-start:auto!important;position:static!important}'
+    + '</style>';
+  html = html.replace('</head>', css + '</head>');
+
+  var boot = '<script id="ux-boost">(function(){function ready(fn){if(typeof rMenu==="function"&&typeof rCats==="function")return fn();setTimeout(function(){ready(fn)},40)}ready(function(){try{if((!act||act==="الكل")&&C&&C.length)act=C[0];var _rCats=rCats;rCats=function(){if((!act||act==="الكل")&&C&&C.length)act=C[0];var el=document.getElementById("cats");if(!el)return;el.innerHTML=(C||[]).map(function(c){return "<button type=\\"button\\" class=\\"tab"+(act===c?" on":"")+"\\" data-c=\\""+c+"\\">"+c+"</button>"}).join("");el.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){act=b.dataset.c;rCats();rMenu()}});};var _rMenu=rMenu;rMenu=function(){if((!act||act==="الكل")&&C&&C.length)act=C[0];_rMenu();if(typeof adm!=="undefined"&&adm){document.querySelectorAll("#menu .card").forEach(function(card){if(card.querySelector(".qedit"))return;var id=card.getAttribute("data-id");if(!id)return;var btn=document.createElement("button");btn.type="button";btn.className="qedit";btn.textContent="تعديل";btn.onclick=function(e){e.stopPropagation();if(typeof oPF==="function")oPF(id)};card.appendChild(btn)})}};if(typeof pull==="function"){var _pull=pull;pull=async function(){var ok=await _pull.apply(this,arguments);if((!act||act==="الكل")&&C&&C.length)act=C[0];try{rCats();rMenu()}catch(e){}return ok}};try{rCats();rMenu()}catch(e){}}catch(e){console.error(e)}})})();</scr'+'ipt>';
+  html = html.replace('</body>', boot + '</body>');
+  document.open(); document.write(html); document.close();
+})();
 </script>
 </body></html>
