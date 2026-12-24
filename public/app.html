@@ -762,8 +762,8 @@ const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2e3)};
 const lock=()=>{sy=scrollY;document.body.classList.add("L");document.body.style.top="-"+sy+"px"};
 const unlock=()=>{if(["login","admin","pm"].some(id=>{const e=$(id);return e&&e.classList.contains("on")}))return;document.body.classList.remove("L");document.body.style.top="";scrollTo(0,sy)};
-const open=id=>{$(id).classList.add("on");lock()};
-const close=id=>{$(id).classList.remove("on");if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";if(typeof rCats==="function")rCats();if(typeof rMenu==="function")rMenu()}unlock()};
+const open=id=>{const el=$(id);if(!el)return;history.pushState({...(history.state||{}),ckModal:id},"",location.href);el.classList.add("on");lock()};
+const close=id=>{$(id)?.classList.remove("on");if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";if(typeof rCats==="function")rCats();if(typeof rMenu==="function")rMenu()}unlock();if(history.state&&history.state.ckModal===id)history.back()};
 const currency=()=>S?.currency==="syp"?"syp":"usd";const money=(usd,syp)=>{const sy=currency()==="syp",n=Number(sy?syp:usd)||0;return n>0?n.toLocaleString("en-US",{maximumFractionDigits:0})+(sy?" ل.س":" $"):"—"};const pr=it=>money(it.price_usd,it.price_syp);
 function cmp(f,w,q){w=w||2400;q=q||.9;return new Promise((r,j)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{let W=i.naturalWidth||i.width,H=i.naturalHeight||i.height;if(W>w||H>w){const k=Math.min(w/W,w/H);W=Math.round(W*k);H=Math.round(H*k)}const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(i,0,0,W,H);URL.revokeObjectURL(u);r(c.toDataURL("image/jpeg",q))};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error("image-decode"))};i.src=u})}
 async function prepareCropSource(file,maxSide=900){
@@ -777,7 +777,7 @@ async function prepareCropSource(file,maxSide=900){
 function crop(d,ratio=0){return new Promise(async(resolve)=>{
  let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null,finished=false;
  const release=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}};
- const finish=value=>{if(finished)return;finished=true;if(cropper){cropper.destroy();cropper=null}if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;resolve(value)};
+ const finish=value=>{if(finished)return;finished=true;if(cropper){cropper.destroy();cropper=null}if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;if(window.history.state&&window.history.state.ckModal==="image-crop")window.history.back();resolve(value)};
  try{
   if(!window.Cropper)throw new Error("محرر الصور غير جاهز");
   const sourceImage=new Image();sourceImage.decoding="async";sourceImage.src=d;
@@ -785,7 +785,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const nw=sourceImage.naturalWidth||sourceImage.width,nh=sourceImage.naturalHeight||sourceImage.height;
   const scale=Math.min(1,900/Math.max(nw,nh));let editorSrc=d;
   if(scale<1){const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(nw*scale));canvas.height=Math.max(1,Math.round(nh*scale));const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.78));canvas.width=canvas.height=1;previewUrl=URL.createObjectURL(blob);editorSrc=previewUrl}
-  modal=document.createElement("div");modal.id="imageCropModal";modal.dir="rtl";
+  modal=document.createElement("div");modal.id="imageCropModal";modal.dir="rtl";history.pushState({...(window.history.state||{}),ckModal:"image-crop"},"",location.href);
   modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>قص الصورة وتعديلها</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">حرّك إطار القص أو كبّر الصورة وعدّل زاويتها.</p><div class="crop-stage"><img class="crop-source" alt="الصورة المراد قصها"></div><div class="crop-tools"><button type="button" data-zoom="0.10">＋ تقريب</button><button type="button" data-zoom="-0.10">－ إبعاد</button><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
   document.body.appendChild(modal);document.body.style.overflow="hidden";
   const image=modal.querySelector(".crop-source"),stage=modal.querySelector(".crop-stage"),angleRange=modal.querySelector("[data-angle-range]"),angleLabel=modal.querySelector("[data-angle]");
@@ -1007,7 +1007,7 @@ function openCategoryEditor(index){
  modal.innerHTML=`<section class="cat-edit-card"><header><div><small>إدارة الأقسام</small><h2>تعديل القسم</h2></div><button type="button" class="cat-edit-close" data-close>×</button></header><label class="cat-edit-label">اسم القسم<input class="cat-edit-name" maxlength="70" value=""></label><div class="cat-edit-label">صورة القسم</div><div class="cat-edit-preview"><img alt="معاينة صورة القسم"></div><div class="cat-edit-actions"><label class="cat-edit-upload">اختيار صورة<input type="file" accept="image/*" hidden></label><button type="button" class="cat-edit-secondary" data-crop>تعديل حجم الصورة</button><button type="button" class="cat-edit-danger" data-remove>حذف الصورة</button></div><p class="cat-edit-note">يمكنك تغيير الصورة أو ضبط حجمها وقصّها قبل الحفظ.</p><footer><button type="button" class="cat-edit-cancel" data-close>إلغاء</button><button type="button" class="cat-edit-save">حفظ التعديلات</button></footer></section>`;
  document.body.appendChild(modal);const name=modal.querySelector(".cat-edit-name"),preview=modal.querySelector(".cat-edit-preview img"),file=modal.querySelector('input[type="file"]');
  name.value=oldName;preview.src=image||PL;
- const close=()=>modal.remove();modal.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
+ history.pushState({...(history.state||{}),ckModal:"category-editor"},"",location.href);const close=()=>{modal.remove();if(history.state&&history.state.ckModal==="category-editor")history.back()};modal.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
  file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;const label=modal.querySelector(".cat-edit-upload");label.style.opacity=".6";try{const source=await prepareCropSource(f,900);try{const edited=await crop(source);if(edited){image=edited;preview.src=image;toast("تم الحفظ")}}finally{URL.revokeObjectURL(source)}}catch(e){toast("تعذر تجهيز الصورة؛ جرّب صورة أصغر")}finally{label.style.opacity="1";file.value=""}};
  modal.querySelector("[data-crop]").onclick=async()=>{if(!image){toast("اختر صورة أولاً");return}const edited=await crop(image);if(edited){image=edited;preview.src=image}};
  modal.querySelector("[data-remove]").onclick=()=>{image="";preview.src=PL;file.value=""};
@@ -1174,15 +1174,16 @@ function setupNativeBackNavigation(){
  if(!history.state||!history.state.ckRoot)history.replaceState({ckRoot:true,ckView:"home"},"",location.href);
  window.addEventListener("popstate",event=>{
   const state=event.state||{};
+  const cropModal=$("imageCropModal");
+  if(cropModal){cropModal.querySelector("[data-cancel]")?.click();return}
+  const categoryEditor=document.querySelector(".cat-edit-overlay");
+  if(categoryEditor){categoryEditor.querySelector("[data-close]")?.click();return}
+  for(const id of ["pm","admin","login","gate"]){
+   const el=$(id);if(el&&el.classList.contains("on")){el.classList.remove("on");unlock();if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";rCats();rMenu()}return}
+  }
   const detail=$("det"),home=$("home");
-  if(detail&&detail.style.display==="block"){
-   detail.style.display="none";if(home)home.style.display="";
-   currentDetailProduct=null;
-   return;
-  }
-  if(state.ckView==="category"||act!=="الكل"){
-   act="الكل";rCats();rMenu();if(home)home.style.display="";
-  }
+  if(detail&&detail.style.display==="block"){detail.style.display="none";if(home)home.style.display="";currentDetailProduct=null;return}
+  if(state.ckView==="category"||act!=="الكل"){act="الكل";rCats();rMenu();if(home)home.style.display="";return}
  });
 }
 function start(){setupNativeBackNavigation();initSb();pull().then(ok=>{if(!ok){const boot=$("boot");if(boot)boot.innerHTML='<div style="max-width:340px;padding:24px;text-align:center;font:700 15px Cairo,system-ui;color:#004d50">تعذر الاتصال بقاعدة البيانات السحابية. لم يتم تحميل أي بيانات محلية.<br><button onclick="location.reload()" style="margin-top:16px;padding:10px 20px;border:0;border-radius:12px;background:#009B9E;color:#fff;font:inherit">إعادة المحاولة</button></div>';return}startCustomerAuthMonitor();revealApp();checkCustomerAuthVersion();try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async payload=>{if(dirty){toast("هناك تعديلات غير محفوظة؛ لم نستبدلها بتحديث خارجي");return}const remoteTime=payload.new&&payload.new.updated_at;if(remoteTime&&remoteTime===lastRemoteUpdatedAt)return;const synced=await pull();if(synced)revealApp()}).subscribe()}catch(e){}})}
@@ -1199,5 +1200,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </style><style id="category-editor-luxury">
 .cat-edit-overlay{position:fixed;inset:0;z-index:10050;background:rgba(4,42,41,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.cat-edit-card{width:min(100%,520px);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#fff,#f0faf8);border:1px solid rgba(20,145,140,.2);border-radius:27px;padding:22px;box-shadow:0 24px 75px rgba(0,50,48,.28);color:var(--c0)}.cat-edit-card header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.cat-edit-card header small{color:#168e89;font-weight:700}.cat-edit-card h2{margin:3px 0 0;font-size:1.35rem}.cat-edit-close{border:0;border-radius:50%;width:42px;height:42px;background:#e5f6f3;color:#087b78;font-size:27px}.cat-edit-label{display:block;font-weight:800;margin:12px 0 8px}.cat-edit-name{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:14px;border:1px solid #cde8e5;border-radius:15px;background:#fff;color:var(--c0);font:inherit;outline:none}.cat-edit-name:focus{border-color:#149b95;box-shadow:0 0 0 3px #149b951c}.cat-edit-preview{height:190px;border-radius:18px;background:linear-gradient(135deg,#e5f5f2,#f8fcfb);border:1px dashed #9ccfca;overflow:hidden;display:grid;place-items:center}.cat-edit-preview img{width:100%;height:100%;object-fit:contain}.cat-edit-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.cat-edit-actions button,.cat-edit-upload{min-height:46px;border:1px solid #cde8e5;border-radius:13px;background:#e8f7f5;color:#087b78;display:grid;place-items:center;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}.cat-edit-danger{grid-column:1/-1!important;background:#fff1f2!important;border-color:#f5d5d9!important;color:#bd4657!important}.cat-edit-note{font-size:.78rem;color:var(--muted);line-height:1.7}.cat-edit-card footer{display:flex;gap:10px;margin-top:18px}.cat-edit-card footer button{flex:1;min-height:50px;border:0;border-radius:15px;font:inherit;font-weight:900}.cat-edit-cancel{background:#eaf5f3;color:#176d69}.cat-edit-save{background:linear-gradient(135deg,#087d79,#10a49e);color:#fff;box-shadow:0 8px 20px #078b852c}.category-edit-btn{white-space:nowrap!important;padding:.5rem .9rem!important;font-size:.8rem!important}.category-admin-name{flex:1;min-width:0;font-weight:800;color:var(--c0);overflow-wrap:anywhere}
 @media(max-width:420px){.cat-edit-card{padding:17px;border-radius:22px}.cat-edit-preview{height:155px}.cat-edit-actions{gap:7px}.cat-edit-actions button,.cat-edit-upload{font-size:.75rem}}
-</style></body>
+</style>
+<style id="premium-admin-category-and-native-back">
+#admin .panel[data-p="p"]>.fg:has(#adminProductCategory){position:relative;margin:18px 0 16px;padding:17px 16px 15px;border:1px solid rgba(0,125,126,.2);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f2fbfa 55%,#e4f6f4 100%);box-shadow:0 12px 30px rgba(0,77,80,.09),inset 0 1px 0 #fff;overflow:hidden}
+#admin .panel[data-p="p"]>.fg:has(#adminProductCategory)::before{content:"إدارة المنتجات حسب القسم";display:block;font-size:.76rem;font-weight:800;letter-spacing:.02em;color:#078d8d;margin-bottom:9px}
+#admin .panel[data-p="p"]>.fg:has(#adminProductCategory)::after{content:"⌄";position:absolute;left:29px;bottom:29px;pointer-events:none;color:#008f91;font-size:1.2rem;font-weight:900}
+#admin #adminProductCategory{appearance:none;-webkit-appearance:none;width:100%;min-height:58px;padding:12px 17px 12px 48px;border:1.5px solid rgba(0,139,139,.24);border-radius:17px;background:linear-gradient(135deg,#fff,#e9f8f6);box-shadow:0 5px 14px rgba(0,77,80,.06);color:#004d50;font:800 1rem var(--font);outline:none;transition:border-color .18s,box-shadow .18s,transform .18s}
+#admin #adminProductCategory:focus{border-color:#009b9e;box-shadow:0 0 0 4px rgba(0,155,158,.12),0 8px 18px rgba(0,77,80,.08)}
+#admin #adminProductCategory:disabled{opacity:.55}
+#admin #ap{border-radius:16px;min-height:54px;font-weight:800;box-shadow:0 8px 18px rgba(0,155,158,.12)}
+#admin #ap:disabled{opacity:.48;box-shadow:none}
+#admin .panel[data-p="p"]>.hint{padding:12px 14px;border-radius:15px;background:rgba(225,246,246,.72);border:1px solid rgba(0,155,158,.12);line-height:1.8}
+@media(max-width:480px){#admin .panel[data-p="p"]>.fg:has(#adminProductCategory){padding:14px 12px;border-radius:20px}#admin #adminProductCategory{min-height:55px;font-size:.94rem}}
+</style>
+</body>
 </html>
