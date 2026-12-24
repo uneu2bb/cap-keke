@@ -47,7 +47,7 @@ body.L{overflow:hidden;position:fixed;width:100%;touch-action:none}
 
 #app{visibility:visible;opacity:1}
 #app.on{visibility:visible;opacity:1}
-.load-skeleton{position:relative;overflow:hidden;background:#e5f2f1;border-radius:16px}.load-skeleton:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:loadSweep 1.25s infinite}@keyframes loadSweep{to{transform:translateX(100%)}}.load-pill{display:inline-block;width:76px;height:38px;border-radius:999px;margin-inline-end:8px}.load-card{height:220px;border-radius:20px}.load-card-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.load-title{height:20px;width:42%;margin:12px 0}
+.load-skeleton{position:relative;overflow:hidden;background:#e5f2f1;border-radius:16px}.store-name-skeleton{display:inline-block;width:142px;height:25px;vertical-align:middle;border-radius:8px}.hero-box{position:relative;background:linear-gradient(125deg,#e1f6f6,#f8fcfb 55%,#d4eeee)}.hero-box.cover-fallback:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,155,158,.05),rgba(255,255,255,.4),rgba(0,77,80,.04));pointer-events:none}#cover{width:100%;height:100%;display:block;object-fit:cover;opacity:0;transition:opacity .22s ease}#cover.is-loaded{opacity:1}.load-skeleton:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:loadSweep 1.25s infinite}@keyframes loadSweep{to{transform:translateX(100%)}}.load-pill{display:inline-block;width:76px;height:38px;border-radius:999px;margin-inline-end:8px}.load-card{height:220px;border-radius:20px}.load-card-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.load-title{height:20px;width:42%;margin:12px 0}
 
 .hd{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:.85rem 1.1rem;box-shadow: 0 2px 15px rgba(0, 155, 158, 0.04)}
 .hd-in{max-width:540px;margin:0 auto;display:flex;align-items:center;gap:.75rem}
@@ -563,7 +563,7 @@ footer{padding:2.4rem 1rem 4rem}
 <header class="hd"><div class="hd-in">
 <button type="button" class="logo" id="logoBtn">
 <img id="logo" alt="" width="46" height="46" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect fill='%23E1F6F6' width='92' height='92' rx='46'/%3E%3C/svg%3E">
-<span><strong id="sn">كاب كيك</strong><small id="st"><span class="status-dot"></span>مفتوح 🟢</small></span>
+<span><strong id="sn" class="load-skeleton store-name-skeleton" aria-label="جارٍ تحميل اسم المتجر"></strong><small id="st"><span class="status-dot"></span>مفتوح 🟢</small></span>
 </button>
 <nav class="desktop-nav" aria-label="التنقل الرئيسي"><a href="#home" class="active">الرئيسية</a><a href="#cats">الأقسام</a><a href="#brs">فروعنا</a><a href="#siteFooter">تواصل معنا</a></nav>
 <button type="button" id="customerLogout" style="display:none;border:1px solid var(--line);background:#fff;color:var(--c0);border-radius:999px;padding:.45rem .75rem;font:inherit;font-size:.76rem;font-weight:800" aria-label="تسجيل الخروج">خروج</button>
@@ -571,7 +571,7 @@ footer{padding:2.4rem 1rem 4rem}
 </div></header>
 <div id="sbar"><input id="si" type="search" placeholder="ابحث عن منتج..."></div>
 <div id="home">
-<section class="hero" id="coverHero"><div class="hero-box"><img id="cover" alt="غلاف ركن الشوكولاتة" loading="eager" decoding="async"></div></section>
+<section class="hero" id="coverHero"><div class="hero-box cover-fallback"><img id="cover" alt="غلاف ركن الشوكولاتة" loading="eager" fetchpriority="high" decoding="async"></div></section>
 
 <div class="tabs-w">
 <div class="tabs-title">تصنيفات المنيو</div>
@@ -592,7 +592,7 @@ footer{padding:2.4rem 1rem 4rem}
 <div class="custom-total"><div>السعر الإجمالي</div><strong id="customTotal">—</strong><button type="button" id="customOrder" class="custom-order">تأكيد الحجز عبر واتساب</button><button type="button" id="customOrderImage" class="custom-order custom-order-image"><svg class="wa-brand-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.36L3.3 28.8l6.6-1.73A12.8 12.8 0 1 0 16.02 3.2Zm0 23.3c-1.98 0-3.92-.53-5.62-1.54l-.4-.24-3.92 1.03 1.05-3.82-.26-.4a10.55 10.55 0 1 1 9.15 4.97Zm5.8-7.9c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.52-.16-.74.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.5.14-.66.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.22 0-.57.08-.87.4-.3.32-1.14 1.11-1.14 2.7s1.17 3.13 1.33 3.35c.16.21 2.3 3.52 5.57 4.94.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.75.27-1.4.19-1.54-.08-.14-.3-.22-.62-.38Z"/></svg><span>إرسال صورة القالب عبر واتساب</span></button></div>
 </div>
 </div>
-<footer id="siteFooter"><strong id="fn">كاب كيك</strong><div id="fd"></div></footer>
+<footer id="siteFooter"><strong id="fn">ركن الشوكولاتة</strong><div id="fd"></div></footer>
 </div>
 
 <div class="modal center premium-confirm-modal" id="premiumConfirm" role="dialog" aria-modal="true" aria-labelledby="premiumConfirmTitle" aria-describedby="premiumConfirmMessage">
@@ -833,11 +833,11 @@ async function push(fields){
  const run=pushQueue.then(task,task);pushQueue=run.then(()=>undefined,()=>undefined);return run;
 }
 
-const STOREFRONT_CACHE_KEY="rk_storefront_cache_v2";
+const STOREFRONT_CACHE_KEY="rk_storefront_cache_v3";
 let cacheHydrated=false;
 function getSafeStorefrontSettings(){
  const out={};
- for(const key of ["site_name","is_open","currency","footer_desc","whatsapp","facebook","instagram","site_desc"]){
+ for(const key of ["site_name","is_open","currency","footer_desc","whatsapp","facebook","instagram","site_desc","cover","logo"]){
   const value=S&&S[key];
   if(typeof value==="string"&&!value.startsWith("data:"))out[key]=value;
   else if(typeof value==="boolean"||typeof value==="number")out[key]=value;
@@ -853,7 +853,14 @@ function saveStorefrontCache(){
    }
    return copy;
   });
-  const payload={version:2,savedAt:Date.now(),settings:getSafeStorefrontSettings(),items:cachedItems,cats:(C||[]).slice(),branches:(B||[]).slice()};
+  const safeSettings=getSafeStorefrontSettings();
+  if(S&&S.category_images&&typeof S.category_images==="object"){
+   safeSettings.category_images={};
+   for(const [name,url] of Object.entries(S.category_images)){
+    if(typeof url==="string"&&/^https?:\\/\\//i.test(url))safeSettings.category_images[name]=url;
+   }
+  }
+  const payload={version:3,savedAt:Date.now(),settings:safeSettings,items:cachedItems,cats:(C||[]).slice(),branches:(B||[]).slice()};
   const serialized=JSON.stringify(payload);
   if(serialized.length>2600000)return;
   sessionStorage.setItem(STOREFRONT_CACHE_KEY,serialized);
@@ -864,7 +871,7 @@ function hydrateStorefrontCache(){
   const raw=sessionStorage.getItem(STOREFRONT_CACHE_KEY);
   if(!raw)return false;
   const cached=JSON.parse(raw);
-  if(!cached||cached.version!==2||!Array.isArray(cached.items)||!Array.isArray(cached.cats)||Date.now()-Number(cached.savedAt||0)>12*60*60*1000)return false;
+  if(!cached||cached.version!==3||!Array.isArray(cached.items)||!Array.isArray(cached.cats)||Date.now()-Number(cached.savedAt||0)>12*60*60*1000)return false;
   S=Object.assign({},S,cached.settings||{});
   I=cached.items;
   C=cached.cats;
@@ -891,7 +898,7 @@ async function pull(){
   if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(9000));
   const{data,error}=await q;
   if(error||!data||!data.updated_at)return false;
-  S=Object.assign({site_name:"كاب كيك",admin_password:DEF,is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""},data.settings||{});
+  S=Object.assign({site_name:"ركن الشوكولاتة",admin_password:DEF,is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""},data.settings||{});
   I=Array.isArray(data.items)?data.items:[];
   C=Array.isArray(data.cats)?data.cats:[];
   B=Array.isArray(data.branches)?data.branches:[];
@@ -902,7 +909,21 @@ async function pull(){
   return true;
  }catch(e){cloudReady=false;return false}
 }
-function apply(){const n=S.site_name||"كاب كيك";$("sn").textContent=$("fn").textContent=n;document.title=n;const o=S.is_open!==false;$("st").innerHTML=`<span class="status-dot" style="background-color:${o?"var(--ok)":"var(--bad)"}"></span> ${o?"مفتوح الآن":"مغلق حالياً"}`;const statusName=$("statusStoreName");if(statusName)statusName.textContent=n;const livePill=$("storeLivePill");if(livePill){livePill.classList.toggle("closed",!o);livePill.querySelector("span").textContent=o?"مفتوح الآن":"مغلق حالياً"}const switchInput=$("sso");if(switchInput)switchInput.checked=o;if(S.cover)$("cover").src=S.cover;if(S.logo)$("logo").src=S.logo;$("fd").textContent=S.footer_desc||"";var soc=document.getElementById("soc");if(!soc){soc=document.createElement("div");soc.id="soc";soc.style.cssText="display:flex;gap:12px;justify-content:center;margin-top:14px";$("fd").parentNode.appendChild(soc)}var links=[];if(S.whatsapp){var p=S.whatsapp.replace(/[^0-9]/g,"");links.push('<a href="https://wa.me/'+p+'" target="_blank" rel="noopener" style="background:#25D366;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(37,211,102,.35)">W</a>')}if(S.facebook)links.push('<a href="'+S.facebook+'" target="_blank" rel="noopener" style="background:#1877F2;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(24,119,242,.3)">f</a>');if(S.instagram)links.push('<a href="'+S.instagram+'" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366);color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:11px;box-shadow:0 4px 12px rgba(220,39,67,.3)">IG</a>');soc.innerHTML=links.join("")}
+
+function setHeroCover(source){
+ const img=$("cover"),box=$("coverHero");
+ if(!img||!box)return;
+ const url=typeof source==="string"?source.trim():"";
+ if(!url){img.removeAttribute("src");img.classList.remove("is-loaded");box.classList.add("cover-fallback");return}
+ if(img.dataset.currentSrc===url&&img.complete&&img.naturalWidth>0)return;
+ img.classList.remove("is-loaded");
+ box.classList.remove("cover-fallback");
+ img.dataset.currentSrc=url;
+ img.onload=()=>{img.classList.add("is-loaded");box.classList.remove("cover-fallback")};
+ img.onerror=()=>{img.classList.remove("is-loaded");box.classList.add("cover-fallback");img.removeAttribute("src")};
+ img.src=url;
+}
+function apply(){const n=S.site_name||"ركن الشوكولاتة";$("sn").textContent=$("fn").textContent=n;document.title=n;const o=S.is_open!==false;$("st").innerHTML=`<span class="status-dot" style="background-color:${o?"var(--ok)":"var(--bad)"}"></span> ${o?"مفتوح الآن":"مغلق حالياً"}`;const statusName=$("statusStoreName");if(statusName)statusName.textContent=n;const livePill=$("storeLivePill");if(livePill){livePill.classList.toggle("closed",!o);livePill.querySelector("span").textContent=o?"مفتوح الآن":"مغلق حالياً"}const switchInput=$("sso");if(switchInput)switchInput.checked=o;setHeroCover(S.cover);if(S.logo)$("logo").src=S.logo;$("fd").textContent=S.footer_desc||"";var soc=document.getElementById("soc");if(!soc){soc=document.createElement("div");soc.id="soc";soc.style.cssText="display:flex;gap:12px;justify-content:center;margin-top:14px";$("fd").parentNode.appendChild(soc)}var links=[];if(S.whatsapp){var p=S.whatsapp.replace(/[^0-9]/g,"");links.push('<a href="https://wa.me/'+p+'" target="_blank" rel="noopener" style="background:#25D366;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(37,211,102,.35)">W</a>')}if(S.facebook)links.push('<a href="'+S.facebook+'" target="_blank" rel="noopener" style="background:#1877F2;color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(24,119,242,.3)">f</a>');if(S.instagram)links.push('<a href="'+S.instagram+'" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366);color:#fff;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:11px;box-shadow:0 4px 12px rgba(220,39,67,.3)">IG</a>');soc.innerHTML=links.join("")}
 let customerSessionUnlocked=false;
 async function hashCustomerCode(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).map(x=>x.padStart(2,"0")).join("")}
 function showCustomerGate(message){
@@ -1174,7 +1195,7 @@ $("psv").onclick=async()=>{const saveButton=$("psv");if(saveButton.disabled)retu
  if(code&&!/^[A-Z0-9]{4}$/.test(code)){toast("الكود يجب أن يتكون من 4 أحرف أو أرقام");return}
  if(code&&I.some(x=>x.id!==eid&&String(x.code||"").toUpperCase()===code)){toast("هذا الكود مستخدم لمنتج آخر؛ اختر كوداً مختلفاً");return}
  const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;const image=pi||oldProduct?.image||"";const images=[image,pi2,pi3].filter(Boolean);const p={name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images,available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}saveButton.disabled=true;saveButton.textContent="جارٍ حفظ المنتج والصور…";try{const saved=await push(["items","settings"]);if(!saved){I=oldItems;toast("لم يتم الحفظ على السحابة؛ بقيت النافذة مفتوحة. اضغط حفظ بعد التأكد من الاتصال.");return}close("pm");rMenu();rAP();toast("تم حفظ المنتج والصور الثلاث على السحابة")}finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}};
-$("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;S.currency=$("currencySelect")?.value==="syp"?"syp":"usd";S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";const ok=await push();if(ok){apply();toast("تم حفظ الإعدادات على السحابة")}else toast("لم يتم حفظ الإعدادات؛ أعد المحاولة")};
+$("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;S.currency=$("currencySelect")?.value==="syp"?"syp":"usd";S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";const ok=await push();if(ok){apply();toast("تم حفظ الإعدادات على السحابة")}else toast("لم يتم حفظ الإعدادات؛ أعد المحاولة")};
 $("generateCustomerCode").onclick=async()=>{
  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(9));const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
  try{const hash=await hashCustomerCode(code);const previous=Array.isArray(S.customer_pass_codes)?S.customer_pass_codes:[];S.customer_pass_codes=[...previous,{hash,created_at:new Date().toISOString()}];const ok=await push();if(!ok){S.customer_pass_codes=previous;toast("تعذر حفظ الرمز في السحابة؛ لم يتم توليده");return}$("customerCodeValue").textContent=code;$("customerCodeResult").style.display="block";toast("تم توليد كلمة مرور صالحة لمرة واحدة")}catch(e){toast("تعذر توليد كلمة المرور")}
@@ -1204,9 +1225,9 @@ $("forceCustomerLogout").onclick=async()=>{
 };
 $("sbtn").onclick=()=>{const bar=$("sbar"),opening=getComputedStyle(bar).display==="none";bar.style.display=opening?"block":"none";if(opening){$("si").focus({preventScroll:true});bar.scrollIntoView({behavior:"smooth",block:"nearest"})}else{$("si").value="";rMenu()}};
 $("si").oninput=()=>rMenu();
-$("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"كاب كيك";apply()};
-$("sso").onchange=async()=>{const old={...S};S.site_name=$("ssn").value.trim()||"كاب كيك";S.is_open=$("sso").checked;const ok=await push();if(ok){apply();toast("تم تحديث حالة "+S.site_name+" على السحابة")}else{S=old;$("sso").checked=S.is_open!==false;apply();toast("لم يتم الحفظ السحابي؛ لم نعتمد التغيير")}};
-S={site_name:"كاب كيك",admin_password:DEF,is_open:true,currency:"usd",footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
+$("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";apply()};
+$("sso").onchange=async()=>{const old={...S};S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;const ok=await push();if(ok){apply();toast("تم تحديث حالة "+S.site_name+" على السحابة")}else{S=old;$("sso").checked=S.is_open!==false;apply();toast("لم يتم الحفظ السحابي؛ لم نعتمد التغيير")}};
+S={site_name:"ركن الشوكولاتة",admin_password:DEF,is_open:true,currency:"usd",footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
 function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");gate()}
 window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;});
 window.addEventListener("pageshow",e=>{if(e.persisted){customerSessionUnlocked=false;gate()}});
