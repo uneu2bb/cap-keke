@@ -183,7 +183,7 @@ footer strong{display:block;font-weight:900;color:var(--c0);font-size:1.1rem;mar
 .category-option-label{flex:1}
 .category-option-mark{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--c1);color:#fff;font-size:.75rem;font-weight:900}
 .category-option:not(.selected) .category-option-mark{background:transparent}
-#boot .sp{width:42px;height:42px;border-width:3px}
+
 
 
 /* Elegant live store-status switch */
@@ -1009,9 +1009,9 @@ $("customerLogout").onclick=()=>{customerSessionUnlocked=false;gate();window.scr
 function rCats(){const el=$("cats");el.innerHTML=`<button type="button" class="tab${act==="الكل"?" on":""}" data-c="الكل">كل الأقسام</button>`+C.map(c=>`<button type="button" class="tab${act===c?" on":""}" data-c="${c}">${c}</button>`).join("");el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{act=b.dataset.c;if(act!=="الكل")history.pushState({ckView:"category",category:act},"",location.href);rCats();rMenu();if(act!=="الكل")$("menu").scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo({top:0,behavior:"smooth"})})}
 
 function rMenu(){const q=($("si").value||"").trim().toLocaleLowerCase("ar");const box=$("menu");
-if(!q&&act==="الكل"){const cats=C.filter(Boolean);box.innerHTML=cats.length?'<section class="category-gallery category-home"><h2>اختر القسم الذي تريده</h2><div class="category-grid">'+cats.map(c=>'<button type="button" class="category-card" data-open-category="'+c.replace(/"/g,"&quot;")+'"><img src="'+((S.category_images&&S.category_images[c])||PL)+'" alt="'+c+'" loading="lazy" decoding="async"><span>'+c+'</span><small>'+I.filter(x=>x.category===c&&!x.is_hidden&&x.available!==false).length+' منتج</small></button>').join("")+'</div></section>':'<div class="category-empty">لا توجد أقسام حالياً</div>';box.querySelectorAll("[data-open-category]").forEach(b=>b.onclick=()=>{act=b.dataset.openCategory;history.pushState({ckView:"category",category:act},"",location.href);rCats();rMenu();box.scrollIntoView({behavior:"smooth",block:"start"})});return}
+if(!q&&act==="الكل"){const cats=C.filter(Boolean);box.innerHTML=cats.length?'<section class="category-gallery category-home"><h2>اختر القسم الذي تريده</h2><div class="category-grid">'+cats.map(c=>'<button type="button" class="category-card" data-open-category="'+c.replace(/"/g,"&quot;")+'"><img src="'+((S.category_images&&S.category_images[c])||PL)+'" alt="'+c+'" loading="lazy" decoding="async"><span>'+c+'</span><small>'+I.filter(x=>x.category===c&&!x.is_hidden&&x.available!==false).length+' منتج</small></button>').join("")+'</div></section>':'<div class="category-empty">لا توجد أقسام حالياً</div>';box.querySelectorAll(".category-card img").forEach((img,index)=>{img.decoding="async";if(index<4){img.loading="eager";img.fetchPriority="high"}else{img.loading="lazy"}});box.querySelectorAll("[data-open-category]").forEach(b=>b.onclick=()=>{act=b.dataset.openCategory;history.pushState({ckView:"category",category:act},"",location.href);rCats();rMenu();box.scrollIntoView({behavior:"smooth",block:"start"})});return}
 let list=I.slice().sort((a,b)=>(a.sort||0)-(b.sort||0));if(q){list=list.filter(i=>{const name=String(i.name||"").toLocaleLowerCase("ar"),desc=String(i.description||"").toLocaleLowerCase("ar"),code=String(i.code||i.product_code||i.sku||"").trim().toLocaleLowerCase("ar");return name.includes(q)||code.includes(q)||desc.includes(q)})}else if(act!=="الكل"){list=list.filter(i=>i.category===act)}if(!adm)list=list.filter(i=>!i.is_hidden&&i.available!==false);if(!list.length){box.innerHTML=(act!=="الكل"?'<button type="button" class="category-back" id="categoryBack">← العودة إلى الأقسام</button>':"")+'<div style="text-align:center;padding:3.5rem 1rem;color:var(--muted);font-size:.9rem;background:var(--card);border-radius:var(--r);border:1px solid var(--line)">لا توجد منتجات في هذا القسم</div>';const cb=$("categoryBack");if(cb)cb.onclick=()=>{act="الكل";rCats();rMenu();window.scrollTo({top:0,behavior:"smooth"})};return}
-const g={};list.forEach(it=>{(g[it.category||"عام"]=g[it.category||"عام"]||[]).push(it)});let h=(!q&&act!=="الكل"?"<button type=\"button\" class=\"category-back\" id=\"categoryBack\">← العودة إلى الأقسام</button>":"");Object.keys(g).forEach(k=>{h+='<div class="sec"><h2>'+k+'</h2><div data-l="'+k+'">';g[k].forEach(it=>{h+='<article class="card'+(it.is_hidden?" hid":"")+'" data-id="'+it.id+'"><div class="cimg" data-o="'+it.id+'" style="cursor:pointer"><img src="'+(it.image||PL)+'" alt="" loading="lazy" decoding="async"><span class="price">'+pr(it)+'</span>'+(it.is_hidden&&adm?'<span class="badge">مخفي</span>':"")+(it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':"")+'</div><div class="cbody"><h4 data-o="'+it.id+'" style="cursor:pointer;flex:1">'+(it.name||"")+'</h4>'+(adm?'<button type="button" class="btn btn-s product-quick-edit" data-edit-product="'+it.id+'" style="padding:.35rem .6rem;font-size:.72rem">تعديل</button><span class="handle" title="اسحب">≡</span>':"")+'</div></article>'});h+="</div></div>"});box.innerHTML=h;box.querySelectorAll(".card img").forEach((img,index)=>{if(index<2){img.loading="eager";img.fetchPriority="high"}else{img.loading="lazy"}img.decoding="async"});const cb=$("categoryBack");if(cb)cb.onclick=()=>{act="الكل";rCats();rMenu();window.scrollTo({top:0,behavior:"smooth"})};box.querySelectorAll("[data-o]").forEach(el=>el.onclick=e=>{if(e.target.closest(".handle"))return;odet(el.dataset.o||el.closest("[data-id]")?.dataset.id)});box.querySelectorAll("[data-edit-product]").forEach(b=>b.onclick=e=>{e.stopPropagation();oPF(b.dataset.editProduct)});if(adm&&window.Sortable)box.querySelectorAll("[data-l]").forEach(l=>{Sortable.create(l,{animation:150,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...l.querySelectorAll("[data-id]")].map(x=>x.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;const b=$("svp");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})})}
+const g={};list.forEach(it=>{(g[it.category||"عام"]=g[it.category||"عام"]||[]).push(it)});let h=(!q&&act!=="الكل"?"<button type=\"button\" class=\"category-back\" id=\"categoryBack\">← العودة إلى الأقسام</button>":"");Object.keys(g).forEach(k=>{h+='<div class="sec"><h2>'+k+'</h2><div data-l="'+k+'">';g[k].forEach(it=>{h+='<article class="card'+(it.is_hidden?" hid":"")+'" data-id="'+it.id+'"><div class="cimg" data-o="'+it.id+'" style="cursor:pointer"><img src="'+(it.image||PL)+'" alt="" loading="lazy" decoding="async"><span class="price">'+pr(it)+'</span>'+(it.is_hidden&&adm?'<span class="badge">مخفي</span>':"")+(it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':"")+'</div><div class="cbody"><h4 data-o="'+it.id+'" style="cursor:pointer;flex:1">'+(it.name||"")+'</h4>'+(adm?'<button type="button" class="btn btn-s product-quick-edit" data-edit-product="'+it.id+'" style="padding:.35rem .6rem;font-size:.72rem">تعديل</button><span class="handle" title="اسحب">≡</span>':"")+'</div></article>'});h+="</div></div>"});box.innerHTML=h;box.querySelectorAll(".card img").forEach((img,index)=>{if(index<4){img.loading="eager";img.fetchPriority="high"}else{img.loading="lazy"}img.decoding="async"});const cb=$("categoryBack");if(cb)cb.onclick=()=>{act="الكل";rCats();rMenu();window.scrollTo({top:0,behavior:"smooth"})};box.querySelectorAll("[data-o]").forEach(el=>el.onclick=e=>{if(e.target.closest(".handle"))return;odet(el.dataset.o||el.closest("[data-id]")?.dataset.id)});box.querySelectorAll("[data-edit-product]").forEach(b=>b.onclick=e=>{e.stopPropagation();oPF(b.dataset.editProduct)});if(adm&&window.Sortable)box.querySelectorAll("[data-l]").forEach(l=>{Sortable.create(l,{animation:150,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...l.querySelectorAll("[data-id]")].map(x=>x.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;const b=$("svp");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})})}
 
 let currentDetailProduct=null,currentSelections={};
 function optionRows(text){return(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{const a=line.split("|").map(x=>x.trim());let name=a[0],price=0;if(a.length>1){price=Number(a.length>=4?a[3]:a[1])||0}else{const m=line.match(/^(.*?)[\s:،-]+(\d+(?:\.\d+)?)\s*(?:\$|ل\.س)?$/);if(m){name=m[1].trim();price=Number(m[2])||0}}return{name,price_usd:currency()==="usd"?price:0,price_try:0,price_syp:currency()==="syp"?price:0}}).filter(x=>x.name)}
@@ -1299,7 +1299,7 @@ $("si").oninput=()=>rMenu();
 $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";apply()};
 $("sso").onchange=async()=>{const old={...S};S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;const ok=await push();if(ok){apply();toast("تم تحديث حالة "+S.site_name+" على السحابة")}else{S=old;$("sso").checked=S.is_open!==false;apply();toast("لم يتم الحفظ السحابي؛ لم نعتمد التغيير")}};
 S={site_name:"ركن الشوكولاتة",admin_password:DEF,is_open:true,currency:"usd",footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
-function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");gate();finishPremiumLoader()}
+function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");gate();}
 window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;});
 window.addEventListener("pageshow",e=>{if(e.persisted){customerSessionUnlocked=false;gate()}});
 const CAKE_CATALOG=[
@@ -1343,7 +1343,7 @@ function setupNativeBackNavigation(){
   if(state.ckView==="category"||act!=="الكل"){act="الكل";rCats();rMenu();if(home)home.style.display="";return}
  });
 }
-function showLoadError(message){finishPremiumLoader();const box=$("menu");if(box)box.innerHTML='<div style="margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:center;color:var(--c0)"><strong>تعذر تحميل الأصناف</strong><p style="font-size:.82rem;color:var(--muted);margin:6px 0 12px">'+message+'</p><button type="button" class="btn btn-p" onclick="location.reload()">إعادة المحاولة</button></div>'}
+function showLoadError(message){;const box=$("menu");if(box)box.innerHTML='<div style="margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:center;color:var(--c0)"><strong>تعذر تحميل الأصناف</strong><p style="font-size:.82rem;color:var(--muted);margin:6px 0 12px">'+message+'</p><button type="button" class="btn btn-p" onclick="location.reload()">إعادة المحاولة</button></div>'}
 function start(){
  setupNativeBackNavigation();
  const hadCache=hydrateStorefrontCache();
@@ -1417,35 +1417,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #phoneBackupCard .security-action{width:100%;min-height:50px;border:1px solid rgba(0,155,158,.16);border-radius:14px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 .83rem Cairo,sans-serif;cursor:pointer}
 #phoneBackupCard .security-action:disabled{opacity:.55;cursor:wait}
 #phoneBackupCard .security-copy p{line-height:1.75}
-</style><style id="premium-entry-loader">
-#entryLoader{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,#087f81 0%,#005e61 52%,#003f42 100%);opacity:1;visibility:visible;transition:opacity .5s ease,visibility .5s ease}
-#entryLoader.done{opacity:0;visibility:hidden;pointer-events:none}
-#entryLoader:before{content:"";position:absolute;width:min(82vw,330px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(221,255,250,.13);box-shadow:0 0 0 18px rgba(221,255,250,.025),0 0 70px rgba(0,220,205,.08);pointer-events:none}
-#entryLoader .entry-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:23px}
-#entryLoader .entry-spinner{width:48px;height:48px;border-radius:50%;border:2px solid rgba(230,255,251,.2);border-top-color:#eafffb;border-right-color:#79ded5;box-shadow:0 0 22px rgba(105,229,217,.15);animation:entrySpin .95s cubic-bezier(.55,.1,.35,.9) infinite}
-#entryLoader .entry-label{font-family:var(--font),sans-serif;font-size:1.12rem;font-weight:800;letter-spacing:.01em;color:#f2fffd;text-shadow:0 3px 16px rgba(0,35,37,.24);animation:entryPulse 1.8s ease-in-out infinite}
-@keyframes entrySpin{to{transform:rotate(360deg)}}
-@keyframes entryPulse{0%,100%{opacity:.68}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#entryLoader .entry-spinner,#entryLoader .entry-label{animation:none}}
-</style>
-<div id="entryLoader" role="status" aria-live="polite">
- <div class="entry-inner">
-  <div class="entry-spinner" aria-hidden="true"></div>
-  <div class="entry-label">جاري التحميل</div>
- </div>
-</div>
-<script>
-(function(){
- const overlay=document.getElementById("entryLoader");
- if(!overlay)return;
- let finished=false;
- window.finishPremiumLoader=function(){
-  if(finished)return;
-  finished=true;
-  overlay.classList.add("done");
-  setTimeout(()=>overlay.remove(),550);
- };
-})();
-</script>
-</body>
+</style></body>
 </html>
