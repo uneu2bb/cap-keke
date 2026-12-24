@@ -981,7 +981,7 @@ $("bk").onclick=()=>{$("det").style.display="none";$("home").style.display="bloc
 function rBr(){const list=(B||[]).filter(b=>b&&(b.name||b.phone));if(!list.length){$("brs").innerHTML="";return}$("brs").innerHTML="<h3>📍 فروعنا</h3>"+list.map(b=>`<div class="bitem"><div><strong>${b.name||""}</strong><div style="font-size:.78rem;color:var(--muted)">📞 ${b.phone||""}</div></div>${b.map_url?`<a href="${b.map_url}" target="_blank" rel="noopener">الموقع على الخريطة</a>`:""}</div>`).join("")}
 document.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>close(e.dataset.x));
 $("logoBtn").onclick=()=>{lc++;setTimeout(()=>lc=0,2e3);if(lc>=5){lc=0;adm?oAdm():open("login")}};
-$("lg").onclick=()=>{if($("lp").value!==(S.admin_password||DEF)){$("le").style.display="block";return}adm=1;close("login");oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};
+$("lg").onclick=()=>{if($("lp").value!==(S.admin_password||DEF)){$("le").style.display="block";return}adm=1;const login=$("login");if(login)login.classList.remove("on");unlock();const finishLogin=()=>{oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};if(history.state&&history.state.ckModal==="login"){history.back();setTimeout(finishLogin,180)}else finishLogin()};
 $("lp").onkeydown=e=>{if(e.key==="Enter")$("lg").click()};$("gp").onkeydown=e=>{if(e.key==="Enter")$("gb").click()};
  const adminBackBtn=$("adminBack");if(adminBackBtn)adminBackBtn.onclick=()=>close("admin");
  $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};
