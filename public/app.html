@@ -7,11 +7,10 @@
 <title>تحميل...</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
-<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<link rel="preconnect" href="https://nrdoxfldupqgqjoohkww.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
 <style>
 :root {
   /* Pantone 15-5217 TCX Blue Turquoise & Modern Palette */
@@ -756,6 +755,10 @@ const LS="ck5_",DEF="121130",SU="https://nrdoxfldupqgqjoohkww.supabase.co",SK="s
 const PL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect fill='%23E1F6F6' width='800' height='500'/%3E%3C/svg%3E";
 let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null;
 const $=id=>document.getElementById(id);
+const externalLoads=new Map();
+function loadExternalScript(src){if(externalLoads.has(src))return externalLoads.get(src);const promise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>{externalLoads.delete(src);reject(new Error("تعذر تحميل مكتبة خارجية"))};document.head.appendChild(script)});externalLoads.set(src,promise);return promise}
+function loadExternalStyle(href){const key="style:"+href;if(externalLoads.has(key))return externalLoads.get(key);const promise=new Promise((resolve,reject)=>{const link=document.createElement("link");link.rel="stylesheet";link.href=href;link.onload=resolve;link.onerror=()=>{externalLoads.delete(key);reject(new Error("تعذر تحميل تنسيق محرر الصور"))};document.head.appendChild(link)});externalLoads.set(key,promise);return promise}
+function ensureSortable(){return loadExternalScript("https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js")}
 const load=(k,f)=>f;
 const save=(k,v)=>true;
 const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -779,6 +782,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
  const release=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}};
  const finish=value=>{if(finished)return;finished=true;if(cropper){cropper.destroy();cropper=null}if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;if(window.history.state&&window.history.state.ckModal==="image-crop")window.history.back();resolve(value)};
  try{
+  await Promise.all([loadExternalScript("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"),loadExternalStyle("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css")]);
   if(!window.Cropper)throw new Error("محرر الصور غير جاهز");
   const sourceImage=new Image();sourceImage.decoding="async";sourceImage.src=d;
   await (sourceImage.decode?sourceImage.decode():new Promise((ok,no)=>{sourceImage.onload=ok;sourceImage.onerror=no}));
@@ -985,7 +989,7 @@ $("lg").onclick=()=>{if($("lp").value!==(S.admin_password||DEF)){$("le").style.d
 $("lp").onkeydown=e=>{if(e.key==="Enter")$("lg").click()};$("gp").onkeydown=e=>{if(e.key==="Enter")$("gb").click()};
  const adminBackBtn=$("adminBack");if(adminBackBtn)adminBackBtn.onclick=()=>close("admin");
  $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};
-function oAdm(){open("admin");$("ssn").value=S.site_name||"";$("sso").checked=S.is_open!==false;if($("currencySelect"))$("currencySelect").value=currency();updateCurrencyLabels();$("ssf").value=S.footer_desc||"";$("ssp").value=S.site_password||"";if($("swa"))$("swa").value=S.whatsapp||"";if($("sfb"))$("sfb").value=S.facebook||"";if($("sig"))$("sig").value=S.instagram||"";rAP();rAC();rAB()}
+function oAdm(){open("admin");$("ssn").value=S.site_name||"";$("sso").checked=S.is_open!==false;if($("currencySelect"))$("currencySelect").value=currency();updateCurrencyLabels();$("ssf").value=S.footer_desc||"";$("ssp").value=S.site_password||"";if($("swa"))$("swa").value=S.whatsapp||"";if($("sfb"))$("sfb").value=S.facebook||"";if($("sig"))$("sig").value=S.instagram||"";rAP();rAC();rAB();ensureSortable().then(()=>{if(adm){rAP();rMenu()}}).catch(()=>toast("ميزة ترتيب المنتجات غير متاحة مؤقتاً"))}
 document.querySelectorAll(".atab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".atab").forEach(x=>x.classList.remove("on"));t.classList.add("on");document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));document.querySelector(`[data-p="${t.dataset.t}"]`).classList.add("on")});
 function rAP(){
  const picker=$("adminProductCategory"),el=$("lp2");if(!picker||!el)return;
@@ -1187,7 +1191,7 @@ function setupNativeBackNavigation(){
   if(state.ckView==="category"||act!=="الكل"){act="الكل";rCats();rMenu();if(home)home.style.display="";return}
  });
 }
-function start(){setupNativeBackNavigation();initSb();pull().then(ok=>{if(!ok){const boot=$("boot");if(boot)boot.innerHTML='<div style="max-width:340px;padding:24px;text-align:center;font:700 15px Cairo,system-ui;color:#004d50">تعذر الاتصال بقاعدة البيانات السحابية. لم يتم تحميل أي بيانات محلية.<br><button onclick="location.reload()" style="margin-top:16px;padding:10px 20px;border:0;border-radius:12px;background:#009B9E;color:#fff;font:inherit">إعادة المحاولة</button></div>';return}startCustomerAuthMonitor();revealApp();checkCustomerAuthVersion();try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async payload=>{if(dirty){toast("هناك تعديلات غير محفوظة؛ لم نستبدلها بتحديث خارجي");return}const remoteTime=payload.new&&payload.new.updated_at;if(remoteTime&&remoteTime===lastRemoteUpdatedAt)return;const synced=await pull();if(synced)revealApp()}).subscribe()}catch(e){}})}
+function start(){setupNativeBackNavigation();const boot=$("boot");if(boot){const label=boot.querySelector("p");if(label)label.textContent="جارٍ تحميل المنيو…"}loadExternalScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(()=>{initSb();return pull()}).then(ok=>{if(!ok){if(boot)boot.innerHTML='<div style="max-width:340px;padding:24px;text-align:center;font:700 15px Cairo,system-ui;color:#004d50">تعذر الاتصال بقاعدة البيانات السحابية. تحقق من الإنترنت ثم أعد المحاولة.<br><button onclick="location.reload()" style="margin-top:16px;padding:10px 20px;border:0;border-radius:12px;background:#009B9E;color:#fff;font:inherit">إعادة المحاولة</button></div>';return}startCustomerAuthMonitor();revealApp();checkCustomerAuthVersion();try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async payload=>{if(dirty){toast("هناك تعديلات غير محفوظة؛ لم نستبدلها بتحديث خارجي");return}const remoteTime=payload.new&&payload.new.updated_at;if(remoteTime&&remoteTime===lastRemoteUpdatedAt)return;const synced=await pull();if(synced)revealApp()}).subscribe()}catch(e){}}).catch(()=>{if(boot)boot.innerHTML='<div style="max-width:340px;padding:24px;text-align:center;font:700 15px Cairo,system-ui;color:#004d50">تعذر تحميل الاتصال السحابي. تحقق من الإنترنت ثم أعد المحاولة.<br><button onclick="location.reload()" style="margin-top:16px;padding:10px 20px;border:0;border-radius:12px;background:#009B9E;color:#fff;font:inherit">إعادة المحاولة</button></div>'})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 </script>
 <style id="luxury-currency-picker">
