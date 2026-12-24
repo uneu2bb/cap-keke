@@ -677,6 +677,14 @@ footer{padding:2.4rem 1rem 4rem}
 <div class="fg"><label>إنستغرام</label><input id="sig" placeholder="https://instagram.com/..."></div>
 <div class="fg"><label>كلمة مرور اللوحة الجديدة</label><input id="sap" type="password" placeholder="اختياري"></div>
 <button type="button" class="btn btn-p" id="svs">حفظ الإعدادات</button>
+<section class="security-card" id="phoneBackupCard" style="margin-top:1rem" aria-labelledby="phoneBackupTitle">
+ <div class="security-card-top"><span class="security-kicker">نسخة محلية على الهاتف</span><span class="security-badge">استعادة كاملة</span></div>
+ <div class="security-copy"><strong id="phoneBackupTitle">حفظ واستيراد بيانات الموقع</strong><p>احفظ ملفاً يحتوي إعدادات الموقع والأسعار والمنتجات والأقسام والفروع والصور والروابط وكافة بيانات القائمة. احتفظ بالملف على هاتفك لاستخدامه عند الحاجة.</p></div>
+ <button type="button" class="security-action" id="exportPhoneBackup"><span>⬇ حفظ نسخة احتياطية على الهاتف</span><span class="security-action-arrow">←</span></button>
+ <button type="button" class="security-action" id="importPhoneBackup" style="margin-top:.55rem;background:linear-gradient(135deg,#e8f7f5,#d9f1ee);color:#075e5c"><span>↥ استيراد نسخة محفوظة من الهاتف</span><span class="security-action-arrow">←</span></button>
+ <input id="phoneBackupFile" type="file" accept=".json,application/json" hidden>
+ <p id="phoneBackupStatus" style="font-size:.72rem;color:var(--muted);margin-top:.7rem;line-height:1.7">النسخة لا تُرفع إلى السحابة؛ يتم تنزيلها كملف على جهازك. احتفظ بنسخة خارج الهاتف أيضاً إن أمكن.</p>
+</section>
 <section class="security-card" aria-labelledby="securityTitle">
  <div class="security-card-top">
   <span class="security-kicker">إدارة الجلسات</span>
@@ -1223,6 +1231,69 @@ $("forceCustomerLogout").onclick=async()=>{
  }catch(e){toast("تعذر تسجيل خروج الجميع: تحقق من اتصال السحابة")}
  finally{forceLogoutBusy=false;$("forceCustomerLogout").disabled=false}
 };
+
+// Full local backup/restore: preserve the complete live data shape.
+const PHONE_BACKUP_FORMAT="rukn-alshokolata-full-backup";
+function makePhoneBackup(){
+ const payload={format:PHONE_BACKUP_FORMAT,version:1,exportedAt:new Date().toISOString(),store:"ركن الشوكولاتة",data:{
+  settings:JSON.parse(JSON.stringify(S||{})),items:JSON.parse(JSON.stringify(I||[])),
+  categories:JSON.parse(JSON.stringify(C||[])),branches:JSON.parse(JSON.stringify(B||[]))
+ }};
+ return new Blob([JSON.stringify(payload)],{type:"application/json;charset=utf-8"});
+}
+async function exportPhoneBackup(){
+ const button=$("exportPhoneBackup");if(button)button.disabled=true;
+ try{
+  const blob=makePhoneBackup(),stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  const filename="rukn-alshokolata-backup-"+stamp+".json";
+  if(window.showSaveFilePicker){
+   try{const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:"نسخة احتياطية للموقع",accept:{"application/json":[".json"]}}]});const writable=await handle.createWritable();await writable.write(blob);await writable.close()}
+   catch(e){if(e&&e.name==="AbortError")return;throw e}
+  }else{
+   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  if($("phoneBackupStatus"))$("phoneBackupStatus").textContent="تم تجهيز النسخة الاحتياطية. تحقق من مجلد التنزيلات أو المكان الذي اخترته واحفظ الملف بأمان.";
+  toast("تم حفظ النسخة الاحتياطية");
+ }catch(e){toast("تعذر حفظ الملف: "+String(e&&e.message||"تحقق من مساحة الهاتف").slice(0,90))}
+ finally{if(button)button.disabled=false}
+}
+function validatePhoneBackup(value){
+ if(!value||value.format!==PHONE_BACKUP_FORMAT||value.version!==1||!value.data||typeof value.data!=="object")throw new Error("هذا الملف ليس نسخة احتياطية صالحة من ركن الشوكولاتة.");
+ const d=value.data;
+ if(!d.settings||typeof d.settings!=="object"||Array.isArray(d.settings)||!Array.isArray(d.items)||!Array.isArray(d.categories)||!Array.isArray(d.branches))throw new Error("النسخة ناقصة أو تالفة؛ لم يتم تغيير بيانات الموقع.");
+ if(d.items.length>10000||d.categories.length>1000||d.branches.length>1000)throw new Error("عدد العناصر غير منطقي؛ أُلغي الاستيراد.");
+ return d;
+}
+async function importPhoneBackupFile(file){
+ if(!file)return;
+ if(file.size>150*1024*1024)throw new Error("حجم النسخة أكبر من الحد المسموح (150 ميغابايت).");
+ const parsed=JSON.parse(await file.text()),data=validatePhoneBackup(parsed);
+ if(!window.confirm("سيتم استبدال بيانات الموقع الحالية بالكامل بالبيانات الموجودة في الملف، بما فيها المنتجات والأسعار والصور والإعدادات. هل تريد المتابعة؟"))return;
+ if(!sb||!cloudReady||!lastRemoteUpdatedAt)throw new Error("السحابة غير متصلة أو لم تكتمل المزامنة. أعد تحميل الموقع وانتظر اكتمال الاتصال قبل الاستيراد.");
+ const previous={S:JSON.parse(JSON.stringify(S||{})),I:JSON.parse(JSON.stringify(I||[])),C:(C||[]).slice(),B:JSON.parse(JSON.stringify(B||[]))};
+ S=JSON.parse(JSON.stringify(data.settings));I=JSON.parse(JSON.stringify(data.items));C=JSON.parse(JSON.stringify(data.categories));B=JSON.parse(JSON.stringify(data.branches));
+ const saved=await push();
+ if(!saved){
+  S=previous.S;I=previous.I;C=previous.C;B=previous.B;apply();rCats();rMenu();rBr();
+  throw new Error("لم تُرفع النسخة إلى السحابة، لذلك أعدنا بيانات الجلسة كما كانت. لم نعتبر الاستيراد ناجحاً.");
+ }
+ saveStorefrontCache();apply();rCats();rMenu();rBr();
+ if($("ssn"))$("ssn").value=S.site_name||"ركن الشوكولاتة";
+ if($("currencySelect"))$("currencySelect").value=S.currency==="syp"?"syp":"usd";
+ if($("ssf"))$("ssf").value=S.footer_desc||"";
+ if($("sso"))$("sso").checked=S.is_open!==false;
+ if($("phoneBackupStatus"))$("phoneBackupStatus").textContent="تم استيراد النسخة ومزامنتها مع السحابة بنجاح.";
+ toast("تمت استعادة النسخة الاحتياطية بنجاح");
+}
+$("exportPhoneBackup").onclick=exportPhoneBackup;
+$("importPhoneBackup").onclick=()=> $("phoneBackupFile").click();
+$("phoneBackupFile").onchange=async event=>{
+ const input=event.target,file=input.files&&input.files[0];if(!file)return;
+ const button=$("importPhoneBackup");if(button)button.disabled=true;
+ try{await importPhoneBackupFile(file)}catch(e){toast(String(e&&e.message||"تعذر استيراد النسخة").slice(0,120))}
+ finally{input.value="";if(button)button.disabled=false}
+};
+
 $("sbtn").onclick=()=>{const bar=$("sbar"),opening=getComputedStyle(bar).display==="none";bar.style.display=opening?"block":"none";if(opening){$("si").focus({preventScroll:true});bar.scrollIntoView({behavior:"smooth",block:"nearest"})}else{$("si").value="";rMenu()}};
 $("si").oninput=()=>rMenu();
 $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";apply()};
@@ -1341,5 +1412,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .cat-edit-card footer .cat-edit-save{font-size:.95rem;min-height:54px}
 @media(max-width:480px){#pm .product-save-actions{margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem}.cat-edit-card footer{bottom:-17px}}
 </style>
-</body>
+<style id="phone-backup-ui">
+#phoneBackupCard{padding:16px;border:1px solid rgba(0,155,158,.18);border-radius:20px;background:linear-gradient(145deg,#fff,#effaf8);box-shadow:0 9px 24px rgba(0,77,80,.07)}
+#phoneBackupCard .security-action{width:100%;min-height:50px;border:1px solid rgba(0,155,158,.16);border-radius:14px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 .83rem Cairo,sans-serif;cursor:pointer}
+#phoneBackupCard .security-action:disabled{opacity:.55;cursor:wait}
+#phoneBackupCard .security-copy p{line-height:1.75}
+</style></body>
 </html>
