@@ -803,7 +803,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   modal.querySelector(".crop-confirm").onclick=()=>{const button=modal.querySelector(".crop-confirm");button.disabled=true;button.textContent="جارٍ تجهيز الصورة…";try{const canvas=cropper.getCroppedCanvas({maxWidth:1100,maxHeight:1100,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"medium"});if(!canvas){finish(null);return}canvas.toBlob(blob=>{if(!blob){button.disabled=false;button.textContent="اعتماد الصورة";toast("تعذر تجهيز الصورة");return}const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.onerror=()=>{button.disabled=false;button.textContent="اعتماد الصورة";toast("تعذر قراءة الصورة")};reader.readAsDataURL(blob)},"image/jpeg",.86)}catch(e){button.disabled=false;button.textContent="اعتماد الصورة";toast("تعذر تجهيز الصورة")}};
  }catch(e){if(modal&&modal.isConnected)modal.remove();if(cropper)cropper.destroy();release();document.body.style.overflow=oldOverflow;toast(e.message||"تعذر فتح محرر الصورة");resolve(null)}
 })}
-function initSb(){try{sb=window.supabase.createClient(S.sb_url||SU,S.sb_key||SK,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}catch(e){sb=null}const cl=$("cl");if(cl)cl.textContent=sb?"جارٍ الاتصال بالسحابة…":"تعذر تهيئة السحابة"}
+function initSb(){try{sb=window.supabase.createClient(SU,SK,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}catch(e){sb=null}const cl=$("cl");if(cl)cl.textContent=sb?"جارٍ الاتصال بالسحابة…":"تعذر تهيئة السحابة"}
 async function push(){
  const snapshot={settings:JSON.parse(JSON.stringify(S||{})),items:JSON.parse(JSON.stringify(I||[])),cats:(C||[]).slice(),branches:JSON.parse(JSON.stringify(B||[]))};
  const task=async()=>{
