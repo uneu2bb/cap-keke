@@ -1418,34 +1418,32 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #phoneBackupCard .security-action:disabled{opacity:.55;cursor:wait}
 #phoneBackupCard .security-copy p{line-height:1.75}
 </style><style id="premium-entry-loader">
-#entryLoader{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;background:linear-gradient(135deg,#004D50 0%,#007A7D 48%,#009B9E 100%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#entryLoader{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,#087f81 0%,#005e61 52%,#003f42 100%);opacity:1;visibility:visible;transition:opacity .5s ease,visibility .5s ease}
 #entryLoader.done{opacity:0;visibility:hidden;pointer-events:none}
-#entryLoader .entry-brand{direction:ltr;font-family:var(--font),sans-serif;font-size:clamp(2.1rem,9vw,3.2rem);font-weight:800;letter-spacing:.015em;color:#F4FBFB;text-align:center;display:flex;justify-content:center;flex-wrap:wrap;gap:0;text-shadow:0 5px 22px rgba(0,40,42,.22)}
-#entryLoader .entry-brand span{display:inline-block;opacity:0;transform:translateY(13px) scale(.9);animation:ccLetterPulse 2.25s cubic-bezier(.2,.7,.25,1) infinite;animation-delay:calc(var(--i)*.105s);will-change:opacity,transform}
-@keyframes ccLetterPulse{0%,100%{opacity:0;transform:translateY(13px) scale(.9)}22%,68%{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){#entryLoader .entry-brand span{animation:none;opacity:1;transform:none}}
+#entryLoader:before{content:"";position:absolute;width:min(82vw,330px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(221,255,250,.13);box-shadow:0 0 0 18px rgba(221,255,250,.025),0 0 70px rgba(0,220,205,.08);pointer-events:none}
+#entryLoader .entry-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:23px}
+#entryLoader .entry-spinner{width:48px;height:48px;border-radius:50%;border:2px solid rgba(230,255,251,.2);border-top-color:#eafffb;border-right-color:#79ded5;box-shadow:0 0 22px rgba(105,229,217,.15);animation:entrySpin .95s cubic-bezier(.55,.1,.35,.9) infinite}
+#entryLoader .entry-label{font-family:var(--font),sans-serif;font-size:1.12rem;font-weight:800;letter-spacing:.01em;color:#f2fffd;text-shadow:0 3px 16px rgba(0,35,37,.24);animation:entryPulse 1.8s ease-in-out infinite}
+@keyframes entrySpin{to{transform:rotate(360deg)}}
+@keyframes entryPulse{0%,100%{opacity:.68}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#entryLoader .entry-spinner,#entryLoader .entry-label{animation:none}}
 </style>
 <div id="entryLoader" role="status" aria-live="polite">
- <div class="entry-brand" id="entryBrand" dir="ltr"></div>
+ <div class="entry-inner">
+  <div class="entry-spinner" aria-hidden="true"></div>
+  <div class="entry-label">جاري التحميل</div>
+ </div>
 </div>
 <script>
 (function(){
  const overlay=document.getElementById("entryLoader");
  if(!overlay)return;
  let finished=false;
- const brand=document.getElementById("entryBrand");
- const name="Chocolate Corner";
- Array.from(name).forEach((ch,index)=>{
-  const span=document.createElement("span");
-  span.textContent=ch===" "?"\\u00a0":ch;
-  span.style.setProperty("--i",index);
-  brand.appendChild(span);
- });
  window.finishPremiumLoader=function(){
   if(finished)return;
   finished=true;
   overlay.classList.add("done");
-  setTimeout(()=>overlay.remove(),600);
+  setTimeout(()=>overlay.remove(),550);
  };
 })();
 </script>
