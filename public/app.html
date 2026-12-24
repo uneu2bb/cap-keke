@@ -832,6 +832,57 @@ async function push(fields){
  };
  const run=pushQueue.then(task,task);pushQueue=run.then(()=>undefined,()=>undefined);return run;
 }
+
+const STOREFRONT_CACHE_KEY="rk_storefront_cache_v2";
+let cacheHydrated=false;
+function getSafeStorefrontSettings(){
+ const out={};
+ for(const key of ["site_name","is_open","currency","footer_desc","whatsapp","facebook","instagram","site_desc"]){
+  const value=S&&S[key];
+  if(typeof value==="string"&&!value.startsWith("data:"))out[key]=value;
+  else if(typeof value==="boolean"||typeof value==="number")out[key]=value;
+ }
+ return out;
+}
+function saveStorefrontCache(){
+ try{
+  const cachedItems=(I||[]).filter(item=>item&&!item.is_hidden).map(item=>{
+   const copy={...item};
+   for(const key of Object.keys(copy)){
+    if(typeof copy[key]==="string"&&/^data:image\//i.test(copy[key]))copy[key]="";
+   }
+   return copy;
+  });
+  const payload={version:2,savedAt:Date.now(),settings:getSafeStorefrontSettings(),items:cachedItems,cats:(C||[]).slice(),branches:(B||[]).slice()};
+  const serialized=JSON.stringify(payload);
+  if(serialized.length>2600000)return;
+  sessionStorage.setItem(STOREFRONT_CACHE_KEY,serialized);
+ }catch(e){}
+}
+function hydrateStorefrontCache(){
+ try{
+  const raw=sessionStorage.getItem(STOREFRONT_CACHE_KEY);
+  if(!raw)return false;
+  const cached=JSON.parse(raw);
+  if(!cached||cached.version!==2||!Array.isArray(cached.items)||!Array.isArray(cached.cats)||Date.now()-Number(cached.savedAt||0)>12*60*60*1000)return false;
+  S=Object.assign({},S,cached.settings||{});
+  I=cached.items;
+  C=cached.cats;
+  B=Array.isArray(cached.branches)?cached.branches:[];
+  cacheHydrated=true;
+  return true;
+ }catch(e){return false}
+}
+async function warmStorefrontSecuritySettings(){
+ if(!sb)return false;
+ try{
+  const{data,error}=await sb.from("capkeke_store").select("settings").eq("id","main").maybeSingle();
+  if(error||!data||!data.settings)return false;
+  S=Object.assign({},S,data.settings);
+  return true;
+ }catch(e){return false}
+}
+
 async function pull(){
  if(!sb){cloudReady=false;return false}
  cloudReady=false;
@@ -846,6 +897,7 @@ async function pull(){
   B=Array.isArray(data.branches)?data.branches:[];
   lastRemoteUpdatedAt=data.updated_at;
   cloudReady=true;
+  saveStorefrontCache();
   if($("cl"))$("cl").textContent="متصل بالسحابة ✓";
   return true;
  }catch(e){cloudReady=false;return false}
@@ -909,7 +961,7 @@ $("gb").onclick=async()=>{
   if(entered===(remote.site_password||"")){
    S.site_password=remote.site_password;S.site_auth_version=version;
    customerSessionUnlocked=true;
-   $("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";return;
+   $("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";if(cloudReady)revealApp();return;
   }
   const hash=await hashCustomerCode(entered),codes=Array.isArray(remote.customer_pass_codes)?remote.customer_pass_codes:[];
   if(!codes.some(item=>item&&item.hash===hash))throw new Error("كلمة المرور غير صحيحة أو سبق استخدامها.");
@@ -919,7 +971,7 @@ $("gb").onclick=async()=>{
   if(claimError||!claimed)throw new Error("هذا الرمز استُخدم مسبقاً. اطلب رمزاً جديداً.");
   S=Object.assign({},S,remote,{customer_pass_codes:nextCodes});save("s",S);
   customerSessionUnlocked=true;
-  $("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";
+  $("ge").style.display="none";$("gate").classList.remove("on");$("customerLogout").style.display="inline-flex";if(cloudReady)revealApp();
  }catch(err){$("ge").textContent=err.message||"كلمة المرور غير صحيحة";$("ge").style.display="block"}
  finally{codeSubmitting=false;$("gb").disabled=false;$("gb").textContent=oldLabel}
 };
@@ -1200,7 +1252,40 @@ function setupNativeBackNavigation(){
  });
 }
 function showLoadError(message){const box=$("menu");if(box)box.innerHTML='<div style="margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:center;color:var(--c0)"><strong>تعذر تحميل الأصناف</strong><p style="font-size:.82rem;color:var(--muted);margin:6px 0 12px">'+message+'</p><button type="button" class="btn btn-p" onclick="location.reload()">إعادة المحاولة</button></div>'}
-function start(){setupNativeBackNavigation();loadExternalScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(()=>{initSb();return pull()}).then(ok=>{if(!ok){showLoadError("تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}startCustomerAuthMonitor();revealApp();checkCustomerAuthVersion();try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async payload=>{if(dirty){toast("هناك تعديلات غير محفوظة؛ لم نستبدلها بتحديث خارجي");return}const remoteTime=payload.new&&payload.new.updated_at;if(remoteTime&&remoteTime===lastRemoteUpdatedAt)return;const synced=await pull();if(synced)revealApp()}).subscribe()}catch(e){}}).catch(()=>showLoadError("تعذر الاتصال بالسحابة. تحقق من الإنترنت ثم أعد المحاولة."))}
+function start(){
+ setupNativeBackNavigation();
+ const hadCache=hydrateStorefrontCache();
+ loadExternalScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(async()=>{
+  initSb();
+  let cacheShown=false;
+  const securityPromise=warmStorefrontSecuritySettings().then(ok=>{
+   if(ok&&hadCache){
+    gate();
+    if(!S.site_password||customerSessionUnlocked){revealApp();cacheShown=true}
+   }
+   return ok;
+  });
+  const dataPromise=pull();
+  const [securityOk,dataOk]=await Promise.all([securityPromise,dataPromise]);
+  if(!dataOk){
+   if(!cacheShown)showLoadError("تحقق من اتصال الإنترنت ثم أعد المحاولة.");
+   else toast("تعذر تحديث القائمة؛ نعرض آخر نسخة محفوظة مؤقتاً");
+   if(securityOk&&S.site_password&&!customerSessionUnlocked)gate();
+   return;
+  }
+  saveStorefrontCache();
+  startCustomerAuthMonitor();
+  if(!S.site_password||customerSessionUnlocked)revealApp();else gate();
+  checkCustomerAuthVersion();
+  try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async payload=>{
+   if(dirty){toast("هناك تعديلات غير محفوظة؛ لم نستبدلها بتحديث خارجي");return}
+   const remoteTime=payload.new&&payload.new.updated_at;
+   if(remoteTime&&remoteTime===lastRemoteUpdatedAt)return;
+   const synced=await pull();
+   if(synced){saveStorefrontCache();if(!S.site_password||customerSessionUnlocked)revealApp();else gate()}
+  }).subscribe()}catch(e){}
+ }).catch(()=>showLoadError("تعذر الاتصال بالسحابة. تحقق من الإنترنت ثم أعد المحاولة."))
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 </script>
 <style id="luxury-currency-picker">
