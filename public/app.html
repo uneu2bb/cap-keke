@@ -1072,7 +1072,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
      reader.onabort=()=>reject(new Error("تم إيقاف قراءة الصورة"));
      reader.readAsDataURL(blob);
     });
-    if(typeof data!=="string"||!/^data:image\\/(webp|jpeg|png);base64,/i.test(data))throw new Error("ملف الصورة الناتج غير صالح");
+    if(typeof data!=="string"||!/^data:image\/(webp|jpeg|png);base64,/i.test(data))throw new Error("ملف الصورة الناتج غير صالح");
     succeeded=true;
     finish(data);
    }catch(error){
