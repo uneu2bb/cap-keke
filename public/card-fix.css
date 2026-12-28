@@ -152,3 +152,41 @@
   max-height:70vh!important;
   background:#eef7f7!important;
 }
+
+
+/* FIX 2026-12-28: keep category image area full-height and never crop source images */
+.category-home .category-card > .category-image-stage {
+  display:flex!important;
+  flex:0 0 155px!important;
+  width:100%!important;
+  height:155px!important;
+  min-height:155px!important;
+  max-height:155px!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  align-items:center!important;
+  justify-content:center!important;
+  line-height:0!important;
+}
+.category-home .category-card > .category-image-stage > img {
+  display:block!important;
+  flex:0 0 100%!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  padding:0!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(min-width:720px){
+  .category-home .category-card > .category-image-stage {
+    flex-basis:190px!important;
+    height:190px!important;
+    min-height:190px!important;
+    max-height:190px!important;
+  }
+}
