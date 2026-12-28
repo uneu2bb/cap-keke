@@ -66,7 +66,10 @@ export async function POST(req: NextRequest) {
     }
 
     const password = String(body?.password || "");
-    if (!(await verifyPassword(password))) return json({ error: "كلمة المرور غير صحيحة" }, 401);
+    if (!(await verifyPassword(password))) {
+      if (!rateAllowed("bad-auth:" + ip, 8, 10 * 60 * 1000)) return json({ error: "محاولات كثيرة، حاول بعد قليل" }, 429);
+      return json({ error: "كلمة المرور غير صحيحة" }, 401);
+    }
 
     if (action === "verify") return json({ ok: true });
 
