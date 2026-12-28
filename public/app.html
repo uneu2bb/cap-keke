@@ -1155,7 +1155,7 @@ $("customerLogout").onclick=()=>{customerSessionUnlocked=false;gate();window.scr
 function rCats(){const el=$("cats");el.innerHTML=`<button type="button" class="tab${act==="الكل"?" on":""}" data-c="الكل">كل الأقسام</button>`+C.map(c=>`<button type="button" class="tab${act===c?" on":""}" data-c="${c}">${c}</button>`).join("");el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{act=b.dataset.c;if(act!=="الكل")history.pushState({ckView:"category",category:act},"",location.href);rCats();rMenu();if(act!=="الكل")$("menu").scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo({top:0,behavior:"smooth"})})}
 
 let menuVisibleCount=24;let menuSearchTimer=0;function rMenu(){const q=($("si").value||"").trim().toLocaleLowerCase("ar");const box=$("menu");
-if(!q&&act==="الكل"){const cats=C.filter(Boolean);box.innerHTML=cats.length?'<section class="category-gallery category-home"><h2>اختر القسم الذي تريده</h2><div class="category-grid">'+cats.map(c=>'<button type="button" class="category-card" data-open-category="'+c.replace(/"/g,"&quot;")+'"><img src="'+((S.category_images&&S.category_images[c])||PL)+'" alt="'+c+'" loading="lazy" decoding="async">'+(adm?'<span class="inline-crop-trigger" role="button" tabindex="0" aria-label="ضبط صورة القسم" data-inline-crop="category" data-category="'+c.replace(/"/g,"&quot;")+'">✎</span>':"")+'<span>'+c+'</span><small>'+I.filter(x=>x.category===c&&!x.is_hidden&&x.available!==false).length+' منتج</small></button>').join("")+'</div></section>':'<div class="category-empty">لا توجد أقسام حالياً</div>';box.querySelectorAll(".category-card img").forEach((img,index)=>{img.decoding="async";if(index<4){img.loading="eager";img.fetchPriority="high"}else{img.loading="lazy"}});box.querySelectorAll("[data-inline-crop]").forEach(b=>{const run=e=>{e.preventDefault();e.stopPropagation();openInlineImageCrop("category",b.dataset.category)};b.addEventListener("click",run);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){run(e)}})});box.querySelectorAll("[data-open-category]").forEach(b=>b.onclick=e=>{if(e.target.closest("[data-inline-crop]"))return;act=b.dataset.openCategory;history.pushState({ckView:"category",category:act},"",location.href);rCats();rMenu();box.scrollIntoView({behavior:"smooth",block:"start"})});return}
+if(!q&&act==="الكل"){const cats=C.filter(Boolean);box.innerHTML=cats.length?'<section class="category-gallery category-home"><h2>اختر القسم الذي تريده</h2><div class="category-grid">'+cats.map(c=>'<button type="button" class="category-card" data-open-category="'+c.replace(/"/g,"&quot;")+'"><span class="category-image-stage"><img src="'+((S.category_images&&S.category_images[c])||PL)+'" alt="'+c+'" loading="lazy" decoding="async"></span>'+(adm?'<span class="inline-crop-trigger" role="button" tabindex="0" aria-label="ضبط صورة القسم" data-inline-crop="category" data-category="'+c.replace(/"/g,"&quot;")+'">✎</span>':"")+'<span>'+c+'</span><small>'+I.filter(x=>x.category===c&&!x.is_hidden&&x.available!==false).length+' منتج</small></button>').join("")+'</div></section>':'<div class="category-empty">لا توجد أقسام حالياً</div>';box.querySelectorAll(".category-card img").forEach((img,index)=>{img.decoding="async";if(index<4){img.loading="eager";img.fetchPriority="high"}else{img.loading="lazy"}});box.querySelectorAll("[data-inline-crop]").forEach(b=>{const run=e=>{e.preventDefault();e.stopPropagation();openInlineImageCrop("category",b.dataset.category)};b.addEventListener("click",run);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){run(e)}})});box.querySelectorAll("[data-open-category]").forEach(b=>b.onclick=e=>{if(e.target.closest("[data-inline-crop]"))return;act=b.dataset.openCategory;history.pushState({ckView:"category",category:act},"",location.href);rCats();rMenu();box.scrollIntoView({behavior:"smooth",block:"start"})});return}
 let list=I.slice().sort((a,b)=>(a.sort||0)-(b.sort||0));if(q){list=list.filter(i=>{const name=String(i.name||"").toLocaleLowerCase("ar"),desc=String(i.description||"").toLocaleLowerCase("ar"),code=String(i.code||i.product_code||i.sku||"").trim().toLocaleLowerCase("ar");return name.includes(q)||code.includes(q)||desc.includes(q)})}else if(act!=="الكل"){list=list.filter(i=>i.category===act)}if(!adm)list=list.filter(i=>!i.is_hidden&&i.available!==false);const totalFiltered=list.length;list=list.slice(0,menuVisibleCount);if(!list.length){box.innerHTML=(act!=="الكل"?'<button type="button" class="category-back" id="categoryBack">← العودة إلى الأقسام</button>':"")+'<div style="text-align:center;padding:3.5rem 1rem;color:var(--muted);font-size:.9rem;background:var(--card);border-radius:var(--r);border:1px solid var(--line)">لا توجد منتجات في هذا القسم</div>';const cb=$("categoryBack");if(cb)cb.onclick=()=>{act="الكل";rCats();rMenu();window.scrollTo({top:0,behavior:"smooth"})};return}
 const g={};list.forEach(it=>{(g[it.category||"عام"]=g[it.category||"عام"]||[]).push(it)});let h=(!q&&act!=="الكل"?"<button type=\"button\" class=\"category-back\" id=\"categoryBack\">← العودة إلى الأقسام</button>":"");Object.keys(g).forEach(k=>{h+='<div class="sec"><h2>'+k+'</h2><div data-l="'+k+'">';g[k].forEach(it=>{h+='<article class="card'+(it.is_hidden?" hid":"")+'" data-id="'+it.id+'"><div class="cimg" data-o="'+it.id+'" style="cursor:pointer"><img src="'+(it.image||PL)+'" alt="" loading="lazy" decoding="async">'+(adm?'<button type="button" class="inline-crop-trigger" aria-label="ضبط صورة المنتج" data-inline-crop="product" data-product-id="'+it.id+'">✎</button>':"")+'<span class="price">'+pr(it)+'</span>'+(it.is_hidden&&adm?'<span class="badge">مخفي</span>':"")+(it.available===false?'<span class="badge" style="background:var(--bad)">غير متوفر</span>':"")+'</div><div class="cbody"><h4 data-o="'+it.id+'" style="cursor:pointer;flex:1">'+(it.name||"")+'</h4>'+(adm?'<button type="button" class="btn btn-s product-quick-edit" data-edit-product="'+it.id+'" style="padding:.35rem .6rem;font-size:.72rem">تعديل</button><span class="handle" title="اسحب">≡</span>':"")+'</div></article>'});h+="</div></div>"});if(totalFiltered>menuVisibleCount)h+='<div class="menu-load-more-wrap" style="display:flex;justify-content:center;padding:1rem"><button type="button" class="btn btn-p" id="menuLoadMore">عرض المزيد ('+(totalFiltered-menuVisibleCount)+')</button></div>';box.innerHTML=h;const more=$("menuLoadMore");if(more)more.onclick=()=>{menuVisibleCount+=24;rMenu()};box.querySelectorAll(".card img").forEach((img,index)=>{if(index<4){img.loading="eager";img.fetchPriority="high"}else{img.loading="lazy"}img.decoding="async"});const cb=$("categoryBack");if(cb)cb.onclick=()=>{act="الكل";rCats();rMenu();window.scrollTo({top:0,behavior:"smooth"})};box.querySelectorAll("[data-o]").forEach(el=>el.onclick=e=>{if(e.target.closest(".handle"))return;odet(el.dataset.o||el.closest("[data-id]")?.dataset.id)});box.querySelectorAll("[data-inline-crop]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openInlineImageCrop("product",b.dataset.productId)});box.querySelectorAll("[data-edit-product]").forEach(b=>b.onclick=e=>{e.stopPropagation();oPF(b.dataset.editProduct)});if(adm&&window.Sortable)box.querySelectorAll("[data-l]").forEach(l=>{Sortable.create(l,{animation:150,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...l.querySelectorAll("[data-id]")].map(x=>x.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;const b=$("svp");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})})}
 
@@ -1239,56 +1239,61 @@ function rAP(){
  if(window.Sortable&&s.length)Sortable.create(el,{animation:150,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:2,onEnd:()=>{const ids=[...el.querySelectorAll("[data-id]")].map(x=>x.dataset.id);I=I.map(it=>{const i=ids.indexOf(it.id);if(i>=0)it.sort=i;return it});dirty=1;const b=$("svp");if(b)b.style.display="";toast("رتّب منتجات هذا القسم ثم اضغط حفظ")}})
 }
 
+
 let inlineCropSession=null;
 function openInlineImageCrop(kind,id){
  if(!adm)return;
+ if(inlineCropSession){inlineCropSession.cancel();return}
  const product=kind==="product"?I.find(x=>String(x.id)===String(id)):null;
  if(kind==="product"&&!product)return;
  const source=kind==="product"?(product.image||PL):((S.category_images&&S.category_images[id])||PL);
- const host=kind==="product"?document.querySelector('.card[data-id="'+CSS.escape(String(id))+'"] .cimg'):document.querySelector('.category-home .category-card[data-open-category="'+CSS.escape(String(id))+'"]');
- const img=host&&host.querySelector("img");if(!img)return;
- const rect=img.getBoundingClientRect(),ratio=Math.max(.35,Math.min(3,(rect.width||240)/(rect.height||160)));
- const modal=document.createElement("div");modal.className="inline-crop-modal";modal.dir="rtl";
- modal.innerHTML='<section class="inline-crop-panel" role="dialog" aria-modal="true"><header><div><small>تحرير مباشر داخل البطاقة</small><h3>ضبط الصورة</h3></div><button type="button" class="inline-crop-close" data-cancel>×</button></header><div class="inline-crop-stage" data-stage><img alt="معاينة القص"><div class="inline-crop-grid"></div></div><div class="inline-crop-zoom"><button type="button" data-minus>−</button><input type="range" min="1" max="3" step=".01" value="1" data-zoom><button type="button" data-plus>+</button><output data-value>100%</output></div><div class="inline-crop-actions"><button type="button" class="inline-crop-reset" data-reset>إعادة ضبط</button><button type="button" class="inline-crop-cancel" data-cancel>إلغاء</button><button type="button" class="inline-crop-save" data-save>حفظ</button></div><p class="inline-crop-help">اسحب الصورة لتحديد الجزء الظاهر، واستخدم التكبير أو قرّب إصبعين.</p></section>';
- document.body.appendChild(modal);
- const stage=modal.querySelector("[data-stage]"),preview=stage.querySelector("img"),slider=modal.querySelector("[data-zoom]"),output=modal.querySelector("[data-value]"),save=modal.querySelector("[data-save]");
- stage.style.aspectRatio=String(ratio);
- const image=new Image();image.decoding="async";image.crossOrigin="anonymous";let state={zoom:1,x:0,y:0,base:1,w:0,h:0,sw:0,sh:0},pointers=new Map(),pinch=null,closed=false;
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function draw(){const w=state.w*state.base*state.zoom,h=state.h*state.base*state.zoom;state.x=clamp(state.x,state.sw-w,0);state.y=clamp(state.y,state.sh-h,0);preview.style.width=w+"px";preview.style.height=h+"px";preview.style.left=state.x+"px";preview.style.top=state.y+"px";slider.value=state.zoom;output.value=Math.round(state.zoom*100)+"%"}
- function measure(){const r=stage.getBoundingClientRect();state.sw=r.width;state.sh=r.height;state.base=Math.max(state.sw/state.w,state.sh/state.h);state.x=(state.sw-state.w*state.base)/2;state.y=(state.sh-state.h*state.base)/2;draw()}
- function zoomTo(z,cx=state.sw/2,cy=state.sh/2){const before=state.base*state.zoom,after=state.base*clamp(z,1,3),f=after/before;state.x=cx-(cx-state.x)*f;state.y=cy-(cy-state.y)*f;state.zoom=clamp(z,1,3);draw()}
- function close(){if(closed)return;closed=true;window.removeEventListener("resize",measure);modal.remove();inlineCropSession=null}
- modal.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=close);
- image.onload=()=>{state.w=image.naturalWidth;state.h=image.naturalHeight;preview.src=image.src;requestAnimationFrame(measure)};
- image.onerror=()=>{toast("تعذر تحميل الصورة الحالية");close()};image.src=source;
- slider.oninput=()=>zoomTo(Number(slider.value));
- modal.querySelector("[data-minus]").onclick=()=>zoomTo(state.zoom-.15);modal.querySelector("[data-plus]").onclick=()=>zoomTo(state.zoom+.15);
- modal.querySelector("[data-reset]").onclick=()=>{state.zoom=1;state.x=(state.sw-state.w*state.base)/2;state.y=(state.sh-state.h*state.base)/2;draw()};
- stage.addEventListener("pointerdown",e=>{if(!state.w)return;stage.style.touchAction="none";stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z:state.zoom,cx:(a[0].x+a[1].x)/2-stage.getBoundingClientRect().left,cy:(a[0].y+a[1].y)/2-stage.getBoundingClientRect().top}}});
- stage.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinch){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoomTo(pinch.z*d/Math.max(1,pinch.d),pinch.cx,pinch.cy)}else{state.x+=e.clientX-prev.x;state.y+=e.clientY-prev.y;draw()}});
- const release=e=>{pointers.delete(e.pointerId);if(!pointers.size){stage.style.touchAction="";pinch=null}else if(pointers.size<2)pinch=null};stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);stage.addEventListener("lostpointercapture",release);
- stage.addEventListener("wheel",e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomTo(state.zoom+(e.deltaY<0?.1:-.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
- window.addEventListener("resize",measure,{passive:true});
- const original=kind==="product"?product.image:(S.category_images&&S.category_images[id])||"";
- save.onclick=async()=>{if(!adm||closed||!state.w)return;save.disabled=true;save.textContent="جارٍ التجهيز…";let canvas;
+ const host=kind==="product"?document.querySelector('.card[data-id="'+CSS.escape(String(id))+'"] .cimg'):document.querySelector('.category-home .category-card[data-open-category="'+CSS.escape(String(id))+'"] .category-image-stage');
+ const img=host&&host.querySelector("img");if(!host||!img)return;
+ const original=img.src,oldStyle=img.getAttribute("style")||"",rect=host.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const image=new Image();image.crossOrigin="anonymous";image.decoding="async";
+ let w=0,h=0,x=0,y=0,zoom=1.12,base=1,closed=false,drag=null;
+ const isCategory=kind==="category",fit=isCategory?"cover":"contain";
+ host.classList.add("inline-drag-active");
+ host.style.position="relative";host.style.overflow="hidden";host.style.touchAction="pan-y";
+ img.style.position="absolute";img.style.maxWidth="none";img.style.maxHeight="none";img.style.width="100%";img.style.height="100%";img.style.left="0";img.style.top="0";img.style.objectFit=fit;img.style.transition="none";img.style.userSelect="none";img.style.webkitUserDrag="none";
+ const controls=document.createElement("div");controls.className="inline-drag-controls";controls.innerHTML='<button type="button" data-drag-reset>إعادة</button><button type="button" data-drag-cancel>إلغاء</button><button type="button" data-drag-save>حفظ الصورة</button>';
+ host.appendChild(controls);
+ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+ function draw(){const sw=host.clientWidth,sh=host.clientHeight,iw=w*base*zoom,ih=h*base*zoom;x=clamp(x,sw-iw,0);y=clamp(y,sh-ih,0);img.style.width=iw+"px";img.style.height=ih+"px";img.style.left=x+"px";img.style.top=y+"px";img.style.objectFit="fill"}
+ function layout(){const sw=host.clientWidth,sh=host.clientHeight;base=fit==="cover"?Math.max(sw/w,sh/h):Math.min(sw/w,sh/h);zoom=1.12;x=(sw-w*base*zoom)/2;y=(sh-h*base*zoom)/2;draw()}
+ function finish(){if(closed)return;closed=true;host.classList.remove("inline-drag-active");host.style.touchAction="";img.setAttribute("style",oldStyle);controls.remove();inlineCropSession=null}
+ function cancel(){finish();img.src=original}
+ image.onload=()=>{w=image.naturalWidth;h=image.naturalHeight;layout()};
+ image.onerror=()=>{toast("تعذر تحميل الصورة للتحرير");cancel()};
+ image.src=source;
+ host.addEventListener("pointerdown",onDown);host.addEventListener("pointermove",onMove);host.addEventListener("pointerup",onUp);host.addEventListener("pointercancel",onUp);
+ function onDown(e){if(e.target.closest(".inline-drag-controls"))return;if(!w)return;e.preventDefault();host.style.touchAction="none";host.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:x,oy:y}}
+ function onMove(e){if(!drag||drag.id!==e.pointerId)return;e.preventDefault();x=drag.ox+e.clientX-drag.x;y=drag.oy+e.clientY-drag.y;draw()}
+ function onUp(e){if(drag&&drag.id===e.pointerId){drag=null;host.style.touchAction="none"}}
+ controls.querySelector("[data-drag-cancel]").onclick=cancel;
+ controls.querySelector("[data-drag-reset]").onclick=()=>{if(w)layout()};
+ controls.querySelector("[data-drag-save]").onclick=async()=>{
+  const button=controls.querySelector("[data-drag-save]");if(!w||closed)return;
+  button.disabled=true;button.textContent="جارٍ الحفظ…";let canvas;
   try{
-   const width=Math.min(800,Math.max(240,Math.round(state.sw*2))),height=Math.max(1,Math.round(width*state.sh/state.sw));
-   canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("تعذر تجهيز الصورة");
-   const k=state.base*state.zoom,sx=clamp(-state.x/k,0,state.w-state.sw/k),sy=clamp(-state.y/k,0,state.h-state.sh/k),sw=Math.min(state.w-sx,state.sw/k),sh=Math.min(state.h-sy,state.sh/k);
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(image,sx,sy,sw,sh,0,0,width,height);
+   const sw=host.clientWidth,sh=host.clientHeight,outW=Math.min(800,Math.max(240,Math.round(sw*2))),outH=Math.max(1,Math.round(outW*sh/sw));
+   const k=base*zoom,sx=clamp(-x/k,0,w-sw/k),sy=clamp(-y/k,0,h-sh/k),cropW=Math.min(w-sx,sw/k),cropH=Math.min(h-sy,sh/k);
+   canvas=document.createElement("canvas");canvas.width=outW;canvas.height=outH;
+   const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("تعذر تجهيز الصورة");
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(image,sx,sy,cropW,cropH,0,0,outW,outH);
    const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error("تعذر تصدير الصورة")),"image/webp",.84));
    const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(Error("تعذر قراءة الصورة"));fr.readAsDataURL(blob)});
    const oldImages={...(S.category_images||{})},oldImage=product&&product.image;
-   if(kind==="product")product.image=data;else S.category_images={...oldImages,[id]:data};
-   img.src=data;save.textContent="جارٍ الحفظ…";
-   const ok=await push(kind==="product"?["items"]:["settings"]);
-   if(!ok){if(kind==="product")product.image=oldImage;else S.category_images=oldImages;img.src=original||PL;toast("تعذر الحفظ السحابي؛ أُعيدت الصورة السابقة");save.disabled=false;save.textContent="حفظ";return}
-   close();rMenu();if(kind==="category")rCats();toast("تم حفظ ضبط الصورة بنجاح");
-  }catch(e){toast(String(e&&e.message||"تعذر حفظ الصورة").slice(0,100));save.disabled=false;save.textContent="حفظ"}
+   if(isCategory){S.category_images={...oldImages,[id]:data}}else{product.image=data}
+   img.src=data;
+   const ok=await push(isCategory?["settings"]:["items"]);
+   if(!ok){if(isCategory)S.category_images=oldImages;else product.image=oldImage;img.src=original;button.disabled=false;button.textContent="حفظ الصورة";toast("فشل الحفظ؛ تمت إعادة الصورة السابقة");return}
+   finish();rMenu();if(isCategory)rCats();toast("تم حفظ موضع الصورة");
+  }catch(error){button.disabled=false;button.textContent="حفظ الصورة";toast(String(error&&error.message||"تعذر حفظ الصورة").slice(0,100))}
   finally{if(canvas){canvas.width=canvas.height=1}}
  };
- inlineCropSession={close};
+ inlineCropSession={cancel};
 }
 
 function openCategoryEditor(index){
@@ -1616,18 +1621,19 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #phoneBackupCard .security-action:disabled{opacity:.55;cursor:wait}
 #phoneBackupCard .security-copy p{line-height:1.75}
 </style><style id="inline-image-crop">
-.inline-crop-trigger{position:absolute;z-index:8;top:9px;right:9px;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);border-radius:12px;background:rgba(0,77,80,.88);color:#fff;font:900 18px/1 var(--font);box-shadow:0 4px 13px rgba(0,0,0,.2);cursor:pointer;backdrop-filter:blur(8px)}
+.inline-crop-trigger{position:absolute;z-index:8;top:9px;right:9px;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);border-radius:12px;background:rgba(0,77,80,.9);color:#fff;font:900 18px/1 var(--font);box-shadow:0 4px 13px rgba(0,0,0,.2);cursor:pointer}
 .category-home .category-card{position:relative}
-.inline-crop-modal{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,30,31,.72);backdrop-filter:blur(8px)}
-.inline-crop-panel{width:min(100%,520px);max-height:94dvh;overflow:auto;padding:18px;border-radius:24px;background:linear-gradient(155deg,#fff,#effaf8);box-shadow:0 24px 70px rgba(0,0,0,.28);color:var(--c0)}
-.inline-crop-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.inline-crop-panel header small{font-size:.72rem;color:var(--c2);font-weight:800}.inline-crop-panel header h3{font-size:1.15rem;font-weight:900}
-.inline-crop-close{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--c0);font-size:25px}
-.inline-crop-stage{position:relative;width:100%;max-height:54dvh;overflow:hidden;border-radius:17px;background:#d9eeee;touch-action:pan-y;isolation:isolate}
-.inline-crop-stage img{position:absolute;max-width:none;max-height:none;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.inline-crop-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33.1%,rgba(255,255,255,.7) 33.3%,transparent 33.6%,transparent 66.4%,rgba(255,255,255,.7) 66.6%,transparent 66.9%),linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.7) 33.3%,transparent 33.6%,transparent 66.4%,rgba(255,255,255,.7) 66.6%,transparent 66.9%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
-.inline-crop-zoom{display:flex;align-items:center;gap:9px;margin:15px 0 12px}.inline-crop-zoom button{flex:0 0 38px;height:38px;border:0;border-radius:12px;background:var(--soft);color:var(--c0);font-size:22px;font-weight:900}.inline-crop-zoom input{flex:1;min-width:0;accent-color:var(--c1)}.inline-crop-zoom output{min-width:48px;text-align:center;font-size:.75rem;font-weight:900;color:var(--c2)}
-.inline-crop-actions{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}.inline-crop-actions button{min-height:46px;border:0;border-radius:13px;font:800 .84rem var(--font)}.inline-crop-reset,.inline-crop-cancel{background:#e6f5f2;color:#126e6a}.inline-crop-save{background:linear-gradient(135deg,#087d79,#10a49e);color:#fff}.inline-crop-help{margin-top:11px;color:var(--muted);font-size:.72rem;line-height:1.7}
+.category-image-stage{position:relative;display:block;width:100%;height:clamp(145px,22vw,230px);overflow:hidden;background:var(--soft)}
+.category-image-stage img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.inline-drag-active{outline:3px solid #10a49e;outline-offset:-3px;cursor:grab}
+.inline-drag-active img{touch-action:none}
+.inline-drag-controls{position:absolute;z-index:12;left:7px;right:7px;bottom:7px;display:flex;justify-content:center;gap:6px;padding:6px;border-radius:12px;background:rgba(0,48,49,.88);backdrop-filter:blur(8px)}
+.inline-drag-controls button{flex:1;min-height:35px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:#fff;color:#075b59;font:800 .72rem var(--font);padding:3px 5px}
+.inline-drag-controls button[data-drag-save]{background:#0da29a;color:#fff}
+.inline-drag-controls button:disabled{opacity:.65}
+.product-quick-edit{display:inline-flex!important;align-items:center;justify-content:center;min-width:58px;min-height:36px;position:relative;z-index:3;flex:0 0 auto;border-radius:10px!important;font-weight:900!important;white-space:nowrap}
+.cbody{min-height:68px;align-items:center}
 .cbody h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:3.1em;line-height:1.55}
-@media(max-width:480px){.inline-crop-panel{padding:14px;border-radius:20px}}
+@media(max-width:650px){.category-image-stage{height:155px}.inline-drag-controls button{font-size:.68rem}}
 </style></body>
 </html>
