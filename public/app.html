@@ -1448,7 +1448,22 @@ $("psv").onclick=async()=>{
  }catch(e){I=oldItems;toast("تعذر رفع الصور أو حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,100))}
  finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}
 };
-$("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;S.currency=$("currencySelect")?.value==="syp"?"syp":"usd";S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";const ok=await push();if(ok){apply();toast("تم حفظ الإعدادات على السحابة")}else toast("لم يتم حفظ الإعدادات؛ أعد المحاولة")};
+$("svs").onclick=async()=>{
+ try{
+  S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;S.currency=$("currencySelect")?.value==="syp"?"syp":"usd";S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;
+  if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();
+  if(pcv)S.cover=await uploadImageDataUrl(pcv,"branding");if(plv)S.logo=await uploadImageDataUrl(plv,"branding");
+  const np=$("sap").value.trim();
+  if(np){
+   if(np.length<8){toast("كلمة مرور لوحة التحكم يجب أن تكون 8 أحرف على الأقل");return}
+   await adminSecureRequest({action:"change-password",password:adminUploadPassword,newPassword:np});
+   adminUploadPassword=np;
+  }
+  delete S.admin_password;$("sap").value="";pcv="";plv="";
+  const ok=await push();
+  if(ok){apply();toast("تم حفظ الإعدادات والصور السحابية بأمان")}else toast("لم يتم حفظ الإعدادات؛ أعد المحاولة");
+ }catch(e){toast(String(e&&e.message||"تعذر حفظ الإعدادات").slice(0,110))}
+};
 $("generateCustomerCode").onclick=async()=>{
  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(9));const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
  try{const hash=await hashCustomerCode(code);const previous=Array.isArray(S.customer_pass_codes)?S.customer_pass_codes:[];S.customer_pass_codes=[...previous,{hash,created_at:new Date().toISOString()}];const ok=await push();if(!ok){S.customer_pass_codes=previous;toast("تعذر حفظ الرمز في السحابة؛ لم يتم توليده");return}$("customerCodeValue").textContent=code;$("customerCodeResult").style.display="block";toast("تم توليد كلمة مرور صالحة لمرة واحدة")}catch(e){toast("تعذر توليد كلمة المرور")}
