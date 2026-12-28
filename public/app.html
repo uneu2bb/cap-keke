@@ -694,7 +694,7 @@ footer{padding:2.4rem 1rem 4rem}
   .sec [data-l] > .card { transition: none; }
 }
 </style>
-</head>
+<link rel="stylesheet" href="/card-fix.css?v=20261228l"></head>
 <body>
 
 <div id="gate"><div class="box">
@@ -909,9 +909,14 @@ const PL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80
 let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,adminUploadPassword="",authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null;
 const $=id=>document.getElementById(id);
 async function adminSecureRequest(payload){
- const response=await fetch("/api/admin/secure",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",credentials:"same-origin",body:JSON.stringify(payload)});
- let result={};try{result=await response.json()}catch(e){}
- if(!response.ok)throw new Error(result.error||"تعذر تنفيذ العملية الآمنة");
+ let response;
+ try{
+  response=await fetch("/api/admin/secure",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",credentials:"same-origin",body:JSON.stringify(payload)});
+ }catch(e){throw new Error("تعذر الاتصال بخدمة لوحة التحكم. تحقق من الإنترنت ثم أعد المحاولة.");}
+ const raw=await response.text();
+ let result={};try{result=raw?JSON.parse(raw):{}}catch(e){}
+ if(!response.ok)throw new Error(result.error||("تعذر تنفيذ العملية الآمنة (HTTP "+response.status+"). أعد تحميل الموقع وحاول مجدداً."));
+ if(!raw||typeof result!=="object")throw new Error("استجابة غير صالحة من خدمة لوحة التحكم. أعد تحميل الموقع.");
  return result;
 }
 async function uploadImageDataUrl(value,folder){
