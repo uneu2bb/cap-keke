@@ -904,7 +904,7 @@ footer{padding:2.4rem 1rem 4rem}
 <div class="toast" id="toast"></div>
 
 <script>
-const LS="ck5_",DEF="121130",SU="https://nrdoxfldupqgqjoohkww.supabase.co",SK="sb_publishable_Z7hIkARWkd9w8OlrgTvKQA_NlI3TObN";
+const LS="ck5_",SU="https://nrdoxfldupqgqjoohkww.supabase.co",SK="sb_publishable_Z7hIkARWkd9w8OlrgTvKQA_NlI3TObN";
 const PL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect fill='%23E1F6F6' width='800' height='500'/%3E%3C/svg%3E";
 let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,adminUploadPassword="",authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null;
 const $=id=>document.getElementById(id);
@@ -1558,7 +1558,7 @@ $("sbtn").onclick=()=>{const bar=$("sbar"),opening=getComputedStyle(bar).display
 $("si").oninput=()=>{menuVisibleCount=24;clearTimeout(menuSearchTimer);menuSearchTimer=setTimeout(()=>rMenu(),180)};
 $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";apply()};
 $("sso").onchange=async()=>{const old={...S};S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;const ok=await push();if(ok){apply();toast("تم تحديث حالة "+S.site_name+" على السحابة")}else{S=old;$("sso").checked=S.is_open!==false;apply();toast("لم يتم الحفظ السحابي؛ لم نعتمد التغيير")}};
-S={site_name:"ركن الشوكولاتة",admin_password:DEF,is_open:true,currency:"usd",footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
+S={site_name:"ركن الشوكولاتة",is_open:true,currency:"usd",footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
 function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");gate();}
 window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;});
 window.addEventListener("pageshow",e=>{if(e.persisted){customerSessionUnlocked=false;gate()}});
