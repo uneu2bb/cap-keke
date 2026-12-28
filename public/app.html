@@ -915,7 +915,7 @@ async function adminSecureRequest(payload){
  return result;
 }
 async function uploadImageDataUrl(value,folder){
- if(typeof value!=="string"||!value.startsWith("data:"))return value||"";
+ if(typeof value!=="string"||!value.startsWith("data:"))return value||"";if(value===PL)return "";
  if(!adminUploadPassword)throw new Error("انتهت جلسة لوحة التحكم؛ سجّل الدخول مجدداً");
  const result=await adminSecureRequest({action:"upload",password:adminUploadPassword,dataUrl:value,folder});
  if(!result.url)throw new Error("لم يرجع التخزين رابط الصورة");
