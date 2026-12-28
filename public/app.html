@@ -1429,11 +1429,24 @@ async function chooseProductImage(input,slot){const f=input.files&&input.files[0
 $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,1300);d=await crop(d,2.5);if(!d)return;pcv=d;toast("غلاف جاهز")};
 $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,900,.9);d=await crop(d,1);if(!d)return;plv=d;toast("شعار جاهز")};
 $("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;const old=I.slice();I=I.filter(x=>x.id!==eid);const saved=await push();if(!saved){I=old;toast("تعذر حذف الصنف من السحابة؛ لم يتم اعتماد الحذف");return}close("pm");rMenu();rAP();toast("تم الحذف من السحابة")};
-$("psv").onclick=async()=>{const saveButton=$("psv");if(saveButton.disabled)return;const name=$("pn").value.trim();if(!name){toast("أدخل الاسم");return}
+$("psv").onclick=async()=>{
+ const saveButton=$("psv");if(saveButton.disabled)return;const name=$("pn").value.trim();if(!name){toast("أدخل الاسم");return}
  const code=$("pCode").value.trim().toUpperCase();
  if(code&&!/^[A-Z0-9]{4}$/.test(code)){toast("الكود يجب أن يتكون من 4 أحرف أو أرقام");return}
  if(code&&I.some(x=>x.id!==eid&&String(x.code||"").toUpperCase()===code)){toast("هذا الكود مستخدم لمنتج آخر؛ اختر كوداً مختلفاً");return}
- const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;const image=pi||oldProduct?.image||"";const images=[image,pi2,pi3].filter(Boolean);const p={name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images,available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}saveButton.disabled=true;saveButton.textContent="جارٍ حفظ المنتج والصور…";try{const saved=await push(["items"]);if(!saved){I=oldItems;toast("لم يتم الحفظ على السحابة؛ بقيت النافذة مفتوحة. اضغط حفظ بعد التأكد من الاتصال.");return}close("pm");rMenu();rAP();toast("تم حفظ المنتج والصور الثلاث على السحابة")}catch(e){I=oldItems;toast("تعذر إكمال حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,90))}finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}};
+ const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;
+ saveButton.disabled=true;saveButton.textContent="جارٍ رفع الصور وحفظ المنتج…";
+ try{
+  const raw=[pi||oldProduct?.image||"",pi2||oldProduct?.images?.[1]||"",pi3||oldProduct?.images?.[2]||""];
+  const images=await Promise.all(raw.map(value=>uploadImageDataUrl(value,"products")));
+  const image=images[0]||"";
+  const p={name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images:images.filter(Boolean),available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};
+  if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}
+  const saved=await push(["items"]);if(!saved){I=oldItems;toast("لم يتم الحفظ على السحابة؛ بقيت النافذة مفتوحة. اضغط حفظ بعد التأكد من الاتصال.");return}
+  close("pm");rMenu();rAP();toast("تم حفظ المنتج وروابط صوره السحابية");
+ }catch(e){I=oldItems;toast("تعذر رفع الصور أو حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,100))}
+ finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}
+};
 $("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;S.currency=$("currencySelect")?.value==="syp"?"syp":"usd";S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";const ok=await push();if(ok){apply();toast("تم حفظ الإعدادات على السحابة")}else toast("لم يتم حفظ الإعدادات؛ أعد المحاولة")};
 $("generateCustomerCode").onclick=async()=>{
  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(9));const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
