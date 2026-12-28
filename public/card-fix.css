@@ -698,3 +698,72 @@
   white-space: nowrap !important;
   line-height: 1.4 !important;
 }
+
+
+/* CATEGORY / PRODUCT CARD PARITY — same image ratio and title rhythm */
+.category-home .category-card,
+.category-gallery .category-card{
+  padding:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  min-width:0!important;
+}
+.category-home .category-card > .category-image-stage,
+.category-gallery .category-card > .category-image-stage{
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:4/3!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  position:relative!important;
+  background:#eef7f7!important;
+}
+.category-home .category-card > .category-image-stage > img,
+.category-gallery .category-card > .category-image-stage > img{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.category-home .category-card > span:not(.category-image-stage):not(.inline-crop-trigger),
+.category-gallery .category-card > span:not(.category-image-stage):not(.inline-crop-trigger){
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  line-clamp:2!important;
+  min-width:0!important;
+  min-height:2.7em!important;
+  max-height:2.7em!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:normal!important;
+  line-height:1.35!important;
+  margin:0!important;
+  padding:10px 12px 4px!important;
+  font-weight:800!important;
+  font-size:.92rem!important;
+  text-align:center!important;
+}
+.category-home .category-card > small,
+.category-gallery .category-card > small{
+  margin:0!important;
+  padding:2px 12px 10px!important;
+  min-height:0!important;
+  font-size:.72rem!important;
+  line-height:1.5!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
