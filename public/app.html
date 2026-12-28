@@ -1005,7 +1005,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   await Promise.all([loadExternalScript("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"),loadExternalStyle("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css")]);
   if(!window.Cropper)throw new Error("محرر الصور غير جاهز");
   const sourceImage=new Image();sourceImage.decoding="async";
-  const isRemoteSource=/^https?:\\/\\//i.test(String(d||""));
+  const isRemoteSource=/^https?:\/\//i.test(String(d||""));
   if(isRemoteSource)sourceImage.crossOrigin="anonymous";
   sourceImage.src=d;
   try{
