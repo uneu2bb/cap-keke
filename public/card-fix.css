@@ -223,3 +223,143 @@
 .sec [data-l] > .card > .cbody{flex:1 0 auto!important;min-height:66px!important;padding:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
 .sec [data-l] > .card > .cbody h4{flex:1 1 auto!important;min-width:0!important;text-align:center!important;line-height:1.35!important;max-height:2.7em!important;overflow:hidden!important}
 @media(min-width:720px){.sec [data-l]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}.sec [data-l] > .card > .cimg{flex-basis:220px!important;height:220px!important;min-height:220px!important;max-height:220px!important}}
+
+
+/* 2026-12-28 — unified full-bleed card images across category, product and search grids */
+.category-home .category-grid,
+.category-gallery .category-grid,
+.sec [data-l]{
+  align-items:stretch!important;
+  grid-auto-rows:1fr!important;
+}
+
+/* Category cards: identical 4:3 image frame, edge-to-edge fill */
+.category-home .category-card,
+.category-gallery .category-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:stretch!important;
+  height:100%!important;
+  min-width:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.category-home .category-card > .category-image-stage,
+.category-gallery .category-card > .category-image-stage,
+.category-home .category-card > img,
+.category-gallery .category-card > img{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  aspect-ratio:4/3!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  border-radius:0!important;
+}
+.category-home .category-card > .category-image-stage > img,
+.category-gallery .category-card > .category-image-stage > img,
+.category-home .category-card > img,
+.category-gallery .category-card > img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+}
+.category-home .category-card > span:not(.inline-crop-trigger),
+.category-gallery .category-card > span:not(.inline-crop-trigger){
+  flex:0 0 auto!important;
+  min-height:2.7em!important;
+  max-height:2.7em!important;
+  overflow:hidden!important;
+  line-height:1.35!important;
+}
+.category-home .category-card > small,
+.category-gallery .category-card > small{
+  margin-top:auto!important;
+  min-height:2.2em!important;
+}
+
+/* Product cards (including the same cards used by search results) */
+.sec [data-l] > .card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:stretch!important;
+  height:100%!important;
+  min-width:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.sec [data-l] > .card > .cimg{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:4/3!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+.sec [data-l] > .card > .cimg > img{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.sec [data-l] > .card > .cbody{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  min-width:0!important;
+  min-height:66px!important;
+  padding:10px 12px!important;
+  gap:8px!important;
+}
+.sec [data-l] > .card > .cbody h4{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:2.7em!important;
+  overflow:hidden!important;
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  line-clamp:2!important;
+  text-overflow:ellipsis!important;
+}
+@media(max-width:650px){
+  .category-home .category-card > .category-image-stage,
+  .category-gallery .category-card > .category-image-stage,
+  .category-home .category-card > img,
+  .category-gallery .category-card > img{
+    aspect-ratio:4/3!important;
+  }
+}
