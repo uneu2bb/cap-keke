@@ -17,25 +17,22 @@ html,body{margin:0;height:100%;background:#f5fbfb}
 <script>
 (async function(){
   try{
-    var r = await fetch('/app.html?build=20261228c', {cache:'no-store'});
+    var r = await fetch('/app.html?build=20261228d', {cache:'no-store'});
     if(!r.ok) throw new Error('app');
     var html = await r.text();
     if(!html || html.length < 5000) throw new Error('short');
 
-    // CSS fix for cards
-    if(html.indexOf('card-fix.css') < 0){
-      html = html.replace('</head>', '<link rel="stylesheet" href="/card-fix.css?v=20261228c"></head>');
+    // Always force latest card CSS (replace or inject)
+    if(html.indexOf('card-fix.css') >= 0){
+      html = html.replace(/card-fix\.css\?v=[^"']+/g, 'card-fix.css?v=20261228d');
+    } else {
+      html = html.replace('</head>', '<link rel="stylesheet" href="/card-fix.css?v=20261228d"></head>');
     }
 
-    // Track cloud item count after pull
     html = html.split('I=Array.isArray(data.items)?data.items:[];').join('I=Array.isArray(data.items)?data.items:[];window.__lastCloudItemCount=I.length;');
 
-    // Save protection: warn if local items shrink a lot
     var pushMarker = 'function push(fields){';
     var pi = html.indexOf(pushMarker);
-    if(pi >= 0 && html.indexOf('__lastCloudItemCount') < 0){
-      /* already handled by join above for pull; add guard after push(fields){ */
-    }
     if(pi >= 0 && html.indexOf('تحذير: عدد المنتجات') < 0){
       html = html.slice(0, pi + pushMarker.length) +
         'const selected0=Array.isArray(fields)&&fields.length?fields:["settings","items","cats","branches"];' +
@@ -46,7 +43,6 @@ html,body{margin:0;height:100%;background:#f5fbfb}
         html.slice(pi + pushMarker.length);
     }
 
-    // Relax category matching so products appear under close category names
     html = html.split('I.filter(x=>x.category===c&&!x.is_hidden&&x.available!==false).length')
       .join('I.filter(x=>{const xc=String(x.category||"").trim();const cc=String(c||"").trim();return (xc===cc||xc.includes(cc)||cc.includes(xc))&&!x.is_hidden&&x.available!==false}).length');
     html = html.split('else if(act!=="الكل"){list=list.filter(i=>i.category===act)}')
@@ -57,7 +53,7 @@ html,body{margin:0;height:100%;background:#f5fbfb}
     document.close();
   }catch(e){
     console.error(e);
-    location.replace('/app.html?build=20261228c');
+    location.replace('/app.html?build=20261228d');
   }
 })();
 </script>
