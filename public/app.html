@@ -1311,9 +1311,10 @@ function openInlineImageCrop(kind,id){
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(image,sx,sy,cropW,cropH,0,0,outW,outH);
    const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error("تعذر تصدير الصورة")),"image/webp",.84));
    const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(Error("تعذر قراءة الصورة"));fr.readAsDataURL(blob)});
+   const storedUrl=await uploadImageDataUrl(data,isCategory?"categories":"products");
    const oldImages={...(S.category_images||{})},oldImage=product&&product.image;
-   if(isCategory){S.category_images={...oldImages,[id]:data}}else{product.image=data}
-   img.src=data;
+   if(isCategory){S.category_images={...oldImages,[id]:storedUrl}}else{product.image=storedUrl}
+   img.src=storedUrl;
    const ok=await push(isCategory?["settings"]:["items"]);
    if(!ok){if(isCategory)S.category_images=oldImages;else product.image=oldImage;img.src=original;button.disabled=false;button.textContent="حفظ الصورة";toast("فشل الحفظ؛ تمت إعادة الصورة السابقة");return}
    finish();rMenu();if(isCategory)rCats();toast("تم حفظ موضع الصورة");
