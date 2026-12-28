@@ -1038,7 +1038,9 @@ function hydrateStorefrontCache(){
 async function warmStorefrontSecuritySettings(){
  if(!sb)return false;
  try{
-  const{data,error}=await sb.from("capkeke_store").select("settings").eq("id","main").maybeSingle();
+  let q=sb.from("capkeke_store").select("settings").eq("id","main").maybeSingle();
+  if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(5000));
+  const{data,error}=await q;
   if(error||!data||!data.settings)return false;
   S=Object.assign({},S,data.settings);
   return true;
@@ -1552,20 +1554,17 @@ function showLoadError(message){;const box=$("menu");if(box)box.innerHTML='<div 
 function start(){
  setupNativeBackNavigation();
  const hadCache=hydrateStorefrontCache();
- loadExternalScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(async()=>{
+ let cacheShown=false;
+ // Render the last saved storefront immediately while cloud requests connect.
+ if(hadCache){revealApp();cacheShown=true}
+ const scriptTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("script-timeout")),8000));
+ Promise.race([loadExternalScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"),scriptTimeout]).then(async()=>{
   initSb();
-  let cacheShown=false;
-  const securityPromise=warmStorefrontSecuritySettings().then(ok=>{
-   if(ok&&hadCache){
-    gate();
-    if(!S.site_password||customerSessionUnlocked){revealApp();cacheShown=true}
-   }
-   return ok;
-  });
+  const securityPromise=warmStorefrontSecuritySettings();
   const dataPromise=pull();
   const [securityOk,dataOk]=await Promise.all([securityPromise,dataPromise]);
   if(!dataOk){
-   if(!cacheShown)showLoadError("تحقق من اتصال الإنترنت ثم أعد المحاولة.");
+   if(!cacheShown)showLoadError("تعذر الاتصال بالسحابة خلال المهلة المحددة. تحقق من الإنترنت ثم أعد المحاولة.");
    else toast("تعذر تحديث القائمة؛ نعرض آخر نسخة محفوظة مؤقتاً");
    if(securityOk&&S.site_password&&!customerSessionUnlocked)gate();
    return;
@@ -1580,7 +1579,10 @@ function start(){
    const synced=await pull();
    if(synced){saveStorefrontCache();if(!S.site_password||customerSessionUnlocked)revealApp();else gate()}
   }).subscribe()}catch(e){}
- }).catch(()=>showLoadError("تعذر الاتصال بالسحابة. تحقق من الإنترنت ثم أعد المحاولة."))
+ }).catch(()=>{
+  if(!cacheShown)showLoadError("تعذر تحميل مكتبة الاتصال بالسحابة. تحقق من الإنترنت ثم أعد المحاولة.");
+  else toast("تعذر الاتصال بالسحابة؛ نعرض آخر نسخة محفوظة");
+ })
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 </script>
