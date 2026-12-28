@@ -956,11 +956,10 @@ async function checkCustomerAuthVersion(){
  if(!sb||authCheckBusy)return;
  authCheckBusy=true;
  try{
-  const{data,error}=await sb.from("capkeke_store").select("settings").eq("id","main").maybeSingle();
-  if(!error&&data&&data.settings){
-   const remote=data.settings;
-   applyRemoteAuthVersion(remote.site_auth_version||"1");
-   if(typeof remote.site_password==="string")S.site_password=remote.site_password;
+  const{data,error}=await sb.from("capkeke_store").select("site_auth_version:settings->site_auth_version,site_password:settings->site_password").eq("id","main").maybeSingle();
+  if(!error&&data){
+   applyRemoteAuthVersion(data.site_auth_version||"1");
+   if(typeof data.site_password==="string")S.site_password=data.site_password;
   }
  }catch(e){}finally{authCheckBusy=false}
 }
@@ -974,7 +973,7 @@ function startCustomerAuthMonitor(){
    if(remote)applyRemoteAuthVersion(remote.site_auth_version||"1");
   }).subscribe();
  }catch(e){}
- authPollTimer=setInterval(checkCustomerAuthVersion,2000);
+ authPollTimer=setInterval(checkCustomerAuthVersion,15000);
  window.addEventListener("focus",checkCustomerAuthVersion);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkCustomerAuthVersion()});
 }
@@ -986,9 +985,9 @@ $("gb").onclick=async()=>{
  try{
   if(!sb)throw new Error("تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.");
   // Read only the small security settings instead of downloading the whole menu.
-  const{data,error:readError}=await sb.from("capkeke_store").select("settings").eq("id","main").maybeSingle();
-  if(readError||!data||!data.settings)throw new Error("تعذر التحقق حالياً. حاول مجدداً.");
-  const remote={...data.settings},version=String(remote.site_auth_version||"1");
+  const{data,error:readError}=await sb.from("capkeke_store").select("site_password:settings->site_password,site_auth_version:settings->site_auth_version,customer_pass_codes:settings->customer_pass_codes").eq("id","main").maybeSingle();
+  if(readError||!data)throw new Error("تعذر التحقق حالياً. حاول مجدداً.");
+  const remote={...data},version=String(remote.site_auth_version||"1");
   if(entered===(remote.site_password||"")){
    S.site_password=remote.site_password;S.site_auth_version=version;
    customerSessionUnlocked=true;
@@ -1204,7 +1203,7 @@ $("psv").onclick=async()=>{const saveButton=$("psv");if(saveButton.disabled)retu
  const code=$("pCode").value.trim().toUpperCase();
  if(code&&!/^[A-Z0-9]{4}$/.test(code)){toast("الكود يجب أن يتكون من 4 أحرف أو أرقام");return}
  if(code&&I.some(x=>x.id!==eid&&String(x.code||"").toUpperCase()===code)){toast("هذا الكود مستخدم لمنتج آخر؛ اختر كوداً مختلفاً");return}
- const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;const image=pi||oldProduct?.image||"";const images=[image,pi2,pi3].filter(Boolean);const p={name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images,available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}saveButton.disabled=true;saveButton.textContent="جارٍ حفظ المنتج والصور…";try{const saved=await push(["items","settings"]);if(!saved){I=oldItems;toast("لم يتم الحفظ على السحابة؛ بقيت النافذة مفتوحة. اضغط حفظ بعد التأكد من الاتصال.");return}close("pm");rMenu();rAP();toast("تم حفظ المنتج والصور الثلاث على السحابة")}catch(e){I=oldItems;toast("تعذر إكمال حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,90))}finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}};
+ const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;const image=pi||oldProduct?.image||"";const images=[image,pi2,pi3].filter(Boolean);const p={name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images,available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}saveButton.disabled=true;saveButton.textContent="جارٍ حفظ المنتج والصور…";try{const saved=await push(["items"]);if(!saved){I=oldItems;toast("لم يتم الحفظ على السحابة؛ بقيت النافذة مفتوحة. اضغط حفظ بعد التأكد من الاتصال.");return}close("pm");rMenu();rAP();toast("تم حفظ المنتج والصور الثلاث على السحابة")}catch(e){I=oldItems;toast("تعذر إكمال حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,90))}finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}};
 $("svs").onclick=async()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;S.currency=$("currencySelect")?.value==="syp"?"syp":"usd";S.footer_desc=$("ssf").value.trim();S.site_password=$("ssp").value;if($("swa"))S.whatsapp=$("swa").value.trim();if($("sfb"))S.facebook=$("sfb").value.trim();if($("sig"))S.instagram=$("sig").value.trim();if(pcv)S.cover=pcv;if(plv)S.logo=plv;const np=$("sap").value.trim();if(np){if(np.length<3){toast("قصيرة");return}S.admin_password=np}$("sap").value="";const ok=await push();if(ok){apply();toast("تم حفظ الإعدادات على السحابة")}else toast("لم يتم حفظ الإعدادات؛ أعد المحاولة")};
 $("generateCustomerCode").onclick=async()=>{
  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(9));const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
@@ -1370,7 +1369,6 @@ function start(){
   saveStorefrontCache();
   startCustomerAuthMonitor();
   if(!S.site_password||customerSessionUnlocked)revealApp();else gate();
-  checkCustomerAuthVersion();
   try{sb.channel("ck").on("postgres_changes",{event:"*",schema:"public",table:"capkeke_store"},async payload=>{
    if(dirty){toast("هناك تعديلات غير محفوظة؛ لم نستبدلها بتحديث خارجي");return}
    const remoteTime=payload.new&&payload.new.updated_at;
