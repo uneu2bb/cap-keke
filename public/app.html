@@ -1253,7 +1253,7 @@ function openInlineImageCrop(kind,id){
  document.body.appendChild(modal);
  const stage=modal.querySelector("[data-stage]"),preview=stage.querySelector("img"),slider=modal.querySelector("[data-zoom]"),output=modal.querySelector("[data-value]"),save=modal.querySelector("[data-save]");
  stage.style.aspectRatio=String(ratio);
- const image=new Image();image.decoding="async";let state={zoom:1,x:0,y:0,base:1,w:0,h:0,sw:0,sh:0},pointers=new Map(),pinch=null,closed=false;
+ const image=new Image();image.decoding="async";image.crossOrigin="anonymous";let state={zoom:1,x:0,y:0,base:1,w:0,h:0,sw:0,sh:0},pointers=new Map(),pinch=null,closed=false;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function draw(){const w=state.w*state.base*state.zoom,h=state.h*state.base*state.zoom;state.x=clamp(state.x,state.sw-w,0);state.y=clamp(state.y,state.sh-h,0);preview.style.width=w+"px";preview.style.height=h+"px";preview.style.left=state.x+"px";preview.style.top=state.y+"px";slider.value=state.zoom;output.value=Math.round(state.zoom*100)+"%"}
  function measure(){const r=stage.getBoundingClientRect();state.sw=r.width;state.sh=r.height;state.base=Math.max(state.sw/state.w,state.sh/state.h);state.x=(state.sw-state.w*state.base)/2;state.y=(state.sh-state.h*state.base)/2;draw()}
