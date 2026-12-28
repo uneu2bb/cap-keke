@@ -1332,7 +1332,7 @@ function openInlineImageCrop(kind,id){
  if(!rect.width||!rect.height)return;
  const image=new Image();image.crossOrigin="anonymous";image.decoding="async";
  let w=0,h=0,x=0,y=0,zoom=1.12,base=1,closed=false,drag=null;
- const isCategory=kind==="category",fit=isCategory?"cover":"contain";
+ const isCategory=kind==="category";let fit=isCategory?"cover":"contain";
  host.classList.add("inline-drag-active");
  host.style.position="relative";host.style.overflow="hidden";host.style.touchAction="pan-y";if(!isCategory)host.style.height=rect.height+"px";
  img.style.position="absolute";img.style.maxWidth="none";img.style.maxHeight="none";img.style.width="100%";img.style.height="100%";img.style.left="0";img.style.top="0";img.style.objectFit=fit;img.style.transition="none";img.style.userSelect="none";img.style.webkitUserDrag="none";
