@@ -1004,8 +1004,18 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
  try{
   await Promise.all([loadExternalScript("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"),loadExternalStyle("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css")]);
   if(!window.Cropper)throw new Error("محرر الصور غير جاهز");
-  const sourceImage=new Image();sourceImage.decoding="async";sourceImage.src=d;
-  await (sourceImage.decode?sourceImage.decode():new Promise((ok,no)=>{sourceImage.onload=ok;sourceImage.onerror=no}));
+  const sourceImage=new Image();sourceImage.decoding="async";
+  const isRemoteSource=/^https?:\\/\\//i.test(String(d||""));
+  if(isRemoteSource)sourceImage.crossOrigin="anonymous";
+  sourceImage.src=d;
+  try{
+   await (sourceImage.decode?sourceImage.decode():new Promise((ok,no)=>{sourceImage.onload=ok;sourceImage.onerror=()=>no(new Error("تعذر تحميل الصورة مع CORS"))}));
+  }catch(loadError){
+   if(!isRemoteSource)throw loadError;
+   console.warn("[image-crop] تعذر تحميل المصدر مع CORS؛ ستتم محاولة العرض الأصلي وقد يمنع المتصفح تصدير القص.",loadError);
+   sourceImage.crossOrigin=null;sourceImage.removeAttribute("crossorigin");sourceImage.src=d;
+   await new Promise((ok,no)=>{if(sourceImage.complete&&sourceImage.naturalWidth)ok();else{sourceImage.onload=ok;sourceImage.onerror=()=>no(new Error("تعذر تحميل الصورة الخارجية"))}});
+  }
   const nw=sourceImage.naturalWidth||sourceImage.width,nh=sourceImage.naturalHeight||sourceImage.height;
   const scale=Math.min(1,900/Math.max(nw,nh));let editorSrc=d;
   if(scale<1){const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(nw*scale));canvas.height=Math.max(1,Math.round(nh*scale));const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.78));canvas.width=canvas.height=1;previewUrl=URL.createObjectURL(blob);editorSrc=previewUrl}
@@ -1028,20 +1038,56 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const confirmButton=modal.querySelector(".crop-confirm");
   const exportCanvasBlob=(canvas,type,quality)=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("تأخر تجهيز الصورة؛ جرّب صورة أصغر"))}},8000);try{canvas.toBlob(blob=>{if(settled)return;settled=true;clearTimeout(timer);blob?resolve(blob):reject(new Error("تعذر تصدير الصورة"))},type,quality)}catch(error){clearTimeout(timer);if(!settled){settled=true;reject(error)}}});
   confirmButton.addEventListener("click",async event=>{
-   event.preventDefault();event.stopPropagation();
+   event.preventDefault();
+   event.stopPropagation();
    if(!cropper||finished||confirmButton.disabled)return;
-   confirmButton.disabled=true;confirmButton.textContent="جارٍ اعتماد الصورة…";
+   confirmButton.disabled=true;
+   confirmButton.setAttribute("aria-busy","true");
+   confirmButton.textContent="جارٍ اعتماد الصورة…";
    let canvas=null;
+   let succeeded=false;
    try{
-    canvas=cropper.getCroppedCanvas({maxWidth:800,maxHeight:800,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"medium"});
+    const cropData=cropper.getData(true);
+    const imageData=cropper.getImageData();
+    if(!cropData||!imageData||!Number.isFinite(cropData.x)||!Number.isFinite(cropData.y)||
+       !Number.isFinite(cropData.width)||!Number.isFinite(cropData.height)||
+       cropData.width<=0||cropData.height<=0||
+       !Number.isFinite(Number(cropData.rotate||0))||
+       !Number.isFinite(Number(cropData.scaleX||1))||!Number.isFinite(Number(cropData.scaleY||1))){
+     throw new Error("إحداثيات القص أو التكبير غير صالحة؛ اضغط إعادة ضبط ثم حاول مجدداً");
+    }
+    const rotation=((Number(cropData.rotate||0)%360)+360)%360;
+    if(![0,90,180,270].includes(rotation))console.warn("[image-crop] زاوية دوران غير قياسية:",cropData.rotate);
+    if(!imageData.naturalWidth||!imageData.naturalHeight)throw new Error("الصورة الأصلية غير جاهزة للقص");
+    canvas=cropper.getCroppedCanvas({maxWidth:900,maxHeight:900,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
     if(!canvas||!canvas.width||!canvas.height)throw new Error("تعذر إنشاء الصورة بعد القص");
+    if(canvas.width>900||canvas.height>900)throw new Error("تجاوزت أبعاد الصورة الحد المسموح");
     let blob;
-    try{blob=await exportCanvasBlob(canvas,"image/webp",.78)}catch(webpError){blob=await exportCanvasBlob(canvas,"image/jpeg",.78)}
-    const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة الناتجة"));reader.onabort=()=>reject(new Error("تم إيقاف قراءة الصورة"));reader.readAsDataURL(blob)});
-    if(typeof data!=="string"||!data.startsWith("data:image/"))throw new Error("ملف الصورة الناتج غير صالح");
+    try{blob=await exportCanvasBlob(canvas,"image/webp",.8)}
+    catch(webpError){console.warn("[image-crop] تعذر تصدير WebP، تتم المحاولة بصيغة JPEG:",webpError);blob=await exportCanvasBlob(canvas,"image/jpeg",.8)}
+    const data=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result);
+     reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة الناتجة"));
+     reader.onabort=()=>reject(new Error("تم إيقاف قراءة الصورة"));
+     reader.readAsDataURL(blob);
+    });
+    if(typeof data!=="string"||!/^data:image\\/(webp|jpeg|png);base64,/i.test(data))throw new Error("ملف الصورة الناتج غير صالح");
+    succeeded=true;
     finish(data);
-   }catch(error){confirmButton.disabled=false;confirmButton.textContent="اعتماد الصورة";toast(String(error&&error.message||"تعذر اعتماد الصورة").slice(0,120))}
-   finally{if(canvas){canvas.width=canvas.height=1}}
+   }catch(error){
+    console.error("[image-crop] فشل اعتماد الصورة المقصوصة:",error);
+    const message=String(error&&error.message||error||"خطأ غير معروف");
+    const tainted=/taint|cross-origin|securityerror|insecure operation/i.test(message)||error?.name==="SecurityError";
+    toast(tainted?"تعذر قص الصورة لأن مصدرها الخارجي لا يسمح بـ CORS. ارفع الصورة من الهاتف مجدداً ثم أعد القص.":("تعذر اعتماد الصورة: "+message).slice(0,150));
+   }finally{
+    if(canvas){canvas.width=0;canvas.height=0;canvas=null}
+    if(!succeeded&&!finished){
+     confirmButton.disabled=false;
+     confirmButton.removeAttribute("aria-busy");
+     confirmButton.textContent="اعتماد الصورة";
+    }
+   }
   });
  }catch(e){if(modal&&modal.isConnected)modal.remove();if(cropper)cropper.destroy();release();document.body.style.overflow=oldOverflow;toast(e.message||"تعذر فتح محرر الصورة");resolve(null)}
 })}
