@@ -999,7 +999,7 @@ async function prepareCropSource(file,maxSide=900){
 }
 function crop(d,ratio=0){return new Promise(async(resolve)=>{
  let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null,finished=false;
- const release=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}};
+ const release=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}if(typeof localSourceUrl==="string"){URL.revokeObjectURL(localSourceUrl);localSourceUrl=null}};
  const finish=value=>{if(finished)return;finished=true;if(cropper){cropper.destroy();cropper=null}if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;resolve(value)};
  try{
   await Promise.all([loadExternalScript("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"),loadExternalStyle("https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css")]);
@@ -1018,9 +1018,24 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   }
   const nw=sourceImage.naturalWidth||sourceImage.width,nh=sourceImage.naturalHeight||sourceImage.height;
   const scale=Math.min(1,900/Math.max(nw,nh));let editorSrc=d;
-  if(scale<1){const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(nw*scale));canvas.height=Math.max(1,Math.round(nh*scale));const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.78));canvas.width=canvas.height=1;previewUrl=URL.createObjectURL(blob);editorSrc=previewUrl}
+  if(scale<1){
+   let smallCanvas=null;
+   try{
+    smallCanvas=document.createElement("canvas");
+    smallCanvas.width=Math.max(1,Math.round(nw*scale));smallCanvas.height=Math.max(1,Math.round(nh*scale));
+    const ctx=smallCanvas.getContext("2d",{alpha:false,desynchronized:true});
+    if(!ctx)throw new Error("تعذر تجهيز المعاينة");
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";
+    ctx.drawImage(sourceImage,0,0,smallCanvas.width,smallCanvas.height);
+    const blob=await new Promise((ok,no)=>smallCanvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.78));
+    previewUrl=URL.createObjectURL(blob);editorSrc=previewUrl;
+   }catch(resizeError){
+    console.warn("[image-crop] تعذر ضغط المعاينة بسبب CORS؛ سيظهر خيار اختيار نسخة محلية.",resizeError);
+    editorSrc=d;
+   }finally{if(smallCanvas){smallCanvas.width=0;smallCanvas.height=0}}
+  }
   modal=document.createElement("div");modal.id="imageCropModal";modal.dir="rtl";
-  modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>قص الصورة وتعديلها</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">حرّك إطار القص أو كبّر الصورة وعدّل زاويتها.</p><div class="crop-stage"><img class="crop-source" alt="الصورة المراد قصها"></div><div class="crop-tools"><button type="button" data-zoom="0.10">＋ تقريب</button><button type="button" data-zoom="-0.10">－ إبعاد</button><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
+  modal.innerHTML=`<div class="crop-card"><div class="crop-head"><strong>قص الصورة وتعديلها</strong><button type="button" class="crop-close" data-cancel>×</button></div><p class="crop-hint">حرّك إطار القص أو كبّر الصورة وعدّل زاويتها.</p><div class="crop-stage"><img class="crop-source" alt="الصورة المراد قصها"></div><div class="crop-tools"><button type="button" data-zoom="0.10">＋ تقريب</button><button type="button" data-zoom="-0.10">－ إبعاد</button><button type="button" data-rotate="-90">↶ 90°</button><button type="button" data-rotate="90">↷ 90°</button><button type="button" data-reset>إعادة ضبط</button><button type="button" data-undo>تراجع</button></div><div class="crop-local-pick" data-local-wrap style="display:none"><button type="button" class="crop-local-button" data-local-pick>اختيار صورة من الجهاز</button><input type="file" accept="image/*" data-local-file hidden><small>استخدم نسخة من الهاتف إذا كان الرابط الخارجي يمنع القص.</small></div><label class="crop-angle">زاوية التدوير <b data-angle>0°</b><input type="range" min="-180" max="180" step="1" value="0" data-angle-range></label><div class="crop-actions"><button type="button" class="crop-cancel" data-cancel>إلغاء</button><button type="button" class="crop-confirm">اعتماد الصورة</button></div></div>`;
   document.body.appendChild(modal);document.body.style.overflow="hidden";
   const image=modal.querySelector(".crop-source"),stage=modal.querySelector(".crop-stage"),angleRange=modal.querySelector("[data-angle-range]"),angleLabel=modal.querySelector("[data-angle]");
   stage.style.height="min(44vh,340px)";stage.style.minHeight="190px";image.style.display="block";image.style.maxWidth="100%";image.src=editorSrc;
@@ -1035,6 +1050,46 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   modal.querySelector("[data-reset]").onclick=()=>{remember();cropper.reset();angleRange.value="0";angleLabel.textContent="0°"};
   modal.querySelector("[data-undo]").onclick=()=>{const previous=history.pop();if(previous)cropper.setData(previous);angleRange.value=String(Math.round(cropper.getData().rotate||0));angleLabel.textContent=angleRange.value+"°"};
   modal.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>finish(null));
+  const localWrap=modal.querySelector("[data-local-wrap]");
+  const localPick=modal.querySelector("[data-local-pick]");
+  const localFile=modal.querySelector("[data-local-file]");
+  let localSourceUrl=null;
+  const isCrossOriginRemote=(()=>{try{return /^https?:/i.test(d)&&new URL(d,location.href).origin!==location.origin}catch(e){return false}})();
+  if(isCrossOriginRemote)localWrap.style.display="flex";
+  localPick.onclick=()=>localFile.click();
+  localFile.onchange=async()=>{
+   const selected=localFile.files&&localFile.files[0];
+   if(!selected)return;
+   localPick.disabled=true;localPick.textContent="جارٍ ضغط الصورة وتجهيزها…";
+   try{
+    const nextUrl=await prepareCropSource(selected,900);
+    const oldCropper=cropper;
+    if(oldCropper){oldCropper.destroy();cropper=null}
+    image.onload=null;image.onerror=null;image.src=nextUrl;
+    await (image.decode?image.decode():new Promise((ok,no)=>{image.onload=ok;image.onerror=no}));
+    let newReadyResolve;
+    const newReady=new Promise(ok=>newReadyResolve=ok);
+    cropper=new Cropper(image,{viewMode:0,dragMode:"move",aspectRatio:ratio>0?ratio:NaN,autoCropArea:.88,restore:false,guides:true,center:true,highlight:true,background:false,responsive:false,checkOrientation:false,checkCrossOrigin:false,modal:true,movable:true,rotatable:true,scalable:false,zoomable:true,zoomOnTouch:true,zoomOnWheel:false,wheelZoomRatio:.06,cropBoxMovable:true,cropBoxResizable:true,toggleDragModeOnDblclick:false,minContainerWidth:160,minContainerHeight:150,ready:newReadyResolve});
+    await Promise.race([newReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تجهيز الصورة المحلية")),7000))]);
+    if(localSourceUrl)URL.revokeObjectURL(localSourceUrl);
+    localSourceUrl=nextUrl;
+    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}
+    history=[];
+    angleRange.value="0";angleLabel.textContent="0°";
+    confirmButton.disabled=false;
+    confirmButton.removeAttribute("aria-busy");
+    confirmButton.textContent="اعتماد الصورة";
+    localPick.textContent="تم تجهيز الصورة — اختر صورة أخرى";
+    toast("تم تجهيز الصورة المحلية؛ يمكنك قصها واعتمادها");
+   }catch(localError){
+    console.error("[image-crop] فشل تجهيز الصورة المحلية:",localError);
+    toast("تعذر تجهيز الصورة من الجهاز: "+String(localError.message||"").slice(0,90));
+   }finally{
+    localPick.disabled=false;
+    localFile.value="";
+    if(localPick.textContent==="جارٍ ضغط الصورة وتجهيزها…")localPick.textContent="اختيار صورة من الجهاز";
+   }
+  };
   const confirmButton=modal.querySelector(".crop-confirm");
   const exportCanvasBlob=(canvas,type,quality)=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("تأخر تجهيز الصورة؛ جرّب صورة أصغر"))}},8000);try{canvas.toBlob(blob=>{if(settled)return;settled=true;clearTimeout(timer);blob?resolve(blob):reject(new Error("تعذر تصدير الصورة"))},type,quality)}catch(error){clearTimeout(timer);if(!settled){settled=true;reject(error)}}});
   confirmButton.addEventListener("click",async event=>{
@@ -1079,7 +1134,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
     console.error("[image-crop] فشل اعتماد الصورة المقصوصة:",error);
     const message=String(error&&error.message||error||"خطأ غير معروف");
     const tainted=/taint|cross-origin|securityerror|insecure operation/i.test(message)||error?.name==="SecurityError";
-    toast(tainted?"تعذر قص الصورة لأن مصدرها الخارجي لا يسمح بـ CORS. ارفع الصورة من الهاتف مجدداً ثم أعد القص.":("تعذر اعتماد الصورة: "+message).slice(0,150));
+    if(tainted&&localWrap){localWrap.style.display="flex";localPick.focus();toast("الرابط يمنع القص؛ اختر نسخة الصورة من جهازك داخل هذه النافذة")}else{toast(("تعذر اعتماد الصورة: "+message).slice(0,150))}
    }finally{
     if(canvas){canvas.width=0;canvas.height=0;canvas=null}
     if(!succeeded&&!finished){
