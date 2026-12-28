@@ -906,7 +906,7 @@ footer{padding:2.4rem 1rem 4rem}
 <script>
 const LS="ck5_",SU="https://nrdoxfldupqgqjoohkww.supabase.co",SK="sb_publishable_Z7hIkARWkd9w8OlrgTvKQA_NlI3TObN";
 const PL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect fill='%23E1F6F6' width='800' height='500'/%3E%3C/svg%3E";
-let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,adminUploadPassword="",authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null;
+let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,adminUploadPassword="",authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null,lastPushError=null;
 const $=id=>document.getElementById(id);
 async function adminSecureRequest(payload){
  let response;
@@ -919,6 +919,20 @@ async function adminSecureRequest(payload){
  if(!response.ok){const rawError=result.error??result.message??result;const message=typeof rawError==="string"?rawError:(rawError&&typeof rawError==="object"?(rawError.message||rawError.error_description||rawError.msg||JSON.stringify(rawError)):"");throw new Error(message||("تعذر تنفيذ العملية الآمنة (HTTP "+response.status+"). أعد تحميل الموقع وحاول مجدداً."));}
  if(!raw||typeof result!=="object")throw new Error("استجابة غير صالحة من خدمة لوحة التحكم. أعد تحميل الموقع.");
  return result;
+}
+async function compressProductImageDataUrl(value){
+ if(typeof value!=="string"||!value.startsWith("data:")||value===PL)return value||"";
+ const load=()=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("تعذر قراءة الصورة قبل ضغطها"));image.src=value});
+ const image=await load();const scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ try{
+  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("تعذر تجهيز الصورة للضغط");
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  let quality=.78,blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("فشل ضغط الصورة")),"image/webp",quality));
+  while(blob.size>1200*1024&&quality>.5){quality-=.08;blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("فشل ضغط الصورة")),"image/webp",quality))}
+  if(blob.size>1500*1024)throw new Error("حجم الصورة بعد الضغط ما زال كبيراً؛ اختر صورة أصغر");
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذر تجهيز الصورة المضغوطة"));reader.readAsDataURL(blob)});
+ }finally{canvas.width=canvas.height=1}
 }
 async function uploadImageDataUrl(value,folder){
  if(typeof value!=="string"||!value.startsWith("data:"))return value||"";if(value===PL)return "";
@@ -1154,25 +1168,39 @@ async function push(fields){
  if(selected.includes("cats"))snapshot.cats=(C||[]).slice();
  if(selected.includes("branches"))snapshot.branches=JSON.parse(JSON.stringify(B||[]));
  const task=async()=>{
-  if(!sb||!cloudReady||!lastRemoteUpdatedAt){if($("cl"))$("cl").textContent="السحابة غير جاهزة";toast("لم يتم الحفظ: اتصل بالسحابة وأعد تحميل الصفحة");return false}
-  try{
-   const nextTime=new Date(Math.max(Date.now(),Date.parse(lastRemoteUpdatedAt)+1)).toISOString();
-   const update={updated_at:nextTime};for(const key of selected)if(Object.prototype.hasOwnProperty.call(snapshot,key))update[key]=snapshot[key];
-   let updateQuery=sb.from("capkeke_store").update(update).eq("id","main").eq("updated_at",lastRemoteUpdatedAt).select("updated_at").maybeSingle();
-   if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)updateQuery=updateQuery.abortSignal(AbortSignal.timeout(15000));
-   const{data,error}=await updateQuery;
-   if(error){if($("cl"))$("cl").textContent="تعذر الحفظ السحابي";toast("لم يُحفظ على السحابة: "+String(error.message||"تحقق من الاتصال").slice(0,90));return false}
-   if(!data){cloudReady=false;if($("cl"))$("cl").textContent="تعارض تحديثات";toast("تغيّرت البيانات من جهاز آخر. أعد تحميل الصفحة قبل أي تعديل جديد.");return false}
-   lastRemoteUpdatedAt=data.updated_at||nextTime;
-   if($("cl"))$("cl").textContent="تم الحفظ سحابياً";
-   return true;
-  }catch(e){if($("cl"))$("cl").textContent="تعذر الحفظ السحابي";const timed=!!(e&&(e.name==="AbortError"||e.name==="TimeoutError"));toast(timed?"انتهت مهلة الحفظ بعد 15 ثانية. تحقق من الاتصال ثم أعد المحاولة.":"فشل الحفظ السحابي: "+String(e&&e.message||"مشكلة اتصال").slice(0,90));return false}
+  lastPushError=null;
+  if(!sb||!cloudReady||!lastRemoteUpdatedAt){lastPushError="السحابة غير جاهزة أو لم تكتمل قراءة النسخة الحالية؛ أعد تحميل الصفحة وتحقق من الاتصال.";if($("cl"))$("cl").textContent="السحابة غير جاهزة";console.error("[cloud-save] precondition failed",{sb:!!sb,cloudReady,lastRemoteUpdatedAt});toast(lastPushError);return false}
+  const nextTime=new Date(Math.max(Date.now(),Date.parse(lastRemoteUpdatedAt)+1)).toISOString();
+  const update={updated_at:nextTime};for(const key of selected)if(Object.prototype.hasOwnProperty.call(snapshot,key))update[key]=snapshot[key];
+  for(let attempt=1;attempt<=2;attempt++){
+   try{
+    let updateQuery=sb.from("capkeke_store").update(update).eq("id","main").eq("updated_at",lastRemoteUpdatedAt).select("updated_at").maybeSingle();
+    if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)updateQuery=updateQuery.abortSignal(AbortSignal.timeout(20000));
+    const{data,error}=await updateQuery;
+    if(error){
+     const status=Number(error.status||error.statusCode||0),code=String(error.code||"");
+     const detail=[error.message,error.details,error.hint].filter(Boolean).join(" | ");
+     lastPushError="HTTP "+(status||"غير متاح")+(code?" · "+code:"")+" — "+(detail||"رفضت قاعدة البيانات التحديث");
+     console.error("[cloud-save] Supabase update rejected",{status,code,message:error.message,details:error.details,hint:error.hint,attempt,selected,payloadBytes:new Blob([JSON.stringify(update)]).size});
+     const temporary=status===0||status>=500||/timeout|network|fetch failed|connection/i.test(String(error.message||""));
+     if(attempt===1&&temporary){await new Promise(resolve=>setTimeout(resolve,700));continue}
+     if($("cl"))$("cl").textContent="تعذر الحفظ السحابي";toast("فشل الحفظ السحابي: "+lastPushError.slice(0,170));return false;
+    }
+    if(!data){lastPushError="تعارض تحديث: تغيّرت البيانات على جهاز آخر (HTTP 409 منطقي). أعد تحميل الصفحة قبل الحفظ.";console.error("[cloud-save] optimistic-lock conflict",{selected,attempt});cloudReady=false;if($("cl"))$("cl").textContent="تعارض تحديثات";toast(lastPushError);return false}
+    lastRemoteUpdatedAt=data.updated_at||nextTime;lastPushError=null;if($("cl"))$("cl").textContent="تم الحفظ سحابياً";return true;
+   }catch(e){
+    const timed=!!(e&&(e.name==="AbortError"||e.name==="TimeoutError"));
+    const detail=String(e&&e.message||"مشكلة اتصال");
+    lastPushError=(timed?"انتهت مهلة 20 ثانية":"خطأ شبكة")+": "+detail;
+    console.error("[cloud-save] request failed",{name:e&&e.name,message:detail,attempt,selected,payloadBytes:new Blob([JSON.stringify(update)]).size});
+    if(attempt===1){await new Promise(resolve=>setTimeout(resolve,700));continue}
+    if($("cl"))$("cl").textContent="تعذر الحفظ السحابي";toast("فشل الحفظ السحابي بعد محاولتين: "+lastPushError.slice(0,150));return false;
+   }
+  }
+  return false;
  };
  const run=pushQueue.then(task,task);pushQueue=run.then(()=>undefined,()=>undefined);return run;
 }
-
-const STOREFRONT_CACHE_KEY="rk_storefront_cache_v3";
-let cacheHydrated=false;
 function getSafeStorefrontSettings(){
  const out={};
  for(const key of ["site_name","is_open","currency","footer_desc","whatsapp","facebook","instagram","site_desc","cover","logo"]){
@@ -1650,12 +1678,19 @@ $("psv").onclick=async()=>{
  const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;
  saveButton.disabled=true;saveButton.textContent="جارٍ رفع الصور وحفظ المنتج…";
  try{
-  const raw=[pi||oldProduct?.image||"",pi2||oldProduct?.images?.[1]||"",pi3||oldProduct?.images?.[2]||""];
-  const images=await Promise.all(raw.map(value=>uploadImageDataUrl(value,"products")));
+  const raw=[pi,pi2,pi3];
+  const images=await Promise.all(raw.map(async(value,index)=>{
+   if(!value||value===PL)return "";
+   if(typeof value==="string"&&value.startsWith("data:")){
+    const compressed=await compressProductImageDataUrl(value);
+    return await uploadImageDataUrl(compressed,"products");
+   }
+   return value;
+  }));
   const image=images[0]||"";
-  const p={name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images:images.filter(Boolean),available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};
-  if(eid)I=I.map(x=>x.id===eid?Object.assign({},x,p):x);else{p.id=uid();p.sort=I.length;I.push(p)}
-  const saved=await push(["items"]);if(!saved){I=oldItems;toast("لم يتم الحفظ على السحابة؛ بقيت النافذة مفتوحة. اضغط حفظ بعد التأكد من الاتصال.");return}
+  const p={id:eid||uid(),sort:eid?(oldProduct?.sort??0):I.length,name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images,available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};
+  if(eid)I=I.map(x=>x.id===eid?p:x);else I.push(p);
+  const saved=await push(["items"]);if(!saved){I=oldItems;toast("بقيت تعديلات المنتج محفوظة داخل النافذة ولم تُرسل. سبب الرفض: "+String(lastPushError||"راجع سجل Console").slice(0,150));return}
   close("pm");rMenu();rAP();toast("تم حفظ المنتج وروابط صوره السحابية");
  }catch(e){I=oldItems;toast("تعذر رفع الصور أو حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,100))}
  finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}
