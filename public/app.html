@@ -998,7 +998,7 @@ async function prepareCropSource(file,maxSide=900){
  return URL.createObjectURL(blob);
 }
 function crop(d,ratio=0){return new Promise(async(resolve)=>{
- let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null,finished=false;
+ let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null,localSourceUrl=null,finished=false;
  const release=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}if(typeof localSourceUrl==="string"){URL.revokeObjectURL(localSourceUrl);localSourceUrl=null}};
  const finish=value=>{if(finished)return;finished=true;if(cropper){cropper.destroy();cropper=null}if(modal)modal.remove();release();document.body.style.overflow=oldOverflow;resolve(value)};
  try{
@@ -1053,7 +1053,6 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
   const localWrap=modal.querySelector("[data-local-wrap]");
   const localPick=modal.querySelector("[data-local-pick]");
   const localFile=modal.querySelector("[data-local-file]");
-  let localSourceUrl=null;
   const isCrossOriginRemote=(()=>{try{return /^https?:/i.test(d)&&new URL(d,location.href).origin!==location.origin}catch(e){return false}})();
   if(isCrossOriginRemote)localWrap.style.display="flex";
   localPick.onclick=()=>localFile.click();
