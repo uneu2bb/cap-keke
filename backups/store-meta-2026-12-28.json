@@ -1,0 +1,28 @@
+{
+  "backed_up_at": "2026-12-28T10:36:00Z",
+  "updated_at": "2026-12-28T09:53:22.094+00:00",
+  "cats": [
+    "قوالب خطبة",
+    "قوالب فواكه",
+    "قوالب فنية",
+    "قوالب عيد زواج",
+    "قوالب عيد ميلاد صبياني",
+    "قالب طوابق",
+    "قوالب تخرج",
+    "عيد ميلاد بناتي",
+    "قوالب تحديد جنس المولود / مولود جديد",
+    "قوالب مستطيل/ احجام كبيرة / صور غذائية",
+    "قوالب كلاسيك",
+    "قوالب سنونية"
+  ],
+  "item_count": 7,
+  "items_summary": [
+    {"id": "xmxonr6l6ca0", "name": "قالب ٢٥ شخص سبايدر مان", "category": "قوالب فنية", "price_usd": 200, "price_syp": 0, "has_image": true},
+    {"id": "xmxpvrk3a0of", "name": "قالب عيد ميلاد 20 شخص", "category": "قالب عيد ميلاد", "price_usd": 120, "price_syp": 0, "has_image": true},
+    {"id": "xmy0nb3bm161", "name": "قالب ٣٠ شخص", "category": "قوالب خطبة", "price_usd": 0, "price_syp": 37500, "has_image": true},
+    {"id": "xmy0q1lt915u", "name": "قالب", "category": "قوالب عيد ميلاد صبياني", "price_usd": 0, "price_syp": 0, "has_image": true},
+    {"id": "xmy0q2lxcfcv", "name": "قالب", "category": "قالب طوابق", "price_usd": 0, "price_syp": 0, "has_image": true},
+    {"id": "xmy0q4rsul5e", "name": "قالب", "category": "قوالب عيد زواج", "price_usd": 0, "price_syp": 0, "has_image": true},
+    {"id": "xmy6c78v45m2", "name": "قالب ٨ اشخاص", "category": "قوالب فواكه", "price_usd": 0, "price_syp": 7500, "has_image": true}
+  ]
+}
