@@ -1382,22 +1382,59 @@ function openCategoryEditor(index){
  const oldName=C[index];if(oldName===undefined)return;
  let image=(S.category_images&&S.category_images[oldName])||"";
  const modal=document.createElement("div");modal.className="cat-edit-overlay";modal.dir="rtl";
- modal.innerHTML=`<section class="cat-edit-card"><header><div><small>إدارة الأقسام</small><h2>تعديل القسم</h2></div><button type="button" class="cat-edit-close" data-close>×</button></header><label class="cat-edit-label">اسم القسم<input class="cat-edit-name" maxlength="70" value=""></label><div class="cat-edit-label">صورة القسم</div><div class="cat-edit-preview"><img alt="معاينة صورة القسم"></div><div class="cat-edit-actions"><button type="button" class="cat-edit-upload" data-pick-image>اختيار صورة من الجهاز</button><input type="file" accept="image/*" style="display:none"><button type="button" class="cat-edit-secondary" data-crop>تعديل حجم الصورة</button><button type="button" class="cat-edit-danger" data-remove>حذف الصورة</button></div><p class="cat-edit-note">يمكنك تغيير الصورة أو ضبط حجمها وقصّها قبل الحفظ.</p><footer><button type="button" class="cat-edit-cancel" data-close>إلغاء</button><button type="button" class="cat-edit-save">حفظ القسم والصورة</button></footer></section>`;
- document.body.appendChild(modal);const name=modal.querySelector(".cat-edit-name"),preview=modal.querySelector(".cat-edit-preview img"),file=modal.querySelector('input[type="file"]');modal.querySelector("[data-pick-image]").onclick=()=>file.click();
+ modal.innerHTML=`<section class="cat-edit-card"><header><div><small>إدارة الأقسام</small><h2>تعديل القسم</h2></div><button type="button" class="cat-edit-close" data-close>×</button></header><label class="cat-edit-label">اسم القسم<input class="cat-edit-name" maxlength="70" value=""></label><div class="cat-edit-label">صورة القسم</div><div class="cat-edit-preview"><img alt="معاينة صورة القسم"></div><div class="cat-edit-actions"><button type="button" class="cat-edit-upload" data-pick-image>اختيار صورة من الجهاز</button><input type="file" accept="image/*" style="display:none"><button type="button" class="cat-edit-secondary" data-crop>تعديل حجم الصورة</button><button type="button" class="cat-edit-danger" data-remove>حذف الصورة</button></div><p class="cat-edit-note">اختر الصورة واضبطها، ثم اضغط «حفظ القسم والصورة» لاعتماد التغييرات على الموقع.</p><footer><button type="button" class="cat-edit-cancel" data-close>إلغاء</button><button type="button" class="cat-edit-save">حفظ القسم والصورة</button></footer></section>`;
+ document.body.appendChild(modal);
+ const name=modal.querySelector(".cat-edit-name"),preview=modal.querySelector(".cat-edit-preview img"),file=modal.querySelector('input[type="file"]');
+ const saveButton=modal.querySelector(".cat-edit-save"),pickButton=modal.querySelector("[data-pick-image]");
+ let busy=false,removed=false;
  name.value=oldName;preview.src=image||PL;
- const close=()=>{modal.remove()};modal.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
- file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;const label=modal.querySelector(".cat-edit-upload");label.style.opacity=".6";try{const source=await prepareCropSource(f,900);try{const edited=await crop(source);if(edited){const previous={...(S.category_images||{})};image=await uploadImageDataUrl(edited,"categories");S.category_images={...previous,[oldName]:image};preview.src=image;const saved=await push(["settings"]);if(saved){toast("تم حفظ صورة القسم سحابياً وتطبيقها مباشرة");rCats();rMenu()}else{S.category_images=previous;image=previous[oldName]||"";preview.src=image||PL;toast("تعذر حفظ الصورة سحابياً؛ أُعيدت للحالة السابقة")}}}finally{URL.revokeObjectURL(source)}}catch(e){toast("تعذر تجهيز الصورة؛ جرّب صورة أصغر")}finally{label.style.opacity="1";file.value=""}};
- modal.querySelector("[data-crop]").onclick=async()=>{if(!image){toast("اختر صورة أولاً");return}const edited=await crop(image);if(edited){const previous={...(S.category_images||{})};image=await uploadImageDataUrl(edited,"categories");S.category_images={...previous,[oldName]:image};preview.src=image;const saved=await push(["settings"]);if(saved){toast("تم حفظ الصورة المعدلة سحابياً");rCats();rMenu()}else{S.category_images=previous;image=previous[oldName]||"";preview.src=image||PL;toast("تعذر حفظ الصورة؛ أُعيدت للحالة السابقة")}}};
- modal.querySelector("[data-remove]").onclick=()=>{image="";preview.src=PL;file.value=""};
- modal.querySelector(".cat-edit-save").onclick=async()=>{
-  const next=name.value.trim();if(!next){toast("اكتب اسم القسم");return}
-  const oldCats=C.slice(),oldItems=I.map(x=>({...x})),oldImages={...(S.category_images||{})};
+ const close=()=>{if(!busy)modal.remove()};
+ modal.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
+ pickButton.onclick=()=>{if(!busy)file.click()};
+ const setImage=value=>{image=value||"";removed=!image;preview.src=image||PL};
+ file.onchange=async()=>{
+  const f=file.files&&file.files[0];if(!f)return;
+  pickButton.disabled=true;pickButton.textContent="جارٍ تجهيز الصورة…";
+  try{
+   const source=await prepareCropSource(f,1200);
+   try{const edited=await crop(source);if(edited)setImage(edited)}
+   finally{if(typeof source==="string"&&source.startsWith("blob:"))URL.revokeObjectURL(source)}
+  }catch(e){toast("تعذر تجهيز الصورة: "+String(e&&e.message||"جرّب صورة أخرى").slice(0,90))}
+  finally{pickButton.disabled=false;pickButton.textContent="اختيار صورة من الجهاز";file.value=""}
+ };
+ modal.querySelector("[data-crop]").onclick=async()=>{
+  if(busy)return;if(!image){toast("اختر صورة أولاً");return}
+  const button=modal.querySelector("[data-crop]");button.disabled=true;
+  try{const edited=await crop(image);if(edited)setImage(edited)}
+  catch(e){toast("تعذر تعديل الصورة: "+String(e&&e.message||"حاول مجدداً").slice(0,90))}
+  finally{button.disabled=false}
+ };
+ modal.querySelector("[data-remove]").onclick=()=>{if(!busy)setImage("")};
+ saveButton.onclick=async()=>{
+  if(busy)return;
+  const next=name.value.trim();if(!next){toast("اكتب اسم القسم");name.focus();return}
   if(next!==oldName&&C.some((c,i)=>i!==index&&c===next)){toast("هذا القسم موجود مسبقاً");return}
-  C[index]=next;I=I.map(it=>it.category===oldName?{...it,category:next}:it);
-  S.category_images={...oldImages};if(oldName!==next)delete S.category_images[oldName];
-  if(image)S.category_images[next]=await uploadImageDataUrl(image,"categories");else delete S.category_images[next];
-  const save=modal.querySelector(".cat-edit-save");save.disabled=true;save.textContent="جارٍ الحفظ…";
-  const ok=await push(["settings","cats","items"]);if(ok){close();rAC();rCats();rMenu();toast("تم الحفظ")}else{C=oldCats;I=oldItems;S.category_images=oldImages;save.disabled=false;save.textContent="حفظ التعديلات"}
+  if(!sb||!cloudReady||!lastRemoteUpdatedAt){toast("السحابة غير جاهزة؛ حدّث الصفحة ثم حاول مجدداً");return}
+  const oldCats=C.slice(),oldItems=I.map(x=>({...x})),oldImages={...(S.category_images||{})};
+  busy=true;saveButton.disabled=true;saveButton.textContent="جارٍ حفظ الصورة والقسم…";
+  modal.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{
+   let finalImage=image;
+   if(finalImage&&finalImage.startsWith("data:"))finalImage=await uploadImageDataUrl(finalImage,"categories");
+   C[index]=next;
+   I=I.map(it=>it.category===oldName?{...it,category:next}:it);
+   S.category_images={...oldImages};
+   if(oldName!==next)delete S.category_images[oldName];
+   if(finalImage)S.category_images[next]=finalImage;else delete S.category_images[next];
+   const ok=await push(["settings","cats","items"]);
+   if(!ok)throw new Error("لم يقبل الخادم الحفظ. بقيت بيانات القسم السابقة محفوظة.");
+   modal.remove();rAC();rCats();rMenu();toast("تم اعتماد صورة القسم وحفظه سحابياً");
+  }catch(e){
+   C=oldCats;I=oldItems;S.category_images=oldImages;
+   busy=false;saveButton.disabled=false;saveButton.textContent="إعادة المحاولة";
+   modal.querySelectorAll("button").forEach(b=>b.disabled=false);
+   toast("لم يتم الحفظ: "+String(e&&e.message||"تحقق من الاتصال").slice(0,130));
+  }
  };
 }
 function rAC(){const el=$("lc");el.innerHTML=C.map((c,i)=>`<div class="aitem category-admin-item" style="align-items:center;gap:9px"><span class="handle">≡</span><div class="category-admin-name">${c}</div><button type="button" class="btn btn-s category-edit-btn" data-edit-category="${i}">تعديل</button><button type="button" class="btn btn-d" style="padding:.3rem .55rem;font-size:.72rem" data-d="${i}">حذف</button></div>`).join("")||'<div style="text-align:center;color:var(--muted);padding:1rem;font-size:.85rem">لا أقسام</div>';el.querySelectorAll("[data-edit-category]").forEach(b=>b.onclick=()=>openCategoryEditor(+b.dataset.editCategory));el.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const old=C.slice();C.splice(+b.dataset.d,1);const ok=await push(["cats"]);if(ok){rCats();rAC();rMenu();toast("تم الحفظ")}else{C=old;rAC();toast("تعذر حذف القسم من السحابة")}});if(window.Sortable)Sortable.create(el,{animation:150,handle:".handle",ghostClass:"sortable-ghost",forceFallback:true,fallbackOnBody:true,delay:0,touchStartThreshold:2,onEnd:()=>{C=[...el.querySelectorAll(".category-admin-name")].map(x=>x.textContent.trim()).filter(Boolean);dirty=1;var b=$("svc");if(b)b.style.display="";toast("رتّب ثم اضغط حفظ")}})}
