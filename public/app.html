@@ -906,8 +906,21 @@ footer{padding:2.4rem 1rem 4rem}
 <script>
 const LS="ck5_",DEF="121130",SU="https://nrdoxfldupqgqjoohkww.supabase.co",SK="sb_publishable_Z7hIkARWkd9w8OlrgTvKQA_NlI3TObN";
 const PL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect fill='%23E1F6F6' width='800' height='500'/%3E%3C/svg%3E";
-let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null;
+let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,adminUploadPassword="",authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null;
 const $=id=>document.getElementById(id);
+async function adminSecureRequest(payload){
+ const response=await fetch("/api/admin/secure",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",credentials:"same-origin",body:JSON.stringify(payload)});
+ let result={};try{result=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(result.error||"تعذر تنفيذ العملية الآمنة");
+ return result;
+}
+async function uploadImageDataUrl(value,folder){
+ if(typeof value!=="string"||!value.startsWith("data:"))return value||"";
+ if(!adminUploadPassword)throw new Error("انتهت جلسة لوحة التحكم؛ سجّل الدخول مجدداً");
+ const result=await adminSecureRequest({action:"upload",password:adminUploadPassword,dataUrl:value,folder});
+ if(!result.url)throw new Error("لم يرجع التخزين رابط الصورة");
+ return result.url;
+}
 const externalLoads=new Map();
 function loadExternalScript(src){if(externalLoads.has(src))return externalLoads.get(src);const promise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>{externalLoads.delete(src);reject(new Error("تعذر تحميل مكتبة خارجية"))};document.head.appendChild(script)});externalLoads.set(src,promise);return promise}
 function loadExternalStyle(href){const key="style:"+href;if(externalLoads.has(key))return externalLoads.get(key);const promise=new Promise((resolve,reject)=>{const link=document.createElement("link");link.rel="stylesheet";link.href=href;link.onload=resolve;link.onerror=()=>{externalLoads.delete(key);reject(new Error("تعذر تحميل تنسيق محرر الصور"))};document.head.appendChild(link)});externalLoads.set(key,promise);return promise}
@@ -1055,7 +1068,7 @@ async function pull(){
   if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(9000));
   const{data,error}=await q;
   if(error||!data||!data.updated_at)return false;
-  S=Object.assign({site_name:"ركن الشوكولاتة",admin_password:DEF,is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""},data.settings||{});
+  S=Object.assign({site_name:"ركن الشوكولاتة",is_open:true,footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""},data.settings||{});delete S.admin_password;
   I=Array.isArray(data.items)?data.items:[];
   C=Array.isArray(data.cats)?data.cats:[];
   B=Array.isArray(data.branches)?data.branches:[];
@@ -1221,7 +1234,18 @@ $("bk").onclick=()=>{$("det").style.display="none";$("home").style.display="bloc
 function rBr(){const list=(B||[]).filter(b=>b&&(b.name||b.phone));if(!list.length){$("brs").innerHTML="";return}$("brs").innerHTML="<h3>📍 فروعنا</h3>"+list.map(b=>`<div class="bitem"><div><strong>${b.name||""}</strong><div style="font-size:.78rem;color:var(--muted)">📞 ${b.phone||""}</div></div>${b.map_url?`<a href="${b.map_url}" target="_blank" rel="noopener">الموقع على الخريطة</a>`:""}</div>`).join("")}
 document.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>close(e.dataset.x));
 $("logoBtn").onclick=()=>{lc++;setTimeout(()=>lc=0,2e3);if(lc>=5){lc=0;adm?oAdm():open("login")}};
-$("lg").onclick=()=>{if($("lp").value!==(S.admin_password||DEF)){$("le").style.display="block";return}adm=1;const login=$("login");if(login)login.classList.remove("on");unlock();const finishLogin=()=>{oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};if(history.state&&history.state.ckModal==="login"){history.back();setTimeout(finishLogin,180)}else finishLogin()};
+$("lg").onclick=async()=>{
+ const entered=$("lp").value,button=$("lg");if(button.disabled)return;
+ button.disabled=true;button.textContent="جارٍ التحقق...";
+ try{
+  await adminSecureRequest({action:"verify",password:entered});
+  adminUploadPassword=entered;adm=1;
+  const login=$("login");if(login)login.classList.remove("on");unlock();
+  const finishLogin=()=>{oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};
+  if(history.state&&history.state.ckModal==="login"){history.back();setTimeout(finishLogin,180)}else finishLogin();
+ }catch(e){$("le").style.display="block";$("le").textContent=e.message||"كلمة المرور غير صحيحة"}
+ finally{button.disabled=false;button.textContent="دخول"}
+};
 $("lp").onkeydown=e=>{if(e.key==="Enter")$("lg").click()};$("gp").onkeydown=e=>{if(e.key==="Enter")$("gb").click()};
  const adminBackBtn=$("adminBack");if(adminBackBtn)adminBackBtn.onclick=()=>close("admin");
  $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};
