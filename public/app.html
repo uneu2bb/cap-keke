@@ -1249,13 +1249,13 @@ function openInlineImageCrop(kind,id){
  const source=kind==="product"?(product.image||PL):((S.category_images&&S.category_images[id])||PL);
  const host=kind==="product"?document.querySelector('.card[data-id="'+CSS.escape(String(id))+'"] .cimg'):document.querySelector('.category-home .category-card[data-open-category="'+CSS.escape(String(id))+'"] .category-image-stage');
  const img=host&&host.querySelector("img");if(!host||!img)return;
- const original=img.src,oldStyle=img.getAttribute("style")||"",rect=host.getBoundingClientRect();
+ const original=img.src,oldStyle=img.getAttribute("style")||"",oldHostStyle=host.getAttribute("style")||"",rect=host.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
  const image=new Image();image.crossOrigin="anonymous";image.decoding="async";
  let w=0,h=0,x=0,y=0,zoom=1.12,base=1,closed=false,drag=null;
  const isCategory=kind==="category",fit=isCategory?"cover":"contain";
  host.classList.add("inline-drag-active");
- host.style.position="relative";host.style.overflow="hidden";host.style.touchAction="pan-y";
+ host.style.position="relative";host.style.overflow="hidden";host.style.touchAction="pan-y";if(!isCategory)host.style.height=rect.height+"px";
  img.style.position="absolute";img.style.maxWidth="none";img.style.maxHeight="none";img.style.width="100%";img.style.height="100%";img.style.left="0";img.style.top="0";img.style.objectFit=fit;img.style.transition="none";img.style.userSelect="none";img.style.webkitUserDrag="none";
  const controls=document.createElement("div");controls.className="inline-drag-controls";controls.innerHTML='<button type="button" data-drag-reset>إعادة</button><button type="button" data-drag-cancel>إلغاء</button><button type="button" data-drag-save>حفظ الصورة</button>';
  host.appendChild(controls);
@@ -1268,6 +1268,7 @@ function openInlineImageCrop(kind,id){
  image.onerror=()=>{toast("تعذر تحميل الصورة للتحرير");cancel()};
  image.src=source;
  host.addEventListener("pointerdown",onDown);host.addEventListener("pointermove",onMove);host.addEventListener("pointerup",onUp);host.addEventListener("pointercancel",onUp);
+ function blockClick(e){if(!closed&&host.classList.contains("inline-drag-active")){e.preventDefault();e.stopPropagation()}}host.addEventListener("click",blockClick,true);
  function onDown(e){if(e.target.closest(".inline-drag-controls"))return;if(!w)return;e.preventDefault();host.style.touchAction="none";host.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:x,oy:y}}
  function onMove(e){if(!drag||drag.id!==e.pointerId)return;e.preventDefault();x=drag.ox+e.clientX-drag.x;y=drag.oy+e.clientY-drag.y;draw()}
  function onUp(e){if(drag&&drag.id===e.pointerId){drag=null;host.style.touchAction="none"}}
