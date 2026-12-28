@@ -921,6 +921,53 @@ async function uploadImageDataUrl(value,folder){
  if(!result.url)throw new Error("لم يرجع التخزين رابط الصورة");
  return result.url;
 }
+let legacyMigrationStarted=false;
+async function migrateLegacyImagesToStorage(){
+ if(legacyMigrationStarted||!adm||!adminUploadPassword)return;
+ const hasData=value=>typeof value==="string"&&value.startsWith("data:")&&value!==PL;
+ const hasProducts=I.some(it=>hasData(it.image)||(Array.isArray(it.images)&&it.images.some(hasData)));
+ const hasCategories=Object.values(S.category_images||{}).some(hasData);
+ const hasBranding=hasData(S.cover)||hasData(S.logo);
+ if(!hasProducts&&!hasCategories&&!hasBranding)return;
+ legacyMigrationStarted=true;
+ const startedAt=lastRemoteUpdatedAt,oldItems=I,oldSettings=S;
+ const nextItems=I.map(it=>({...it,images:Array.isArray(it.images)?it.images.slice():[]}));
+ const nextSettings={...S,category_images:{...(S.category_images||{})}};
+ const cache=new Map();
+ const upload=async(value,folder)=>{
+  if(!hasData(value))return value||"";
+  if(cache.has(value))return cache.get(value);
+  const url=await uploadImageDataUrl(value,folder);cache.set(value,url);return url;
+ };
+ toast("جارٍ نقل الصور القديمة إلى التخزين السحابي…");
+ try{
+  for(const item of nextItems){
+   const mainSource=item.image||item.images[0]||"";
+   if(hasData(mainSource))item.image=await upload(mainSource,"products");
+   const mapped=[];
+   for(const value of item.images)mapped.push(await upload(value,"products"));
+   item.images=mapped.filter(Boolean);
+   if(item.image&&(!item.images.length||item.images[0]!==item.image))item.images=[item.image,...item.images.filter(v=>v!==item.image)];
+  }
+  for(const [name,value] of Object.entries(nextSettings.category_images)){
+   if(hasData(value))nextSettings.category_images[name]=await upload(value,"categories");
+  }
+  if(hasData(nextSettings.cover))nextSettings.cover=await upload(nextSettings.cover,"branding");
+  if(hasData(nextSettings.logo))nextSettings.logo=await upload(nextSettings.logo,"branding");
+  if(lastRemoteUpdatedAt!==startedAt||dirty||$("pm")?.classList.contains("on")){
+   toast("تم إيقاف نقل الصور لحماية أي تعديلات جارية؛ ستبقى الصور القديمة كما هي");
+   legacyMigrationStarted=false;return;
+  }
+  I=nextItems;S=nextSettings;delete S.admin_password;
+  const ok=await push(["items","settings"]);
+  if(!ok){I=oldItems;S=oldSettings;legacyMigrationStarted=false;toast("تعذر إكمال نقل الصور؛ بقيت الصور القديمة محفوظة دون حذف");return}
+  toast("تم نقل الصور القديمة إلى Storage بنجاح");
+  rMenu();rCats();rAP();
+ }catch(e){
+  I=oldItems;S=oldSettings;legacyMigrationStarted=false;
+  toast("تعذر نقل بعض الصور؛ لم نحذف النسخ القديمة. يمكنك المحاولة لاحقاً");
+ }
+}
 const externalLoads=new Map();
 function loadExternalScript(src){if(externalLoads.has(src))return externalLoads.get(src);const promise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>{externalLoads.delete(src);reject(new Error("تعذر تحميل مكتبة خارجية"))};document.head.appendChild(script)});externalLoads.set(src,promise);return promise}
 function loadExternalStyle(href){const key="style:"+href;if(externalLoads.has(key))return externalLoads.get(key);const promise=new Promise((resolve,reject)=>{const link=document.createElement("link");link.rel="stylesheet";link.href=href;link.onload=resolve;link.onerror=()=>{externalLoads.delete(key);reject(new Error("تعذر تحميل تنسيق محرر الصور"))};document.head.appendChild(link)});externalLoads.set(key,promise);return promise}
@@ -1241,7 +1288,7 @@ $("lg").onclick=async()=>{
   await adminSecureRequest({action:"verify",password:entered});
   adminUploadPassword=entered;adm=1;
   const login=$("login");if(login)login.classList.remove("on");unlock();
-  const finishLogin=()=>{oAdm();rMenu();toast("مرحباً بك في لوحة التحكم")};
+  const finishLogin=()=>{oAdm();rMenu();toast("مرحباً بك في لوحة التحكم");setTimeout(()=>migrateLegacyImagesToStorage(),900)};
   if(history.state&&history.state.ckModal==="login"){history.back();setTimeout(finishLogin,180)}else finishLogin();
  }catch(e){$("le").style.display="block";$("le").textContent=e.message||"كلمة المرور غير صحيحة"}
  finally{button.disabled=false;button.textContent="دخول"}
@@ -1560,7 +1607,7 @@ $("ssn").oninput=()=>{S.site_name=$("ssn").value.trim()||"ركن الشوكول�
 $("sso").onchange=async()=>{const old={...S};S.site_name=$("ssn").value.trim()||"ركن الشوكولاتة";S.is_open=$("sso").checked;const ok=await push();if(ok){apply();toast("تم تحديث حالة "+S.site_name+" على السحابة")}else{S=old;$("sso").checked=S.is_open!==false;apply();toast("لم يتم الحفظ السحابي؛ لم نعتمد التغيير")}};
 S={site_name:"ركن الشوكولاتة",is_open:true,currency:"usd",footer_desc:"",cover:"",logo:"",site_password:"",sb_url:SU,sb_key:SK,whatsapp:"",facebook:"",instagram:""};I=[];C=[];B=[];adm=0;
 function revealApp(){apply();rCats();rMenu();rBr();$("app").classList.add("on");gate();}
-window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;});
+window.addEventListener("pagehide",()=>{customerSessionUnlocked=false;adminUploadPassword="";});
 window.addEventListener("pageshow",e=>{if(e.persisted){customerSessionUnlocked=false;gate()}});
 const CAKE_CATALOG=[
 {category:"كيك كلاسيكي",image:"https://storage.googleapis.com/takeapp/media/cm8x3ii6e000003jm383n56jy.png",names:["كيك فانيليا كلاسيكي","كيك حليب طري","كيك إسفنجي سادة","كيك فانيليا بالكريمة","كيك ماربل بالفانيليا","كيك زبدة غني","كيك قشطة خفيف","كيك فانيليا باللوز","كيك طبقات أبيض","كيك كلاسيكي فاخر"]},
