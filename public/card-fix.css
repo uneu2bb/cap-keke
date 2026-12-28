@@ -190,3 +190,26 @@
     max-height:190px!important;
   }
 }
+
+
+/* Uniform product photo frames on every card; show the whole image without cropping. */
+.sec [data-l]{align-items:stretch!important}
+.sec [data-l] > .card{
+ display:flex!important;flex-direction:column!important;align-self:stretch!important;height:100%!important;
+}
+.sec [data-l] > .card > .cimg{
+ position:relative!important;display:flex!important;flex:0 0 auto!important;
+ align-items:center!important;justify-content:center!important;width:100%!important;
+ height:auto!important;aspect-ratio:1/1!important;min-height:0!important;max-height:none!important;
+ overflow:hidden!important;box-sizing:border-box!important;padding:8px!important;background:#eef7f7!important;
+}
+.sec [data-l] > .card > .cimg > img{
+ position:static!important;display:block!important;flex:0 0 auto!important;width:100%!important;
+ height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;
+ max-height:100%!important;object-fit:contain!important;object-position:center!important;
+}
+.sec [data-l] > .card > .cbody{
+ flex:1 0 auto!important;min-height:64px!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;
+}
+.sec [data-l] > .card > .cbody h4{text-align:center!important}
