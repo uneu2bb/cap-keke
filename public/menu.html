@@ -17,13 +17,15 @@ html,body{margin:0;height:100%;background:#f5fbfb}
 <script>
 (async function(){
   try{
-    var r = await fetch('/app.html?build=20261228c', {cache:'no-store'});
+    var r = await fetch('/app.html?build=20261228e', {cache:'no-store'});
     if(!r.ok) throw new Error('app');
     var html = await r.text();
     if(!html || html.length < 5000) throw new Error('short');
 
-    if(html.indexOf('card-fix.css') < 0){
-      html = html.replace('</head>', '<link rel="stylesheet" href="/card-fix.css?v=20261228c"></head>');
+    if(html.indexOf('card-fix.css') >= 0){
+      html = html.replace(/card-fix\.css\?v=[^"']+/g, 'card-fix.css?v=20261228e');
+    } else {
+      html = html.replace('</head>', '<link rel="stylesheet" href="/card-fix.css?v=20261228e"></head>');
     }
 
     html = html.split('I=Array.isArray(data.items)?data.items:[];').join('I=Array.isArray(data.items)?data.items:[];window.__lastCloudItemCount=I.length;');
@@ -45,12 +47,20 @@ html,body{margin:0;height:100%;background:#f5fbfb}
     html = html.split('else if(act!=="الكل"){list=list.filter(i=>i.category===act)}')
       .join('else if(act!=="الكل"){list=list.filter(i=>{const xc=String(i.category||"").trim();const cc=String(act||"").trim();return xc===cc||xc.includes(cc)||cc.includes(xc)})}');
 
+    html = html.replace(/function canvasImageData\(canvas,quality=\.82\)/g,'function canvasImageData(canvas,quality=.72)');
+    html = html.replace(/function cmp\(f,w,q\)\{w=w\|\|1800;q=q\|\|\.82;/g,'function cmp(f,w,q){w=w||1000;q=q||.72;');
+    html = html.replace(/getCroppedCanvas\(\{maxWidth:1100,maxHeight:1100/g,'getCroppedCanvas({maxWidth:900,maxHeight:900');
+    html = html.replace(/"image\/webp",\.82\)/g,'"image/webp",.72)');
+    html = html.replace(/"image\/webp",\.84\)/g,'"image/webp",.72)');
+    html = html.replace(/AbortSignal\.timeout\(15000\)/g,'AbortSignal.timeout(30000)');
+    html = html.replace(/انتهت مهلة الحفظ بعد 15 ثانية/g,'انتهت مهلة الحفظ بعد 30 ثانية');
+
     document.open();
     document.write(html);
     document.close();
   }catch(e){
     console.error(e);
-    location.replace('/app.html?build=20261228c');
+    location.replace('/app.html?build=20261228e');
   }
 })();
 </script>
