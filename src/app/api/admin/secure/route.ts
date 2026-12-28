@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     const origin = req.headers.get("origin");
     const host = req.headers.get("host");
     if (!origin || !host || new URL(origin).host !== host) return json({ error: "Origin not allowed" }, 403);
-    if (!supabase) return json({ error: "Server storage is not configured" }, 503);
+    if (!supabase) return json({ error: "إعداد SUPABASE_SERVICE_ROLE_KEY مفقود أو فارغ في Vercel. يجب ضبطه من إعدادات المشروع ثم إعادة النشر." }, 503);
 
     const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
     const body = await req.json();
