@@ -1528,7 +1528,7 @@ function openCategoryEditor(index){
  const oldName=C[index];if(oldName===undefined)return;
  let image=(S.category_images&&S.category_images[oldName])||"";
  const modal=document.createElement("div");modal.className="cat-edit-overlay";modal.dir="rtl";
- modal.innerHTML=`<section class="cat-edit-card"><header><div><small>إدارة الأقسام</small><h2>تعديل القسم</h2></div><button type="button" class="cat-edit-close" data-close>×</button></header><label class="cat-edit-label">اسم القسم<input class="cat-edit-name" maxlength="70" value=""></label><div class="cat-edit-label">صورة القسم</div><div class="cat-edit-preview"><img alt="معاينة صورة القسم"></div><div class="cat-edit-actions"><button type="button" class="cat-edit-upload" data-pick-image>اختيار صورة من الجهاز</button><input type="file" accept="image/*" style="display:none"><button type="button" class="cat-edit-secondary" data-crop>تعديل حجم الصورة</button><button type="button" class="cat-edit-danger" data-remove>حذف الصورة</button></div><p class="cat-edit-note">اختر الصورة واضبطها، ثم اضغط «حفظ القسم والصورة» لاعتماد التغييرات على الموقع.</p><footer><button type="button" class="cat-edit-cancel" data-close>إلغاء</button><button type="button" class="cat-edit-save">حفظ القسم والصورة</button></footer></section>`;
+ modal.innerHTML=`<section class="cat-edit-card"><header><div><small>إدارة الأقسام</small><h2>تعديل القسم</h2></div><button type="button" class="cat-edit-close" data-close>×</button></header><label class="cat-edit-label">اسم القسم<input class="cat-edit-name" maxlength="70" value=""></label><div class="cat-edit-label">صورة القسم</div><div class="cat-edit-preview"><img alt="معاينة صورة القسم"></div><div class="cat-edit-actions"><button type="button" class="cat-edit-upload" data-pick-image><span class="cat-upload-icon" aria-hidden="true">＋</span><span class="cat-upload-copy"><strong>رفع صورة القسم</strong><small>اختر صورة من جهازك بجودة واضحة</small></span><span class="cat-upload-arrow" aria-hidden="true">↗</span></button><input type="file" accept="image/*" style="display:none"><button type="button" class="cat-edit-secondary" data-crop>تعديل حجم الصورة</button><button type="button" class="cat-edit-danger" data-remove>حذف الصورة</button></div><p class="cat-edit-note">اختر الصورة واضبطها، ثم اضغط «حفظ القسم والصورة» لاعتماد التغييرات على الموقع.</p><footer><button type="button" class="cat-edit-cancel" data-close>إلغاء</button><button type="button" class="cat-edit-save">حفظ القسم والصورة</button></footer></section>`;
  document.body.appendChild(modal);
  const name=modal.querySelector(".cat-edit-name"),preview=modal.querySelector(".cat-edit-preview img"),file=modal.querySelector('input[type="file"]');
  const saveButton=modal.querySelector(".cat-edit-save"),pickButton=modal.querySelector("[data-pick-image]");
@@ -1946,5 +1946,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .inline-crop-trigger{z-index:15!important;pointer-events:auto!important;touch-action:manipulation}
 .product-quick-edit{z-index:5!important;touch-action:manipulation}
 @media(max-width:390px){.inline-drag-controls{gap:4px!important;padding:6px!important}.inline-drag-controls button{font-size:.68rem!important;padding:6px 3px!important;min-height:40px!important}}
+</style><style id="premium-category-upload">
+.cat-edit-actions .cat-edit-upload{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ width:100%!important;min-height:76px!important;padding:13px 15px!important;
+ display:flex!important;align-items:center!important;gap:13px!important;
+ border:1px solid rgba(0,155,158,.28)!important;border-radius:18px!important;
+ background:linear-gradient(135deg,#004D50 0%,#007f80 58%,#009B9E 100%)!important;
+ color:#fff!important;box-shadow:0 10px 24px rgba(0,77,80,.18),inset 0 1px 0 rgba(255,255,255,.18)!important;
+ font-family:Cairo,var(--font),sans-serif!important;text-align:right!important;
+ cursor:pointer!important;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
+}
+.cat-edit-actions .cat-edit-upload::after{
+ content:"";position:absolute;z-index:-1;width:150px;height:150px;left:-55px;top:-90px;
+ border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none;
+}
+.cat-edit-actions .cat-edit-upload:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,77,80,.23),inset 0 1px 0 rgba(255,255,255,.2)!important;filter:brightness(1.04)}
+.cat-edit-actions .cat-edit-upload:active{transform:scale(.985)}
+.cat-edit-actions .cat-edit-upload:focus-visible{outline:3px solid rgba(0,155,158,.3)!important;outline-offset:3px}
+.cat-upload-icon{flex:0 0 43px;width:43px;height:43px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.32);border-radius:14px;background:rgba(255,255,255,.14);font:400 29px/1 Cairo,sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.cat-upload-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.cat-upload-copy strong{font:800 .88rem/1.45 Cairo,sans-serif;color:#fff}
+.cat-upload-copy small{font:500 .68rem/1.5 Cairo,sans-serif;color:rgba(255,255,255,.78)}
+.cat-upload-arrow{font:700 1.05rem/1 sans-serif;color:rgba(255,255,255,.86);padding-inline:3px}
+.cat-edit-actions .cat-edit-upload:disabled{opacity:.68!important;transform:none!important;cursor:wait!important}
+@media(max-width:420px){.cat-edit-actions .cat-edit-upload{min-height:70px!important;padding:11px 12px!important;gap:10px!important}.cat-upload-icon{width:39px;height:39px;flex-basis:39px}.cat-upload-copy strong{font-size:.82rem}.cat-upload-copy small{font-size:.63rem}}
 </style></body>
 </html>
