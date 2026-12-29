@@ -1679,7 +1679,7 @@ $("psv").onclick=async()=>{
  if(code&&I.some(x=>x.id!==eid&&String(x.code||"").toUpperCase()===code)){toast("هذا الكود مستخدم لمنتج آخر؛ اختر كوداً مختلفاً");return}
  const operationId=++productSaveSequence,productId=eid||"new:"+operationId,controller=new AbortController();
  productSaveController=controller;savingId=productId;isSaving=true;
- const timeout=setTimeout(()=>controller.abort("product-save-timeout"),60000);
+ const timeout=setTimeout(()=>{controller.abort("product-save-timeout");if(productSaveSequence===operationId&&savingId===productId&&productSaveController===controller){resetProductSaveState("انتهت مهلة الحفظ");toast("انتهت مهلة حفظ المنتج بعد 60 ثانية؛ يمكنك المحاولة مجدداً")}},60000);
  const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;
  saveButton.disabled=true;saveButton.textContent="جارٍ رفع الصور وحفظ المنتج…";
  const isCurrent=()=>productSaveSequence===operationId&&savingId===productId&&productSaveController===controller&&!controller.signal.aborted;
