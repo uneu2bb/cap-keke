@@ -924,17 +924,22 @@ async function adminSecureRequest(payload,externalSignal){
 }
 async function compressProductImageDataUrl(value){
  if(typeof value!=="string"||!value.startsWith("data:")||value===PL)return value||"";
- const load=()=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("تعذر قراءة الصورة قبل ضغطها"));image.src=value});
- const image=await load();const scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
- const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ let image=null,canvas=null;
  try{
-  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("تعذر تجهيز الصورة للضغط");
+  image=await new Promise((resolve,reject)=>{const item=new Image();item.decoding="async";item.onload=()=>resolve(item);item.onerror=()=>reject(new Error("تعذر قراءة الصورة؛ قد يكون الملف تالفاً أو غير مدعوم"));item.src=value});
+  const scale=Math.min(1,2048/Math.max(image.naturalWidth,image.naturalHeight));
+  canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("تعذر إنشاء مساحة معالجة الصورة؛ قد تكون الذاكرة غير كافية");
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
-  let quality=.78,blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("فشل ضغط الصورة")),"image/webp",quality));
-  while(blob.size>1200*1024&&quality>.5){quality-=.08;blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("فشل ضغط الصورة")),"image/webp",quality))}
-  if(blob.size>1500*1024)throw new Error("حجم الصورة بعد الضغط ما زال كبيراً؛ اختر صورة أصغر");
-  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذر تجهيز الصورة المضغوطة"));reader.readAsDataURL(blob)});
- }finally{canvas.width=canvas.height=1}
+  const encode=(type,quality)=>new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("فشل ضغط الصورة")),type,quality)}catch(error){reject(error)}});
+  let blob;try{blob=await encode("image/webp",.92)}catch(webpError){console.warn("[image-compress] WebP غير متاح؛ استخدام JPEG",webpError);blob=await encode("image/jpeg",.92)}
+  if(blob.type!=="image/webp"&&blob.type!=="image/jpeg")blob=await encode("image/jpeg",.92);
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذر تجهيز الصورة المضغوطة"));reader.onabort=()=>reject(new Error("تم إيقاف تجهيز الصورة"));reader.readAsDataURL(blob)});
+ }catch(error){
+  if(error?.name==="SecurityError"||/taint|cross-origin|cors/i.test(String(error?.message||"")))throw new Error("المتصفح منع معالجة الصورة بسبب قيود CORS؛ اختر نسخة الصورة من الجهاز");
+  if(error?.name==="QuotaExceededError"||/memory|allocation|quota/i.test(String(error?.message||"")))throw new Error("الصورة أكبر من الذاكرة المتاحة؛ جرّب صورة أصغر قليلاً");
+  throw error;
+ }finally{if(canvas){canvas.width=0;canvas.height=0}image=null}
 }
 async function uploadImageDataUrl(value,folder,signal){
  if(typeof value!=="string"||!value.startsWith("data:"))return value||"";if(value===PL)return "";
@@ -1004,14 +1009,24 @@ const open=id=>{const el=$(id);if(!el)return;if(id==="pm")resetProductSaveState(
 const close=id=>{if(id==="pm")resetProductSaveState("إغلاق نافذة المنتج");$(id)?.classList.remove("on");if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";if(typeof rCats==="function")rCats();if(typeof rMenu==="function")rMenu()}unlock();if(history.state&&history.state.ckModal===id)history.back()};
 const currency=()=>S?.currency==="syp"?"syp":"usd";const money=(usd,syp)=>{const sy=currency()==="syp",n=Number(sy?syp:usd)||0;return n>0?n.toLocaleString("en-US",{maximumFractionDigits:0})+(sy?" ل.س":" $"):"—"};const pr=it=>money(it.price_usd,it.price_syp);
 function canvasImageData(canvas,quality=.82){let out="";try{out=canvas.toDataURL("image/webp",quality)}catch(e){}if(out&&out.startsWith("data:image/webp"))return out;return canvas.toDataURL("image/jpeg",quality)}
-function cmp(f,w,q){w=w||1800;q=q||.82;return new Promise((r,j)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{let W=i.naturalWidth||i.width,H=i.naturalHeight||i.height;if(W>w||H>w){const k=Math.min(w/W,w/H);W=Math.round(W*k);H=Math.round(H*k)}const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{alpha:false});if(!x){URL.revokeObjectURL(u);j(new Error("canvas-unavailable"));return}x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(i,0,0,W,H);URL.revokeObjectURL(u);try{r(canvasImageData(c,q))}catch(e){j(e)}finally{c.width=c.height=1}};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error("image-decode"))};i.src=u})}
-async function prepareCropSource(file,maxSide=900){
- const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
- const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
- const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
- const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("تعذر تجهيز الصورة")),"image/jpeg",.84));canvas.width=canvas.height=1;
- return URL.createObjectURL(blob);
+function cmp(f,w,q){w=w||2048;q=q??.90;return new Promise((resolve,reject)=>{let url="",canvas=null;const img=new Image();const cleanup=()=>{if(url)URL.revokeObjectURL(url);if(canvas){canvas.width=canvas.height=0;canvas=null}};img.onload=()=>{try{let W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;if(!W||!H)throw new Error("أبعاد الصورة غير صالحة");if(W>w||H>w){const k=Math.min(w/W,w/H);W=Math.round(W*k);H=Math.round(H*k)}canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("تعذر إنشاء مساحة معالجة الصورة؛ قد تكون الذاكرة غير كافية");ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(img,0,0,W,H);resolve(canvasImageData(canvas,q))}catch(error){reject(error)}finally{cleanup()}};img.onerror=()=>{cleanup();reject(new Error("تعذر قراءة الصورة؛ تحقق من نوع الملف وسلامته"))};try{url=URL.createObjectURL(f);img.src=url}catch(error){cleanup();reject(error)}})}
+async function prepareCropSource(file,maxSide=2048){
+ let bitmap=null,canvas=null;
+ try{
+  bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
+  const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});if(!ctx)throw new Error("تعذر تجهيز الصورة؛ الذاكرة المتاحة غير كافية");
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const encode=(type,quality)=>new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("تعذر تجهيز الصورة")),type,quality)}catch(error){reject(error)}});
+  let blob;try{blob=await encode("image/webp",.92)}catch(webpError){console.warn("[image-crop] WebP غير متاح؛ استخدام JPEG",webpError);blob=await encode("image/jpeg",.92)}
+  if(blob.type!=="image/webp"&&blob.type!=="image/jpeg")blob=await encode("image/jpeg",.92);
+  return URL.createObjectURL(blob);
+ }catch(error){
+  if(error?.name==="SecurityError"||/taint|cross-origin|cors/i.test(String(error?.message||"")))throw new Error("تعذر معالجة الصورة بسبب قيود أمان المتصفح؛ اختر الصورة الأصلية من الجهاز");
+  if(error?.name==="QuotaExceededError"||/memory|allocation|quota/i.test(String(error?.message||"")))throw new Error("الصورة كبيرة على الذاكرة المتاحة؛ جرّب صورة أصغر قليلاً");
+  throw error;
+ }finally{if(bitmap)bitmap.close?.();if(canvas){canvas.width=canvas.height=0}}
 }
 function crop(d,ratio=0){return new Promise(async(resolve)=>{
  let modal=null,cropper=null,oldOverflow=document.body.style.overflow,history=[],previewUrl=null,localSourceUrl=null,finished=false;
@@ -1033,7 +1048,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
    await new Promise((ok,no)=>{if(sourceImage.complete&&sourceImage.naturalWidth)ok();else{sourceImage.onload=ok;sourceImage.onerror=()=>no(new Error("تعذر تحميل الصورة الخارجية"))}});
   }
   const nw=sourceImage.naturalWidth||sourceImage.width,nh=sourceImage.naturalHeight||sourceImage.height;
-  const scale=Math.min(1,900/Math.max(nw,nh));let editorSrc=d;
+  const scale=Math.min(1,2048/Math.max(nw,nh));let editorSrc=d;
   if(scale<1){
    let smallCanvas=null;
    try{
@@ -1041,9 +1056,9 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
     smallCanvas.width=Math.max(1,Math.round(nw*scale));smallCanvas.height=Math.max(1,Math.round(nh*scale));
     const ctx=smallCanvas.getContext("2d",{alpha:false,desynchronized:true});
     if(!ctx)throw new Error("تعذر تجهيز المعاينة");
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
     ctx.drawImage(sourceImage,0,0,smallCanvas.width,smallCanvas.height);
-    const blob=await new Promise((ok,no)=>smallCanvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.78));
+    const blob=await new Promise((ok,no)=>smallCanvas.toBlob(b=>b?ok(b):no(new Error("تعذر تجهيز المعاينة")),"image/jpeg",.92));
     previewUrl=URL.createObjectURL(blob);editorSrc=previewUrl;
    }catch(resizeError){
     console.warn("[image-crop] تعذر ضغط المعاينة بسبب CORS؛ سيظهر خيار اختيار نسخة محلية.",resizeError);
@@ -1129,12 +1144,11 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
     const rotation=((Number(cropData.rotate||0)%360)+360)%360;
     if(![0,90,180,270].includes(rotation))console.warn("[image-crop] زاوية دوران غير قياسية:",cropData.rotate);
     if(!imageData.naturalWidth||!imageData.naturalHeight)throw new Error("الصورة الأصلية غير جاهزة للقص");
-    canvas=cropper.getCroppedCanvas({maxWidth:900,maxHeight:900,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+    canvas=cropper.getCroppedCanvas({maxWidth:2048,maxHeight:2048,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
     if(!canvas||!canvas.width||!canvas.height)throw new Error("تعذر إنشاء الصورة بعد القص");
-    if(canvas.width>900||canvas.height>900)throw new Error("تجاوزت أبعاد الصورة الحد المسموح");
+    if(canvas.width>2048||canvas.height>2048)throw new Error("تجاوزت أبعاد الصورة الحد المسموح");
     let blob;
-    try{blob=await exportCanvasBlob(canvas,"image/webp",.8)}
-    catch(webpError){console.warn("[image-crop] تعذر تصدير WebP، تتم المحاولة بصيغة JPEG:",webpError);blob=await exportCanvasBlob(canvas,"image/jpeg",.8)}
+    try{blob=await exportCanvasBlob(canvas,"image/webp",.92);if(blob.type!=="image/webp")throw new Error("WebP غير مدعوم")}catch(webpError){console.warn("[image-crop] تعذر تصدير WebP، تتم المحاولة بصيغة JPEG:",webpError);blob=await exportCanvasBlob(canvas,"image/jpeg",.92)}
     const data=await new Promise((resolve,reject)=>{
      const reader=new FileReader();
      reader.onload=()=>resolve(reader.result);
@@ -1688,9 +1702,8 @@ $("psv").onclick=async()=>{
   const images=await Promise.all(raw.map(async value=>{
    if(!value||value===PL)return "";
    if(typeof value==="string"&&value.startsWith("data:")){
-    const compressed=await compressProductImageDataUrl(value);
     if(!isCurrent())throw new DOMException("تم إلغاء العملية","AbortError");
-    return await uploadImageDataUrl(compressed,"products",controller.signal);
+    return await uploadImageDataUrl(value,"products",controller.signal);
    }
    return value;
   }));
