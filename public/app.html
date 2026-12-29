@@ -1092,7 +1092,7 @@ function crop(d,ratio=0){return new Promise(async(resolve)=>{
    if(!selected)return;
    localPick.disabled=true;localPick.textContent="جارٍ ضغط الصورة وتجهيزها…";
    try{
-    const nextUrl=await prepareCropSource(selected,900);
+    const nextUrl=await prepareCropSource(selected,2048);
     const oldCropper=cropper;
     if(oldCropper){oldCropper.destroy();cropper=null}
     image.onload=null;image.onerror=null;image.src=nextUrl;
@@ -1558,7 +1558,7 @@ function openCategoryEditor(index){
   const f=file.files&&file.files[0];if(!f)return;
   pickButton.disabled=true;pickButton.textContent="جارٍ تجهيز الصورة…";
   try{
-   const source=await prepareCropSource(f,1200);
+   const source=await prepareCropSource(f,2048);
    try{const edited=await crop(source);if(edited)setImage(edited)}
    finally{if(typeof source==="string"&&source.startsWith("blob:"))URL.revokeObjectURL(source)}
   }catch(e){toast("تعذر تجهيز الصورة: "+String(e&&e.message||"جرّب صورة أخرى").slice(0,90))}
@@ -1679,7 +1679,7 @@ function oPF(id){resetProductSaveState("تبديل المنتج");eid=id||null;c
 $("productCurrencyTrigger").onclick=()=>{const m=$("productCurrencyMenu"),b=$("productCurrencyTrigger"),open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open))};document.querySelectorAll(".currency-option").forEach(b=>b.onclick=()=>{$("productCurrency").value=b.dataset.currency;$("productCurrencyMenu").hidden=true;$("productCurrencyTrigger").setAttribute("aria-expanded","false");$("productCurrency").dispatchEvent(new Event("change"));});document.addEventListener("click",e=>{const p=$("productCurrencyPicker");if(p&&!p.contains(e.target)){$("productCurrencyMenu").hidden=true;$("productCurrencyTrigger").setAttribute("aria-expanded","false")}});
 $("productCurrency").onchange=()=>{syncProductCurrency();S.currency=$("productCurrency").value==="syp"?"syp":"usd";$("productPriceLabel").textContent=currency()==="syp"?"السعر الأساسي بالليرة السورية (ل.س)":"السعر الأساسي بالدولار ($)";$("pu").value="";$("pSizes").value="";$("pFillings").value="";$("pFlavors").value="";$("pExtras").value="";toast("تم تغيير العملة؛ أدخل الأسعار بالعملة الجديدة")};
 $("adminProductCategory").onchange=()=>{const b=$("svp");if(b)b.style.display="none";rAP()};$("ap").onclick=()=>{if(!$("adminProductCategory").value){toast("اختر القسم أولاً");return}oPF(null)};
-async function chooseProductImage(input,slot){const f=input.files&&input.files[0];if(!f)return;input.disabled=true;toast("جاري تجهيز الصورة...");let source="";try{source=await prepareCropSource(f,900);const d=await crop(source,0);if(!d)return;if(slot===1){pi=d;$("pp").src=d}else if(slot===2){pi2=d;$("pp2").src=d}else{pi3=d;$("pp3").src=d}toast("تم تجهيز الصورة المضغوطة؛ اضغط حفظ المنتج لاعتماد جميع التعديلات")}catch(e){toast("تعذر تجهيز الصورة")}finally{if(source)URL.revokeObjectURL(source);input.disabled=false;input.value=""}} $("pf").onchange=function(){chooseProductImage(this,1)};$("pf2").onchange=function(){chooseProductImage(this,2)};$("pf3").onchange=function(){chooseProductImage(this,3)};
+async function chooseProductImage(input,slot){const f=input.files&&input.files[0];if(!f)return;input.disabled=true;toast("جاري تجهيز الصورة...");let source="";try{source=await prepareCropSource(f,2048);const d=await crop(source,0);if(!d)return;if(slot===1){pi=d;$("pp").src=d}else if(slot===2){pi2=d;$("pp2").src=d}else{pi3=d;$("pp3").src=d}toast("تم تجهيز الصورة المضغوطة؛ اضغط حفظ المنتج لاعتماد جميع التعديلات")}catch(e){toast("تعذر تجهيز الصورة")}finally{if(source)URL.revokeObjectURL(source);input.disabled=false;input.value=""}} $("pf").onchange=function(){chooseProductImage(this,1)};$("pf2").onchange=function(){chooseProductImage(this,2)};$("pf3").onchange=function(){chooseProductImage(this,3)};
 async function editProductImage(slot){const current=slot===1?pi:slot===2?pi2:pi3;if(!current){toast("اختر صورة أولاً لتعديلها");return}const button=$("pedit"+slot);if(button.disabled)return;button.disabled=true;button.textContent="جارٍ فتح المحرر…";try{const edited=await crop(current,0);if(edited){if(slot===1){pi=edited;$("pp").src=edited}else if(slot===2){pi2=edited;$("pp2").src=edited}else{pi3=edited;$("pp3").src=edited}toast("تم تعديل الصورة؛ اضغط حفظ المنتج لاعتمادها")}}catch(e){toast("تعذر تعديل الصورة: "+String(e&&e.message||"حاول مجدداً").slice(0,90))}finally{button.disabled=false;button.textContent="تعديل الصورة"}}
 $("pedit1").onclick=()=>editProductImage(1);$("pedit2").onclick=()=>editProductImage(2);$("pedit3").onclick=()=>editProductImage(3);
 $("pdel1").onclick=()=>{pi="";$("pp").src=PL};$("pdel2").onclick=()=>{pi2="";$("pp2").src=PL};$("pdel3").onclick=()=>{pi3="";$("pp3").src=PL};
