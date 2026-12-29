@@ -1513,7 +1513,7 @@ function openInlineImageCrop(kind,id){
  function onDown(e){if(e.target.closest(".inline-drag-controls"))return;if(!w)return;e.preventDefault();host.style.touchAction="none";host.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:x,oy:y}}
  function onMove(e){if(!drag||drag.id!==e.pointerId)return;e.preventDefault();x=drag.ox+e.clientX-drag.x;y=drag.oy+e.clientY-drag.y;draw()}
  function onUp(e){if(drag&&drag.id===e.pointerId){drag=null;host.style.touchAction="none"}}
- controls.querySelectorAll("button").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation()});b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation()})});
+ controls.querySelectorAll("button").forEach(b=>{b.addEventListener("pointerdown",e=>{e.stopPropagation()});b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation()})});
  controls.querySelector("[data-drag-cancel]").onclick=cancel;
  controls.querySelector("[data-drag-reset]").textContent="إعادة الصورة";controls.querySelector("[data-drag-reset]").onclick=()=>{if(w){fit="contain";base=Math.min(host.clientWidth/w,host.clientHeight/h);zoom=1;x=(host.clientWidth-w*base)/2;y=(host.clientHeight-h*base)/2;draw();toast("تمت إعادة معاينة الصورة الأصلية")}};
  controls.querySelector("[data-drag-save]").onclick=async()=>{
