@@ -1876,6 +1876,9 @@ function setupNativeBackNavigation(){
   }
   const detail=$("det"),home=$("home");
   if(detail&&detail.style.display==="block"){detail.style.display="none";if(home)home.style.display="";currentDetailProduct=null;return}
+  // Closing a modal returns to the history entry for the category already being viewed.
+  // Do not interpret that modal close as a request to leave the category.
+  if(state.ckView==="category"&&state.category===act)return;
   if(state.ckView==="category"||act!=="الكل"){act="الكل";rCats();rMenu();if(home)home.style.display="";return}
  });
 }
