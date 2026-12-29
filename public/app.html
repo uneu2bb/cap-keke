@@ -899,7 +899,7 @@ footer{padding:2.4rem 1rem 4rem}
 <label style="display:block;margin-top:.7rem">الإضافات (يمكن اختيار عدة إضافات)</label><textarea id="pExtras" placeholder="فواكه | 2&#10;مكسرات | 3&#10;كتابة على الكيك | 1"></textarea></div><div class="fg product-gallery-editor"><label>صور المنتج (حتى 3 صور)</label><p class="hint">الأولى أساسية، والثانية والثالثة لعرض زوايا إضافية.</p><div class="product-image-slots"><div class="product-image-slot"><b>01 · الصورة الأساسية</b><img id="pp" alt=""><div class="product-image-actions"><label class="btn btn-s" for="pf">اختيار صورة جديدة</label><button type="button" class="btn btn-s" id="pedit1">تعديل الصورة</button><input id="pf" type="file" accept="image/*" hidden><button type="button" class="btn btn-d" id="pdel1">حذف الصورة</button></div></div><div class="product-image-slot"><b>02 · زاوية ثانية</b><img id="pp2" alt=""><div class="product-image-actions"><label class="btn btn-s" for="pf2">اختيار صورة جديدة</label><button type="button" class="btn btn-s" id="pedit2">تعديل الصورة</button><input id="pf2" type="file" accept="image/*" hidden><button type="button" class="btn btn-d" id="pdel2">حذف الصورة</button></div></div><div class="product-image-slot"><b>03 · زاوية ثالثة</b><img id="pp3" alt=""><div class="product-image-actions"><label class="btn btn-s" for="pf3">اختيار صورة جديدة</label><button type="button" class="btn btn-s" id="pedit3">تعديل الصورة</button><input id="pf3" type="file" accept="image/*" hidden><button type="button" class="btn btn-d" id="pdel3">حذف الصورة</button></div></div></div></div>
 <label style="display:flex;gap:.4rem;font-weight:700;font-size:.85rem;margin-bottom:.4rem;color:var(--c0)"><input id="pa" type="checkbox" checked> متوفر</label>
 <label style="display:flex;gap:.4rem;font-weight:700;font-size:.85rem;margin-bottom:.8rem;color:var(--c0)"><input id="ph" type="checkbox"> إخفاء من الموقع</label>
-<div class="row product-save-actions"><button type="button" class="btn btn-p" id="psv">حفظ المنتج والصور</button><button type="button" class="btn btn-d" id="pdl" style="display:none">حذف</button></div>
+<div class="row product-save-actions"><button type="button" class="btn btn-p" id="psv">حفظ المنتج والصور</button><button type="button" class="btn btn-s" id="productCancel">إلغاء / إغلاق</button><button type="button" class="btn btn-d" id="pdl" style="display:none">حذف</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -907,13 +907,15 @@ footer{padding:2.4rem 1rem 4rem}
 const LS="ck5_",SU="https://nrdoxfldupqgqjoohkww.supabase.co",SK="sb_publishable_Z7hIkARWkd9w8OlrgTvKQA_NlI3TObN";
 const PL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect fill='%23E1F6F6' width='800' height='500'/%3E%3C/svg%3E";
 let S,I,C,B,sb,adm=0,dirty=0,act="الكل",eid=null,lc=0,sy=0,pi="",pi2="",pi3="",detailImages=[],detailImageIndex=0,pcv="",plv="",authMonitorStarted=false,authCheckBusy=false,codeSubmitting=false,forceLogoutBusy=false,adminUploadPassword="",authPollTimer=null,pushQueue=Promise.resolve(),cloudReady=false,lastRemoteUpdatedAt=null,lastPushError=null;
+let productSaveController=null,productSaveSequence=0,savingId=null,isSaving=false;
+function resetProductSaveState(reason){productSaveSequence++;if(productSaveController){try{productSaveController.abort(reason||"cancelled")}catch(e){}productSaveController=null}isSaving=false;savingId=null;const button=$("psv");if(button){button.disabled=false;button.textContent="حفظ المنتج والصور"}}
 const $=id=>document.getElementById(id);
-async function adminSecureRequest(payload){
+async function adminSecureRequest(payload,externalSignal){
  let response;
  try{
-  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
+  const controller=new AbortController();const abortFromParent=()=>controller.abort();if(externalSignal){if(externalSignal.aborted)controller.abort();else externalSignal.addEventListener("abort",abortFromParent,{once:true})}const timer=setTimeout(()=>controller.abort(),25000);
   try{response=await fetch("/api/admin/secure",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",credentials:"same-origin",signal:controller.signal,body:JSON.stringify(payload)});var raw=await response.text();}
-  finally{clearTimeout(timer)}
+  finally{clearTimeout(timer);if(externalSignal)externalSignal.removeEventListener("abort",abortFromParent)}
  }catch(e){if(e&&e.name==="AbortError")throw new Error("انتهت مهلة رفع الصورة بعد 25 ثانية. تحقق من الاتصال وحاول مجدداً.");throw new Error("تعذر الاتصال بخدمة لوحة التحكم. تحقق من الإنترنت ثم أعد المحاولة.");}
  let result={};try{result=raw?JSON.parse(raw):{}}catch(e){}
  if(!response.ok){const rawError=result.error??result.message??result;const message=typeof rawError==="string"?rawError:(rawError&&typeof rawError==="object"?(rawError.message||rawError.error_description||rawError.msg||JSON.stringify(rawError)):"");throw new Error(message||("تعذر تنفيذ العملية الآمنة (HTTP "+response.status+"). أعد تحميل الموقع وحاول مجدداً."));}
@@ -934,10 +936,10 @@ async function compressProductImageDataUrl(value){
   return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذر تجهيز الصورة المضغوطة"));reader.readAsDataURL(blob)});
  }finally{canvas.width=canvas.height=1}
 }
-async function uploadImageDataUrl(value,folder){
+async function uploadImageDataUrl(value,folder,signal){
  if(typeof value!=="string"||!value.startsWith("data:"))return value||"";if(value===PL)return "";
  if(!adminUploadPassword)throw new Error("انتهت جلسة لوحة التحكم؛ سجّل الدخول مجدداً");
- const result=await adminSecureRequest({action:"upload",password:adminUploadPassword,dataUrl:value,folder});
+ const result=await adminSecureRequest({action:"upload",password:adminUploadPassword,dataUrl:value,folder},signal);
  if(!result.url)throw new Error("لم يرجع التخزين رابط الصورة");
  return result.url;
 }
@@ -998,8 +1000,8 @@ const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2e3)};
 const lock=()=>{sy=scrollY;document.body.classList.add("L");document.body.style.top="-"+sy+"px"};
 const unlock=()=>{if(["login","admin","pm"].some(id=>{const e=$(id);return e&&e.classList.contains("on")}))return;document.body.classList.remove("L");document.body.style.top="";scrollTo(0,sy)};
-const open=id=>{const el=$(id);if(!el)return;history.pushState({...(history.state||{}),ckModal:id},"",location.href);el.classList.add("on");lock()};
-const close=id=>{$(id)?.classList.remove("on");if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";if(typeof rCats==="function")rCats();if(typeof rMenu==="function")rMenu()}unlock();if(history.state&&history.state.ckModal===id)history.back()};
+const open=id=>{const el=$(id);if(!el)return;if(id==="pm")resetProductSaveState("فتح نافذة المنتج");history.pushState({...(history.state||{}),ckModal:id},"",location.href);el.classList.add("on");lock()};
+const close=id=>{if(id==="pm")resetProductSaveState("إغلاق نافذة المنتج");$(id)?.classList.remove("on");if(id==="admin"){adm=1;act="الكل";if($("si"))$("si").value="";if(typeof rCats==="function")rCats();if(typeof rMenu==="function")rMenu()}unlock();if(history.state&&history.state.ckModal===id)history.back()};
 const currency=()=>S?.currency==="syp"?"syp":"usd";const money=(usd,syp)=>{const sy=currency()==="syp",n=Number(sy?syp:usd)||0;return n>0?n.toLocaleString("en-US",{maximumFractionDigits:0})+(sy?" ل.س":" $"):"—"};const pr=it=>money(it.price_usd,it.price_syp);
 function canvasImageData(canvas,quality=.82){let out="";try{out=canvas.toDataURL("image/webp",quality)}catch(e){}if(out&&out.startsWith("data:image/webp"))return out;return canvas.toDataURL("image/jpeg",quality)}
 function cmp(f,w,q){w=w||1800;q=q||.82;return new Promise((r,j)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{let W=i.naturalWidth||i.width,H=i.naturalHeight||i.height;if(W>w||H>w){const k=Math.min(w/W,w/H);W=Math.round(W*k);H=Math.round(H*k)}const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{alpha:false});if(!x){URL.revokeObjectURL(u);j(new Error("canvas-unavailable"));return}x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(i,0,0,W,H);URL.revokeObjectURL(u);try{r(canvasImageData(c,q))}catch(e){j(e)}finally{c.width=c.height=1}};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error("image-decode"))};i.src=u})}
@@ -1447,7 +1449,7 @@ $("lg").onclick=async()=>{
 };
 $("lp").onkeydown=e=>{if(e.key==="Enter")$("lg").click()};$("gp").onkeydown=e=>{if(e.key==="Enter")$("gb").click()};
  const adminBackBtn=$("adminBack");if(adminBackBtn)adminBackBtn.onclick=()=>close("admin");
- $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};
+ $("productBack").onclick=()=>{close("pm");if(adm)oAdm()};$("productCancel").onclick=()=>close("pm");
 function oAdm(){open("admin");$("ssn").value=S.site_name||"";$("sso").checked=S.is_open!==false;if($("currencySelect"))$("currencySelect").value=currency();updateCurrencyLabels();$("ssf").value=S.footer_desc||"";$("ssp").value=S.site_password||"";if($("swa"))$("swa").value=S.whatsapp||"";if($("sfb"))$("sfb").value=S.facebook||"";if($("sig"))$("sig").value=S.instagram||"";rAP();rAC();rAB();ensureSortable().then(()=>{if(adm){rAP();rMenu()}}).catch(()=>toast("ميزة ترتيب المنتجات غير متاحة مؤقتاً"))}
 document.querySelectorAll(".atab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".atab").forEach(x=>x.classList.remove("on"));t.classList.add("on");document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));document.querySelector(`[data-p="${t.dataset.t}"]`).classList.add("on")});
 function rAP(){
@@ -1659,7 +1661,7 @@ if($("currencySelect"))$("currencySelect").onchange=()=>{updateCurrencyLabels();
 $("deleteProductCode").onclick=()=>{$("pCode").value="";toast("سيتم حذف كود المنتج عند الحفظ")};
 $("pCode").oninput=()=>{$("pCode").value=$("pCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4)};
 function syncProductCurrency(){const v=$("productCurrency").value==="syp"?"syp":"usd";const sy=v==="syp";$("productCurrencyName").textContent=sy?"الليرة السورية":"الدولار الأمريكي";$("productCurrencySymbol").textContent=sy?"ل.س":"$";$("productCurrencyHint").textContent=sy?"SYP · العملة المعتمدة لهذا المنتج":"USD · العملة المعتمدة لهذا المنتج";document.querySelectorAll(".currency-option").forEach(b=>b.classList.toggle("selected",b.dataset.currency===v));}
-function oPF(id){eid=id||null;const it=id?I.find(x=>x.id===id):null;$("productCurrency").value=currency();syncProductCurrency();$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pCode").value=it?String(it.code||"").toUpperCase():"";$("pd").value=it?it.description||"":"";$("pt2").value=0;$("ps").value=0;$("pu").value=it?(currency()==="syp"?it.price_syp||"":it.price_usd||""):"";$("productPriceLabel").textContent=currency()==="syp"?"السعر الأساسي بالليرة السورية (ل.س)":"السعر الأساسي بالدولار ($)";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";renderCategoryPicker(it&&it.category?it.category:($('adminProductCategory')?.value||C[0]||"عام"));if(it&&$('adminProductCategory'))$('adminProductCategory').value=it.category||'';$("pSizes").value=optionText(it?.options?.sizes);$("pFillings").value=optionText(it?.options?.fillings);$("pFlavors").value=optionText(it?.options?.flavors);$("pExtras").value=optionText(it?.options?.extras);pi=it?.image||"";pi2=it?.images?.[1]||"";pi3=it?.images?.[2]||"";if(!pi&&it?.images?.[0])pi=it.images[0];$("pp").src=pi||PL;$("pp2").src=pi2||PL;$("pp3").src=pi3||PL;open("pm")}
+function oPF(id){resetProductSaveState("تبديل المنتج");eid=id||null;const it=id?I.find(x=>x.id===id):null;$("productCurrency").value=currency();syncProductCurrency();$("pt").textContent=it?"تعديل منتج":"إضافة منتج";$("pn").value=it?it.name:"";$("pCode").value=it?String(it.code||"").toUpperCase():"";$("pd").value=it?it.description||"":"";$("pt2").value=0;$("ps").value=0;$("pu").value=it?(currency()==="syp"?it.price_syp||"":it.price_usd||""):"";$("productPriceLabel").textContent=currency()==="syp"?"السعر الأساسي بالليرة السورية (ل.س)":"السعر الأساسي بالدولار ($)";$("pa").checked=!it||it.available!==false;$("ph").checked=!!(it&&it.is_hidden);$("pdl").style.display=it?"":"none";renderCategoryPicker(it&&it.category?it.category:($('adminProductCategory')?.value||C[0]||"عام"));if(it&&$('adminProductCategory'))$('adminProductCategory').value=it.category||'';$("pSizes").value=optionText(it?.options?.sizes);$("pFillings").value=optionText(it?.options?.fillings);$("pFlavors").value=optionText(it?.options?.flavors);$("pExtras").value=optionText(it?.options?.extras);pi=it?.image||"";pi2=it?.images?.[1]||"";pi3=it?.images?.[2]||"";if(!pi&&it?.images?.[0])pi=it.images[0];$("pp").src=pi||PL;$("pp2").src=pi2||PL;$("pp3").src=pi3||PL;open("pm")}
 $("productCurrencyTrigger").onclick=()=>{const m=$("productCurrencyMenu"),b=$("productCurrencyTrigger"),open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open))};document.querySelectorAll(".currency-option").forEach(b=>b.onclick=()=>{$("productCurrency").value=b.dataset.currency;$("productCurrencyMenu").hidden=true;$("productCurrencyTrigger").setAttribute("aria-expanded","false");$("productCurrency").dispatchEvent(new Event("change"));});document.addEventListener("click",e=>{const p=$("productCurrencyPicker");if(p&&!p.contains(e.target)){$("productCurrencyMenu").hidden=true;$("productCurrencyTrigger").setAttribute("aria-expanded","false")}});
 $("productCurrency").onchange=()=>{syncProductCurrency();S.currency=$("productCurrency").value==="syp"?"syp":"usd";$("productPriceLabel").textContent=currency()==="syp"?"السعر الأساسي بالليرة السورية (ل.س)":"السعر الأساسي بالدولار ($)";$("pu").value="";$("pSizes").value="";$("pFillings").value="";$("pFlavors").value="";$("pExtras").value="";toast("تم تغيير العملة؛ أدخل الأسعار بالعملة الجديدة")};
 $("adminProductCategory").onchange=()=>{const b=$("svp");if(b)b.style.display="none";rAP()};$("ap").onclick=()=>{if(!$("adminProductCategory").value){toast("اختر القسم أولاً");return}oPF(null)};
@@ -1671,29 +1673,43 @@ $("cf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return
 $("lf").onchange=async function(){const f=this.files&&this.files[0];if(!f)return;let d=await cmp(f,900,.9);d=await crop(d,1);if(!d)return;plv=d;toast("شعار جاهز")};
 $("pdl").onclick=async()=>{if(!eid||!(await askConfirm("تأكيد حذف المنتج","هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن هذا الإجراء.","حذف المنتج",true)))return;const old=I.slice();I=I.filter(x=>x.id!==eid);const saved=await push();if(!saved){I=old;toast("تعذر حذف الصنف من السحابة؛ لم يتم اعتماد الحذف");return}close("pm");rMenu();rAP();toast("تم الحذف من السحابة")};
 $("psv").onclick=async()=>{
- const saveButton=$("psv");if(saveButton.disabled)return;const name=$("pn").value.trim();if(!name){toast("أدخل الاسم");return}
+ const saveButton=$("psv");if(isSaving)return;const name=$("pn").value.trim();if(!name){toast("أدخل الاسم");return}
  const code=$("pCode").value.trim().toUpperCase();
  if(code&&!/^[A-Z0-9]{4}$/.test(code)){toast("الكود يجب أن يتكون من 4 أحرف أو أرقام");return}
  if(code&&I.some(x=>x.id!==eid&&String(x.code||"").toUpperCase()===code)){toast("هذا الكود مستخدم لمنتج آخر؛ اختر كوداً مختلفاً");return}
+ const operationId=++productSaveSequence,productId=eid||"new:"+operationId,controller=new AbortController();
+ productSaveController=controller;savingId=productId;isSaving=true;
+ const timeout=setTimeout(()=>controller.abort("product-save-timeout"),60000);
  const oldItems=I.map(x=>({...x}));const oldProduct=eid?I.find(x=>x.id===eid):null;
  saveButton.disabled=true;saveButton.textContent="جارٍ رفع الصور وحفظ المنتج…";
+ const isCurrent=()=>productSaveSequence===operationId&&savingId===productId&&productSaveController===controller&&!controller.signal.aborted;
  try{
   const raw=[pi,pi2,pi3];
-  const images=await Promise.all(raw.map(async(value,index)=>{
+  const images=await Promise.all(raw.map(async value=>{
    if(!value||value===PL)return "";
    if(typeof value==="string"&&value.startsWith("data:")){
     const compressed=await compressProductImageDataUrl(value);
-    return await uploadImageDataUrl(compressed,"products");
+    if(!isCurrent())throw new DOMException("تم إلغاء العملية","AbortError");
+    return await uploadImageDataUrl(compressed,"products",controller.signal);
    }
    return value;
   }));
+  if(!isCurrent())return;
   const image=images[0]||"";
   const p={id:eid||uid(),sort:eid?(oldProduct?.sort??0):I.length,name,code,description:$("pd").value.trim(),price_try:0,price_syp:currency()==="syp"?(+$("pu").value||0):(eid?(oldProduct?.price_syp||0):0),price_usd:currency()==="usd"?(+$("pu").value||0):(eid?(oldProduct?.price_usd||0):0),category:$("pc").value||"عام",image,images,available:$("pa").checked,is_hidden:$("ph").checked,options:{sizes:optionRows($("pSizes").value),fillings:optionRows($("pFillings").value),flavors:optionRows($("pFlavors").value),extras:optionRows($("pExtras").value)}};
   if(eid)I=I.map(x=>x.id===eid?p:x);else I.push(p);
-  const saved=await push(["items"]);if(!saved){I=oldItems;toast("بقيت تعديلات المنتج محفوظة داخل النافذة ولم تُرسل. سبب الرفض: "+String(lastPushError||"راجع سجل Console").slice(0,150));return}
+  const saved=await push(["items"]);if(!isCurrent())return;
+  if(!saved){I=oldItems;toast("بقيت تعديلات المنتج محفوظة داخل النافذة ولم تُرسل. سبب الرفض: "+String(lastPushError||"راجع سجل Console").slice(0,150));return}
   close("pm");rMenu();rAP();toast("تم حفظ المنتج وروابط صوره السحابية");
- }catch(e){I=oldItems;toast("تعذر رفع الصور أو حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,100))}
- finally{if($("psv")&&$("pm")?.classList.contains("on")){saveButton.disabled=false;saveButton.textContent="حفظ المنتج والصور"}}
+ }catch(e){
+  if(isCurrent()&&!(e&&e.name==="AbortError")){I=oldItems;toast("تعذر رفع الصور أو حفظ المنتج: "+String(e&&e.message||"مشكلة اتصال").slice(0,100))}
+ }finally{
+  clearTimeout(timeout);
+  if(productSaveSequence===operationId&&savingId===productId&&productSaveController===controller){
+   productSaveController=null;isSaving=false;savingId=null;
+   if($("psv")){$("psv").disabled=false;$("psv").textContent="حفظ المنتج والصور"}
+  }
+ }
 };
 $("svs").onclick=async()=>{
  try{
