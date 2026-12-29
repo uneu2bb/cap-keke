@@ -10,3 +10,77 @@
 #menu .category-home .category-card>.inline-crop-trigger,#menu .category-gallery .category-card>.inline-crop-trigger{position:absolute!important;z-index:20!important;top:8px!important;right:8px!important}
 @media(min-width:720px){#menu .category-home .category-grid,#menu .category-gallery .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}#menu .category-home .category-card>.category-image-stage,#menu .category-gallery .category-card>.category-image-stage{height:210px!important;min-height:210px!important;max-height:210px!important}}
 @media(min-width:1024px){#menu .category-home .category-grid,#menu .category-gallery .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important}}
+
+/* Product cards: taller portrait image frame, without changing grid columns. */
+#menu .sec [data-l] > .card{
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  border-radius:18px!important;
+}
+#menu .sec [data-l] > .card > .cimg{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:4 / 5!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:17px!important;
+  background:var(--soft,#eef7f7)!important;
+}
+#menu .sec [data-l] > .card > .cimg > img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  border:0!important;
+  border-radius:0!important;
+}
+#menu .sec [data-l] > .card > .cbody{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-width:0!important;
+  min-height:58px!important;
+  padding:10px 11px!important;
+  box-sizing:border-box!important;
+  text-align:start!important;
+}
+#menu .sec [data-l] > .card > .cbody > h4{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  text-overflow:clip!important;
+  -webkit-line-clamp:unset!important;
+  font-size:clamp(.82rem,2.8vw,1rem)!important;
+  line-height:1.45!important;
+}
+#menu .sec [data-l] > .card > .cbody > .product-quick-edit{
+  position:static!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  margin:0!important;
+}
+#menu .sec [data-l] > .card > .cbody > .handle{
+  position:static!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+}
+
